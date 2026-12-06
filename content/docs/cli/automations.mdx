@@ -1,12 +1,12 @@
 ---
-title: Scheduled automations
+title: スケジュールされた自動化
 ---
 
-Orca automations run a prompt on a schedule from the CLI, so recurring triage, review, and maintenance tasks can start without you opening a worktree by hand. By the end of this page, you'll create a disabled automation, inspect it, and run it when you're ready.
+Orca の自動化は、CLI からスケジュールに従ってプロンプトを実行するので、繰り返しのトリアージ、レビュー、メンテナンスのタスクを、ワークツリーを手で開かなくても始められます。このページを読み終えるころには、無効状態の自動化を作成し、確認し、準備ができたら実行できるようになります。
 
-## Create a safe first automation
+## 安全な最初の自動化を作る [#create-a-safe-first-automation]
 
-Start with `--disabled` while you tune the prompt and target:
+プロンプトと対象を調整している間は、`--disabled` で始めます。
 
 ```bash
 orca automations create \
@@ -20,11 +20,11 @@ orca automations create \
   --json
 ```
 
-`--trigger` accepts presets such as `hourly`, `daily`, `weekdays`, and `weekly`, plus cron expressions or RRULE strings built from `FREQ=HOURLY|DAILY|WEEKLY`, `BYDAY` (weekly only), `BYHOUR` (daily and weekly) and `BYMINUTE`. Other RRULE parts, such as `INTERVAL` or `COUNT`, are refused. Use `--timezone <tz>` when the schedule should follow a specific IANA timezone instead of the runtime default.
+`--trigger` は、`hourly`、`daily`、`weekdays`、`weekly` といったプリセットのほか、cron 式や、`FREQ=HOURLY|DAILY|WEEKLY`、`BYDAY`（weekly のみ）、`BYHOUR`（daily と weekly）、`BYMINUTE` から作った RRULE の文字列を受け付けます。`INTERVAL` や `COUNT` など、ほかの RRULE の要素は拒否されます。スケジュールを、ランタイムのデフォルトではなく、特定の IANA タイムゾーンに従わせたいときは、`--timezone <tz>` を使います。
 
-## Choose where runs happen
+## 実行する場所を選ぶ [#choose-where-runs-happen]
 
-Use `--repo <selector>` when each run should create or select work in a repository. Use `--workspace <selector>` when the automation should run inside an existing Orca worktree instead:
+実行のたびにリポジトリで作業を作成または選択したいときは、`--repo <selector>` を使います。自動化を、既存の Orca のワークツリーの中で実行したいときは、`--workspace <selector>` を使います。
 
 ```bash
 orca automations create \
@@ -36,11 +36,11 @@ orca automations create \
   --disabled
 ```
 
-When you omit both target flags, Orca resolves the enclosing worktree from the current shell directory when it can.
+どちらの対象フラグも省略すると、Orca は、可能であれば、現在のシェルのディレクトリから、それを含むワークツリーを解決します。
 
-## Precheck before a scheduled run
+## スケジュールされた実行の前の事前チェック [#precheck-before-a-scheduled-run]
 
-Use `--precheck <command>` to run a shell command only before scheduled runs. Exit code `0` continues; any other exit, error, or timeout skips the run. Set the time limit with `--precheck-timeout <seconds>` (default `60`). Skips appear in Orca run history and `orca automations runs --id <automationId> --json` with status `skipped_precheck`.
+`--precheck <command>` を使うと、スケジュールされた実行の前にだけ、シェルのコマンドを実行します。終了コード `0` なら続行し、それ以外の終了、エラー、タイムアウトなら、その実行をスキップします。時間の上限は `--precheck-timeout <seconds>` で設定します（デフォルトは `60`）。スキップは、Orca の実行履歴と `orca automations runs --id <automationId> --json` に、ステータス `skipped_precheck` で表示されます。
 
 ```bash
 orca automations create \
@@ -54,9 +54,9 @@ orca automations create \
   --json
 ```
 
-## Project host / setup targets
+## プロジェクトのホスト / セットアップの対象 [#project-host--setup-targets]
 
-When the automation should run on a specific project host setup rather than only `--repo` / `--workspace`:
+自動化を、`--repo` / `--workspace` だけでなく、特定のプロジェクトのホストのセットアップで実行したいときは、次のようにします。
 
 ```bash
 orca automations create \
@@ -71,25 +71,25 @@ orca automations create \
   --json
 ```
 
-`--project` takes the project id or the display name from `orca project list`. `--host` takes `local`, `ssh:<target-id>`, `runtime:<environment-id>`, or the bare name from `orca host list`, and it can be omitted entirely when the project is set up on only one host — Orca uses that one. When the project is set up on several, the error names each host and the flag to select it.
+`--project` には、プロジェクトの ID、または `orca project list` に表示される名前を指定します。`--host` には、`local`、`ssh:<target-id>`、`runtime:<environment-id>`、または `orca host list` にある素の名前を指定でき、プロジェクトがひとつのホストにしかセットアップされていない場合は、完全に省略できます。その場合は、Orca がそのホストを使います。プロジェクトが複数のホストにセットアップされているときは、エラーに、各ホストと、それを選ぶフラグが示されます。
 
-Use `--project-host-setup <id>` when you already have a setup id. Optional `--source-context '<json>'` pins task/provider data to a host/account (pass `null` on edit to clear).
+セットアップの ID がすでに分かっている場合は、`--project-host-setup <id>` を使います。任意の `--source-context '<json>'` で、タスクやプロバイダのデータを、ホストとアカウントに固定します（編集時に `null` を渡すと、クリアされます）。
 
-## Manage automations across hosts
+## ホストをまたいで自動化を管理する [#manage-automations-across-hosts]
 
-The desktop **Automations** page loads schedules from this computer and supported connected Orca hosts into one table. The **Host** column shows where each automation is stored and scheduled; use **Filters → Host** to show one or more hosts, or return to **All hosts**.
+デスクトップの **Automations** ページは、このコンピュータと、対応する接続済みの Orca ホストから、スケジュールをひとつの表に読み込みます。**Host** 列には、各自動化が保存され、スケジュールされている場所が表示されます。**Filters → Host** で、1 つ以上のホストを表示するか、**All hosts** に戻せます。
 
-When you create an automation in the desktop UI, **Create on** chooses its host before you choose a project. The project picker then shows projects available on that destination. Connected hosts that need a newer Orca server stay visible but disabled, with an **Update server** message, instead of disappearing from the picker.
+デスクトップの UI で自動化を作成するときは、プロジェクトを選ぶ前に、**Create on** でそのホストを選びます。プロジェクトピッカーには、その行き先で利用できるプロジェクトが表示されます。新しい Orca サーバーが必要な接続済みのホストは、ピッカーから消えずに、**Update server** のメッセージとともに、無効の状態で表示されたままになります。
 
-## Missed-run grace
+## 実行を逃したときの猶予 [#missed-run-grace]
 
 ```bash
 orca automations edit <automationId> --missed-run-grace-minutes 30 --json
 ```
 
-## Reuse an existing automation session
+## 既存の自動化セッションを再利用する [#reuse-an-existing-automation-session]
 
-For automations that target an existing worktree, add `--reuse-session` when later runs should continue in the previous live automation terminal instead of starting from a blank terminal each time:
+既存のワークツリーを対象とする自動化では、後の実行のたびに空のターミナルから始めるのではなく、前回の生きた自動化のターミナルで続けたい場合に、`--reuse-session` を追加します。
 
 ```bash
 orca automations create \
@@ -102,11 +102,11 @@ orca automations create \
   --disabled
 ```
 
-Use `orca automations edit <automationId> --fresh-session --json` to switch the automation back to a fresh terminal per run.
+自動化を、実行ごとに新しいターミナルを使う状態に戻すには、`orca automations edit <automationId> --fresh-session --json` を使います。
 
-## Extra agent arguments
+## エージェントの追加引数 [#extra-agent-arguments]
 
-Add arguments to the agent command for one automation, for example a different model:
+ひとつの自動化に限って、エージェントのコマンドに引数（たとえば別のモデル）を追加します。
 
 ```bash
 orca automations create \
@@ -117,15 +117,15 @@ orca automations create \
   --extra-agent-args="--model opus --add-dir docs"
 ```
 
-On each fresh run, Orca starts from the host's default Arguments for that agent and appends the extras. A model or effort option in the extras replaces the one in the defaults. Pass the value with `=` because it starts with `--`.
+新しい実行のたびに、Orca は、そのエージェントについてのホストのデフォルトの Arguments から始め、追加分を後ろに付けます。追加分のモデルや effort のオプションは、デフォルトにあるものを置き換えます。値は `--` で始まるため、`=` で渡してください。
 
-Saved extras use the same quoting on every host, including Windows: wrap values containing spaces in single or double quotes, and use single quotes to preserve backslashes in paths, such as `--add-dir 'C:\work\my docs'`. Orca passes these as literal arguments; shell commands and expansions are not supported.
+保存された追加分は、Windows を含むすべてのホストで同じクォートを使います。スペースを含む値は、単一または二重の引用符で囲み、パスのバックスラッシュを保つには、`--add-dir 'C:\work\my docs'` のように単一引用符を使います。Orca はこれらをそのままの引数として渡し、シェルのコマンドや展開には対応していません。
 
-Extras accept only model and effort options, plus Claude's `--add-dir` and Copilot's `--context` (`default` or `long_context`), for Antigravity, Claude, Codex, CodeBuddy, Copilot, Cursor, Grok, OMP, and Pi. For Pi, use `--model` and `--thinking`; a default `--provider` stays and scopes the model. Permission, config, prompt, and session options are rejected. Extras require a fresh session for every run, so they can't be combined with `--reuse-session`. Use `orca automations edit <automationId> --extra-agent-args=` to clear them.
+追加分に使えるのは、モデルと effort のオプションのほか、Claude の `--add-dir` と Copilot の `--context`（`default` または `long_context`）だけで、対象は Antigravity、Claude、Codex、CodeBuddy、Copilot、Cursor、Grok、OMP、Pi です。Pi では `--model` と `--thinking` を使い、デフォルトの `--provider` は残って、モデルの範囲を決めます。権限、設定、プロンプト、セッションのオプションは拒否されます。追加分は、実行のたびに新しいセッションを必要とするため、`--reuse-session` とは組み合わせられません。クリアするには、`orca automations edit <automationId> --extra-agent-args=` を使います。
 
-## Review and enable
+## 確認して有効にする [#review-and-enable]
 
-List and inspect automations before enabling them:
+有効にする前に、自動化を一覧し、確認します。
 
 ```bash
 orca automations list --json
@@ -133,28 +133,28 @@ orca automations show <automationId> --json
 orca automations edit <automationId> --enabled --json
 ```
 
-In the desktop automations list, use the search field to filter by **name**, **project**, or **prompt** text when you have many schedules.
+デスクトップの自動化の一覧では、スケジュールが多いときは、検索欄で、**名前**、**プロジェクト**、**プロンプト** のテキストで絞り込めます。
 
-Use **Filters** to narrow the list by **Host**, **Enabled** or **Paused** state, last-run outcome (**Failed**, **Succeeded**, or **Never ran**), or one or more **Agents**. Search inside the agent submenu when the list is long; active filters appear as removable pills above the table. The table shows the host, last-run result, and relative time for each automation. Click the **Name** or **Last run** column to sort; name sorts alphabetically, while last run defaults to newest first.
+**Filters** で、**Host**、**Enabled** または **Paused** の状態、最後の実行の結果（**Failed**、**Succeeded**、**Never ran**）、または 1 つ以上の **Agents** で、一覧を絞り込みます。一覧が長いときは、エージェントのサブメニューの中で検索できます。有効なフィルタは、表の上に、取り外せるピルとして表示されます。表には、各自動化のホスト、最後の実行の結果、相対的な時刻が表示されます。**Name** または **Last run** の列をクリックすると並べ替わります。名前はアルファベット順、最後の実行はデフォルトで新しい順です。
 
-When the automation list is open, type in the search field and press **ArrowUp** or **ArrowDown** to move the selection through the visible matching rows. The list keeps the selected row in view; modified or composing input keeps its normal cursor behavior.
+自動化の一覧を開いているときに、検索欄に入力して **ArrowUp** または **ArrowDown** を押すと、表示されている一致する行の間で選択が移動します。一覧は選択した行が見える位置に保たれます。修飾キー付きの入力や変換中の入力では、通常のカーソルの動作が保たれます。
 
-Use `edit` to change the name, prompt, provider, target, schedule, or enabled state. `remove` deletes an automation and its run history.
+名前、プロンプト、プロバイダ、対象、スケジュール、有効状態を変更するには `edit` を使います。`remove` は、自動化とその実行履歴を削除します。
 
-## Run on demand
+## 必要なときに実行する [#run-on-demand]
 
-After creating an automation, trigger it manually to check the prompt and target before waiting for the next scheduled time:
+自動化を作成した後は、次のスケジュールを待つ前に、プロンプトと対象を確認するために、手動で起動します。
 
-**Run now** in Orca and `orca automations run` intentionally bypass the precheck, so you can test the automation or override its scheduled condition.
+Orca の **Run now** と `orca automations run` は、意図して事前チェックを回避します。そのため、自動化をテストしたり、スケジュールされた条件を上書きしたりできます。
 
 ```bash
 orca automations run <automationId> --json
 orca automations runs --id <automationId> --json
 ```
 
-If a run fails before it opens a workspace or reconnects to its target, open that run in Orca and click **Rerun** to queue a fresh manual run for the same automation.
+ワークスペースを開く前、または対象に再接続する前に実行が失敗した場合は、Orca でその実行を開いて **Rerun** をクリックすると、同じ自動化の新しい手動の実行がキューに入ります。
 
-## Next steps
+## 次のステップ [#next-steps]
 
-- [Orca CLI overview](/docs/cli/overview) — see the rest of the CLI surface for worktrees, terminals, and browser control.
-- [Skills registry & MCP](/docs/cli/skills) — install the Orca CLI skill so agents can call the same commands.
+- [Orca CLI の概要](/docs/cli/overview) — ワークツリー、ターミナル、ブラウザ制御についての、CLI のそのほかの機能を見ます。
+- [スキルレジストリと MCP](/docs/cli/skills) — Orca CLI スキルをインストールして、エージェントが同じコマンドを呼び出せるようにします。

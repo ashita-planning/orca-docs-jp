@@ -1,6 +1,6 @@
 ---
-title: Orca CLI overview
-description: Use the Orca CLI to script Orca from a terminal, manage worktrees, control agent terminals, automate the built-in browser, and install agent skills.
+title: Orca CLI の概要
+description: Orca CLI で、ターミナルから Orca を操作し、ワークツリーを管理し、エージェントのターミナルを制御し、組み込みのブラウザを自動化し、エージェントスキルをインストールします。
 keywords:
   - orca cli
   - Orca CLI
@@ -12,11 +12,11 @@ keywords:
 
 import { Callout } from '@/components/docs/prose'
 
-The Orca CLI is the `orca` command-line interface for scripting a running Orca editor from any shell. Use it to create and inspect worktrees, drive agent terminals, open files and diffs, automate the built-in browser, run scheduled automations, share HTML/Markdown artifacts, and control Orca-native tools from scripts or AI agents.
+Orca CLI は、任意のシェルから、実行中の Orca エディタをスクリプトで操作するための、`orca` コマンドラインインターフェースです。ワークツリーの作成と確認、エージェントのターミナルの操作、ファイルや差分を開く、組み込みのブラウザの自動化、スケジュールされた自動化の実行、HTML / Markdown のアーティファクトの共有、Orca ネイティブのツールの制御を、スクリプトや AI エージェントから行えます。
 
-It ships with the desktop app; register it under [Settings → General → Orca CLI](/docs/settings). On Linux the command is `orca-ide`, because GNOME Orca's screen reader already owns `/usr/bin/orca` — see [Install → Linux](/docs/install#linux).
+デスクトップアプリに付属しており、[Settings → General → Orca CLI](/docs/settings) で登録します。Linux では、GNOME Orca のスクリーンリーダーが `/usr/bin/orca` をすでに使っているため、コマンドは `orca-ide` です。[インストール → Linux](/docs/install#linux) を参照してください。
 
-Agents can install the matching Orca CLI skill with:
+エージェントは、対応する Orca CLI スキルを次のようにインストールできます。
 
 ```bash
 npx skills add https://github.com/stablyai/orca --skill orca-cli
@@ -24,16 +24,16 @@ npx skills add https://github.com/stablyai/orca --skill orca-cli
 orca skills install --skill orca-cli
 ```
 
-See [Skills registry & MCP](/docs/cli/skills) for every installable Orca skill, including `orca skills install` / `orca skills update`.
+`orca skills install` / `orca skills update` を含め、インストールできるすべての Orca スキルについては、[スキルレジストリと MCP](/docs/cli/skills) を参照してください。
 
-## Install & verify
+## インストールと確認 [#install--verify]
 
 ```
 command -v orca
 orca status --json
 ```
 
-## Worktree commands
+## ワークツリーのコマンド [#worktree-commands]
 
 ```
 orca worktree ps --json
@@ -46,9 +46,9 @@ orca worktree set --worktree active --pr null --json
 orca worktree rm --worktree id:<id> --force --json
 ```
 
-For selectors, setup flags, parent/child worktrees, and the broader command map, see [Orca CLI reference](/docs/cli/reference).
+セレクタ、セットアップのフラグ、親子のワークツリー、そしてコマンド全体の一覧は、[Orca CLI リファレンス](/docs/cli/reference)を参照してください。
 
-## Terminal commands
+## ターミナルのコマンド [#terminal-commands]
 
 ```
 orca terminal list --json
@@ -59,11 +59,11 @@ orca terminal create --worktree path:/projects/app --command "npm test" --json
 orca terminal split --direction vertical --command "npm run dev" --json
 ```
 
-`terminal send` is for shells, dev servers and REPLs. To message another agent, use `orca orchestration send`; for tracked multi-agent work, use [Orchestration](/docs/cli/orchestration).
+`terminal send` は、シェル、開発サーバー、REPL のためのものです。別のエージェントにメッセージを送るには `orca orchestration send` を使い、追跡される複数エージェントの作業には、[オーケストレーション](/docs/cli/orchestration)を使います。
 
-## File commands
+## ファイルのコマンド [#file-commands]
 
-Open files and diffs as tabs in their Orca worktree from a shell. They open without changing what you are looking at; add `--focus` to be brought to the file:
+シェルから、ファイルと差分を、Orca のワークツリーのタブとして開けます。今見ているものは変わらずに開き、`--focus` を付けると、そのファイルに移動します。
 
 ```
 orca file open src/App.tsx
@@ -71,23 +71,23 @@ orca file diff src/App.tsx --staged
 orca file open-changed --mode both
 ```
 
-Use `--worktree <selector>` when the shell's current directory is not inside the target worktree.
+シェルのカレントディレクトリが、対象のワークツリーの中にないときは、`--worktree <selector>` を使います。
 
-## Browser profiles
+## ブラウザプロファイル [#browser-profiles]
 
-Browser profiles isolate tab session state, so a script or agent can test with different cookies, local storage, and logged-in identities. The CLI exposes profile commands under `orca tab profile`; start with `orca tab profile list --json`, then use `create`, `set`, `clone`, or `use-default` as needed.
+ブラウザプロファイルは、タブのセッション状態を分離するので、スクリプトやエージェントが、異なるクッキー、ローカルストレージ、ログイン済みの識別情報でテストできます。CLI は、プロファイルのコマンドを `orca tab profile` の下に公開しています。まず `orca tab profile list --json` から始め、必要に応じて `create`、`set`、`clone`、`use-default` を使います。
 
-## Scheduled automations
+## スケジュールされた自動化 [#scheduled-automations]
 
-Use `orca automations` to create, inspect, run, and remove scheduled Orca tasks from a shell. Start with [Scheduled automations](/docs/cli/automations) when you want a recurring prompt to run against a repo or an existing worktree.
+`orca automations` を使うと、シェルから、スケジュールされた Orca のタスクを作成、確認、実行、削除できます。リポジトリや既存のワークツリーに対して、繰り返しのプロンプトを実行したいときは、[スケジュールされた自動化](/docs/cli/automations)から始めてください。
 
-## Artifacts
+## アーティファクト [#artifacts]
 
-Share HTML or Markdown as public view links through the signed-in Orca account (`orca artifacts share|update|list|delete`). Publishing follows **Settings → Artifacts → Allow publishing public artifact links**: on by default for new profiles, while profiles created before this default keep their previous setting. Command details: [CLI reference → Artifacts](/docs/cli/reference#artifacts).
+HTML や Markdown を、サインインした Orca アカウントを通して、公開の閲覧リンクとして共有します（`orca artifacts share|update|list|delete`）。公開は **Settings → Artifacts → Allow publishing public artifact links** に従います。新しいプロファイルではデフォルトでオンで、このデフォルトの前に作られたプロファイルは、以前の設定を保ちます。コマンドの詳細: [CLI リファレンス → Artifacts](/docs/cli/reference#artifacts)。
 
-## Browser automation
+## ブラウザの自動化 [#browser-automation]
 
-The CLI also drives the built-in browser with a snapshot-interact-re-snapshot loop:
+CLI は、スナップショット、操作、再スナップショットのループで、組み込みのブラウザも操作します。
 
 ```
 orca goto --url https://example.com --json
@@ -97,16 +97,16 @@ orca fill --element @e1 --value "user@example.com" --json
 orca screenshot --json
 ```
 
-For responsive browser checks, switch the active tab to a named device profile:
+レスポンシブのチェックには、アクティブなタブを、名前の付いたデバイスのプロファイルに切り替えます。
 
 ```
 orca set device --name "iPhone 12" --json
 orca screenshot --json
 ```
 
-## Mobile emulator
+## モバイルエミュレーター [#mobile-emulator]
 
-The CLI can also drive an iOS Simulator through Orca's mobile emulator bridge. It is scoped to the active worktree, so agents and scripts can attach a simulator, list the worktree's attached devices with `orca emulator list`, tap normalized coordinates, type text, send gestures, rotate the device, and shut it down without leaving Orca.
+CLI は、Orca のモバイルエミュレーターのブリッジを通して、iOS シミュレーターも操作できます。アクティブなワークツリーに範囲が限定されているので、エージェントやスクリプトは、Orca を離れずに、シミュレーターのアタッチ、`orca emulator list` でそのワークツリーにアタッチされたデバイスの一覧、正規化した座標のタップ、テキストの入力、ジェスチャーの送信、デバイスの回転、シャットダウンを行えます。
 
 ```
 orca emulator list --json
@@ -118,10 +118,8 @@ orca emulator rotate landscape_left --json
 orca emulator kill --json
 ```
 
-Use `--worktree <selector>`, `--device <udid-or-name>`, or `--emulator <id>` when a script needs an explicit target.
+スクリプトが明示的なターゲットを必要とするときは、`--worktree <selector>`、`--device <udid-or-name>`、`--emulator <id>` を使います。
 
 <Callout>
-  For the full command surface including tabs, waits, cookies, and frames, see [Orca CLI
-  reference](/docs/cli/reference), then install the Orca CLI skill (see [Skills
-  registry](/docs/cli/skills)) and point your agent at it.
+  タブ、待機、クッキー、フレームを含むコマンドの全体は、[Orca CLI リファレンス](/docs/cli/reference)を参照し、そのうえで Orca CLI スキルをインストール（[スキルレジストリ](/docs/cli/skills)を参照）して、エージェントにそれを指し示してください。
 </Callout>

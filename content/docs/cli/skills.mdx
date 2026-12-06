@@ -1,6 +1,6 @@
 ---
-title: Orca skills registry & MCP
-description: Install Orca agent skills with npx skills add. Hybrid stubs stay thin; orca skills get serves the version-matched guide. Orca updates its own skills without npx.
+title: Orca のスキルレジストリと MCP
+description: npx skills add で Orca のエージェントスキルをインストールします。ハイブリッドのスタブは薄いままで、orca skills get がバージョンの合ったガイドを提供します。Orca は npx なしで、自分のスキルを更新します。
 keywords:
   - Orca skills
   - npx skills add
@@ -13,30 +13,30 @@ keywords:
   - orca-plugin-authoring skill
 ---
 
-Orca ships **skills** that agents install into their skill directories. Public install packages are **hybrid discovery stubs**: short `SKILL.md` files that tell the agent _when_ to engage Orca and how to load the full guide from the running CLI. Command flags live in the binary so they cannot drift from the app version.
+Orca は、エージェントが自分のスキルのディレクトリにインストールする **スキル** を提供しています。公開されているインストールパッケージは **ハイブリッドの発見用スタブ** で、Orca を使うべき _タイミング_ と、実行中の CLI から完全なガイドを読み込む方法を伝える、短い `SKILL.md` ファイルです。コマンドのフラグはバイナリの中にあるので、アプリのバージョンとずれることはありません。
 
-## Installable Orca skills
+## インストールできる Orca のスキル [#installable-orca-skills]
 
-Use `npx skills add` with the public Orca repo and the skill name. Default agent setup usually installs `orca-cli`, `orca-computer-use`, and `orchestration`.
+公開の Orca リポジトリとスキル名を指定して、`npx skills add` を使います。デフォルトのエージェント設定では、通常 `orca-cli`、`orca-computer-use`、`orchestration` がインストールされます。
 
-| Skill                                               | Install                                                                                   | Use it for                                                    |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| [`orca-cli`](#orca-cli)                             | `npx skills add https://github.com/stablyai/orca --skill orca-cli --global`               | Worktrees, terminals, files, automations, embedded browser.   |
-| [`orchestration`](#orchestration)                   | `npx skills add https://github.com/stablyai/orca --skill orchestration --global`          | Multi-agent Runs, tasks, supervised workers, messages, gates. |
-| [`orca-computer-use`](#orca-computer-use)           | `npx skills add https://github.com/stablyai/orca --skill orca-computer-use --global`      | Desktop apps via accessibility trees and safe UI actions.     |
-| [`orca-linear`](#orca-linear)                       | `npx skills add https://github.com/stablyai/orca --skill orca-linear --global`            | Linear ticket read/write through `orca linear`.               |
-| [`orca-emulator`](#orca-emulator)                   | `npx skills add https://github.com/stablyai/orca --skill orca-emulator --global`          | iOS Simulator control.                                        |
-| [`orca-emulator-android`](#orca-emulator-android)   | `npx skills add https://github.com/stablyai/orca --skill orca-emulator-android --global`  | Android emulator/device via adb.                              |
-| [`orca-per-workspace-env`](#orca-per-workspace-env) | `npx skills add https://github.com/stablyai/orca --skill orca-per-workspace-env --global` | Per-workspace environment recipes (`orca.yaml`).              |
-| [`orca-plugin-authoring`](#orca-plugin-authoring)   | `npx skills add https://github.com/stablyai/orca --skill orca-plugin-authoring --global`  | Build, debug and publish Orca plugins.                        |
+| スキル                                              | インストール                                                                              | 用途                                                                    |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [`orca-cli`](#orca-cli)                             | `npx skills add https://github.com/stablyai/orca --skill orca-cli --global`               | ワークツリー、ターミナル、ファイル、自動化、埋め込みブラウザ。          |
+| [`orchestration`](#orchestration)                   | `npx skills add https://github.com/stablyai/orca --skill orchestration --global`          | 複数エージェントの Run、タスク、管理されたワーカー、メッセージ、ゲート。 |
+| [`orca-computer-use`](#orca-computer-use)           | `npx skills add https://github.com/stablyai/orca --skill orca-computer-use --global`      | アクセシビリティツリーと安全な UI 操作による、デスクトップアプリ。      |
+| [`orca-linear`](#orca-linear)                       | `npx skills add https://github.com/stablyai/orca --skill orca-linear --global`            | `orca linear` を通した Linear のチケットの読み書き。                    |
+| [`orca-emulator`](#orca-emulator)                   | `npx skills add https://github.com/stablyai/orca --skill orca-emulator --global`          | iOS シミュレーターの操作。                                              |
+| [`orca-emulator-android`](#orca-emulator-android)   | `npx skills add https://github.com/stablyai/orca --skill orca-emulator-android --global`  | adb 経由の Android エミュレーター / デバイス。                          |
+| [`orca-per-workspace-env`](#orca-per-workspace-env) | `npx skills add https://github.com/stablyai/orca --skill orca-per-workspace-env --global` | ワークスペースごとの環境レシピ（`orca.yaml`）。                         |
+| [`orca-plugin-authoring`](#orca-plugin-authoring)   | `npx skills add https://github.com/stablyai/orca --skill orca-plugin-authoring --global`  | Orca のプラグインの作成、デバッグ、公開。                               |
 
-## Hybrid stubs vs the live guide
+## ハイブリッドのスタブとライブのガイド [#hybrid-stubs-vs-the-live-guide]
 
-After `npx skills add`, agents see a short stub that says:
+`npx skills add` の後、エージェントには、次のことを伝える短いスタブが見えます。
 
-1. Resolve the CLI executable for this session (`ORCA_CLI_COMMAND`, `orca-dev`, Linux `orca-ide`, else `orca`).
-2. Load the full guide: `orca skills get <topic>` (or `--full` for the long guide).
-3. Run `skills get` without `--json` (it packs the guide into one escaped line); prefer `--json` for other commands, and do not invent flags from memory.
+1. このセッション用の CLI の実行ファイルを解決する（`ORCA_CLI_COMMAND`、`orca-dev`、Linux では `orca-ide`、それ以外は `orca`）。
+2. 完全なガイドを読み込む: `orca skills get <topic>`（長いガイドには `--full`）。
+3. `skills get` は `--json` なしで実行する（ガイドをエスケープされた 1 行にまとめるため）。ほかのコマンドでは `--json` を優先し、記憶からフラグを作り出さない。
 
 ```bash
 orca skills list
@@ -46,24 +46,24 @@ orca skills get orchestration --reference recovery-and-cleanup
 orca skills get orchestration --full
 ```
 
-A guide's action gates name conditional references. `--reference <name>` prints one of them alone, so an agent pays for the kernel plus that document instead of the whole package; `--references` lists the names. The name may be bare (`recovery-and-cleanup`) or spelled as the guide writes it (`references/recovery-and-cleanup.md`). `--full` still prints the kernel plus every reference.
+ガイドのアクションゲートには、条件つきの参照の名前が書かれています。`--reference <name>` は、そのうちのひとつだけを表示するので、エージェントは、パッケージ全体ではなく、カーネルとそのドキュメントの分だけを払えば済みます。`--references` は名前を一覧します。名前は、素の形（`recovery-and-cleanup`）でも、ガイドが書いているとおりの形（`references/recovery-and-cleanup.md`）でも構いません。`--full` は、これまでどおり、カーネルとすべての参照を表示します。
 
-Add `--json` when a script needs the guide as structured data; agents read the plain Markdown. `skills show` is an alias for `skills get`.
+スクリプトがガイドを構造化データとして必要とするときは `--json` を付けます。エージェントは、素の Markdown を読みます。`skills show` は `skills get` の別名です。
 
-## Keep skills up to date
+## スキルを最新に保つ [#keep-skills-up-to-date]
 
-Orca updates its own skills itself, with no `npx`, Git, Node or network. A copy counts as Orca's untouched copy when its folder holds only `SKILL.md` and that file matches a version Orca has shipped. Only those copies are rewritten, in place (the shared `~/.agents/skills/<name>` or a real folder in an agent's skills folder such as `~/.claude/skills/<name>`). Anything else is left alone and reported: **You've changed this copy**, or **A different skill already uses this name**. Orca never deletes a folder it did not create.
+Orca は、`npx`、Git、Node、ネットワークなしに、自分のスキルを自分で更新します。フォルダに `SKILL.md` しかなく、そのファイルが Orca が出荷したバージョンのいずれかと一致するなら、そのコピーは Orca の手つかずのコピーとみなされます。書き換えられるのは、それらのコピーだけで、その場で行われます（共有の `~/.agents/skills/<name>`、または `~/.claude/skills/<name>` のような、エージェントのスキルのフォルダにある実体のフォルダ）。それ以外は手を触れずに報告されます。**You've changed this copy** か、**A different skill already uses this name** です。Orca は、自分が作っていないフォルダを削除しません。
 
-When this Orca build ships a newer version of a skill you installed, the app:
+インストールしたスキルについて、この Orca のビルドがより新しいバージョンを同梱しているとき、アプリは次のことをします。
 
-- Shows an **update available** nudge and badge. Update only touches locations that already hold the skill; it never adds the skill for another agent.
-- Opens **Update skills**, which lists every location and what Update does there: **No change**, **Will update**, **Will link**, or **Left alone** with the reason. A copy left alone has a **Replace** choice (off by default); Replace first moves that copy to `~/.agents/.orca-skill-backups/`, then puts Orca's copy in its place.
-- Runs exactly the plan you reviewed: if a folder changed after you opened the dialog, that skill reports **Changed since you reviewed it** and nothing is written there.
-- Shows the result per skill, for example `Updated · 1 left alone: You've changed this copy`, and a status-bar segment while it runs.
+- **update available** のお知らせとバッジを表示します。Update が触れるのは、すでにそのスキルを持つ場所だけで、別のエージェント向けにスキルを追加することはありません。
+- **Update skills** を開き、すべての場所と、Update がそこで何をするかを一覧します。**No change**、**Will update**、**Will link**、または理由つきの **Left alone** です。放置されたコピーには、**Replace** の選択肢があります（デフォルトはオフ）。Replace は、まずそのコピーを `~/.agents/.orca-skill-backups/` に移し、そこに Orca のコピーを置きます。
+- あなたが確認した計画のとおりに、正確に実行します。ダイアログを開いた後でフォルダが変わっていた場合、そのスキルは **Changed since you reviewed it** と報告し、そこには何も書き込まれません。
+- スキルごとの結果を表示します。たとえば `Updated · 1 left alone: You've changed this copy` のようなもので、実行中はステータスバーにセグメントが出ます。
 
-This covers skills installed on this computer. The app does not check WSL projects, SSH hosts or paired Orca servers yet; run `orca skills update` there.
+これが対象とするのは、このコンピュータにインストールされたスキルです。アプリは、WSL のプロジェクト、SSH ホスト、ペアリングした Orca サーバーをまだ確認しません。そちらでは `orca skills update` を実行してください。
 
-On headless hosts (SSH, containers, CI, `orca serve`) use the CLI. It runs the same planner on the machine that runs it and does **not** need a running Orca app:
+ヘッドレスのホスト（SSH、コンテナ、CI、`orca serve`）では CLI を使います。実行するマシン上で同じプランナーが動き、実行中の Orca アプリは **不要** です。
 
 ```bash
 orca skills install                                      # list installable names
@@ -74,107 +74,107 @@ orca skills update --all
 orca skills update --all --force                         # also replace copies left alone (backup kept)
 ```
 
-- Default scope is **global**; pass `--local` for the current project only (Orca links only into agent folders the project already has).
-- Targets the agents Orca detects on the host plus the shared `.agents/skills` folder. Use `--agent <name>[,<name>…]` to choose (the skills CLI's keys such as `claude-code` still work), or `--agent universal` for the shared folder alone.
-- `update` only touches locations that already hold the skill; `install` adds it, including for newly detected agents.
-- `--dry-run` prints the plan and its digest without writing. A real run plans again and writes only while the plan still matches.
-- `--json` works for dry runs and real runs. The exit code is 1 when a location failed or changed during the run; folders left alone are warnings.
+- デフォルトの範囲は **グローバル** です。現在のプロジェクトだけにしたいときは `--local` を渡します（Orca は、プロジェクトにすでにあるエージェントのフォルダにだけリンクします）。
+- 対象は、Orca がホストで検出したエージェントと、共有の `.agents/skills` フォルダです。`--agent <name>[,<name>…]` で選べます（`claude-code` のような skills CLI のキーも引き続き使えます）。共有フォルダだけにするには `--agent universal` です。
+- `update` が触れるのは、すでにそのスキルを持つ場所だけです。`install` は、新しく検出されたエージェントを含め、スキルを追加します。
+- `--dry-run` は、書き込まずに、計画とそのダイジェストを表示します。実際の実行は、計画をもう一度立て、その計画がまだ一致している間だけ書き込みます。
+- `--json` は、ドライランでも実際の実行でも使えます。終了コードは、場所が失敗した、または実行中に変更された場合に 1 です。放置されたフォルダは警告です。
 
-## Install and delete from the Skills page
+## Skills ページからのインストールと削除 [#install-and-delete-from-the-skills-page]
 
-When an in-app install asks for a workspace target, search the picker by workspace name or by kind (**worktree** / **folder**). The agent picker separates directories Orca always includes from additional agent directories you can select, so you can review the exact installation targets before continuing.
+アプリ内のインストールがワークスペースの対象を尋ねるとき、ピッカーは、ワークスペース名か種類（**worktree** / **folder**）で検索できます。エージェントピッカーは、Orca が常に含めるディレクトリと、選べる追加のエージェントのディレクトリを分けて表示するので、続ける前に、インストール先を正確に確認できます。
 
-To remove a scanned skill, open its actions menu and choose **Delete…**. For several skills, open the page's **More actions** menu, choose **Delete skills…**, and select the eligible results. Orca explains why a copy cannot be deleted—for example because it is bundled, plugin-managed, read-only, or outside a removable skill folder—before you confirm. This is separate from **Manage installs**, which manages copies installed from shared links.
+スキャンされたスキルを削除するには、そのアクションメニューを開き、**Delete…** を選びます。複数のスキルでは、ページの **More actions** メニューを開き、**Delete skills…** を選んで、対象となる結果を選択します。Orca は、確認する前に、コピーを削除できない理由（たとえば、同梱されている、プラグインに管理されている、読み取り専用、削除可能なスキルのフォルダの外にある）を説明します。これは、共有リンクからインストールしたコピーを管理する **Manage installs** とは別です。
 
-## Share private skills between hosts
+## 非公開のスキルをホスト間で共有する [#share-private-skills-between-hosts]
 
-Open **Skills → Share skills** to publish one skill or a bundle behind one unlisted, revocable link. Publishing requires your Orca account. Review the included files, scripts, executables, digest, and optional release notes before you publish; each published version is immutable, so later local edits do not silently change what recipients install.
+**Skills → Share skills** を開くと、1 つのスキル、またはバンドルを、ひとつの限定公開で取り消せるリンクの背後に公開できます。公開には Orca のアカウントが必要です。公開する前に、含まれるファイル、スクリプト、実行ファイル、ダイジェスト、任意のリリースノートを確認してください。公開された各バージョンは不変なので、後からローカルで編集しても、受け取る側がインストールするものが、黙って変わることはありません。
 
-Anyone with an active link can inspect and install the shared skills without signing in, so treat the link like a credential. A recipient reviews the exact version, chooses all or a subset of its skills, then selects global or workspace scope on this computer, a paired Orca runtime, WSL, or an SSH host. Existing modified skills default to **Keep local**. Use **Skills → Manage installs** to update, roll back, or remove copies Orca installed, and **Settings → Share Skills** to copy or revoke your active links. Revoking a link blocks future access but does not remove copies already installed.
+有効なリンクを持つ人なら誰でも、サインインなしに、共有されたスキルを確認してインストールできるため、リンクは認証情報のように扱ってください。受け取る側は、その正確なバージョンを確認し、スキルの全部またはその一部を選び、このコンピュータ、ペアリングした Orca ランタイム、WSL、SSH ホストについて、グローバルまたはワークスペースの範囲を選びます。変更された既存のスキルは、デフォルトで **Keep local** です。Orca がインストールしたコピーの更新、ロールバック、削除には **Skills → Manage installs** を、有効なリンクのコピーや取り消しには **Settings → Share Skills** を使います。リンクを取り消すと、今後のアクセスはブロックされますが、すでにインストールされたコピーは削除されません。
 
-Agents can publish an explicitly named set from the CLI after you enable the separate, default-off **Settings → Share Skills → Allow agents and the Orca CLI to publish skill links** permission:
+エージェントは、別の、デフォルトでオフの **Settings → Share Skills → Allow agents and the Orca CLI to publish skill links** の権限を有効にすると、CLI から、明示的に指名した一式を公開できます。
 
 ```bash
 orca skills installed --json
 orca skills share --skill frontend --skill testing --bundle-name "Team Toolkit" --json
 ```
 
-`skills installed` returns safe selectors without exposing local paths. `skills share` accepts exact discovery IDs or unambiguous names; it does not accept arbitrary paths or `--all`.
+`skills installed` は、ローカルのパスを公開せずに、安全なセレクタを返します。`skills share` は、正確な検出 ID か、曖昧でない名前を受け付けます。任意のパスや `--all` は受け付けません。
 
-## orca-cli
+## orca-cli [#orca-cli]
 
 ```bash
 npx skills add https://github.com/stablyai/orca --skill orca-cli --global
 ```
 
-After install, load the version-matched command guide with `orca skills get orca-cli`. See [Orca CLI](/docs/cli/overview).
+インストール後、バージョンの合ったコマンドガイドは `orca skills get orca-cli` で読み込みます。[Orca CLI](/docs/cli/overview) を参照してください。
 
-## orchestration
+## orchestration [#orchestration]
 
 ```bash
 npx skills add https://github.com/stablyai/orca --skill orchestration --global
 ```
 
-Use this when an agent should coordinate other agents through Runs, tasks, supervised workers, and decision gates. See [Orchestration](/docs/cli/orchestration). Always load `orca skills get orchestration --full` before mutating orchestration state — the legacy `orchestration run` command is retired.
+エージェントが、Run、タスク、管理されたワーカー、判断のゲートを通して、ほかのエージェントを調整するときに使います。[オーケストレーション](/docs/cli/orchestration)を参照してください。オーケストレーションの状態を変更する前に、必ず `orca skills get orchestration --full` を読み込んでください。従来の `orchestration run` コマンドは廃止されています。
 
 <span id="computer-use" />
 
-## orca-computer-use
+## orca-computer-use [#orca-computer-use]
 
 ```bash
 npx skills add https://github.com/stablyai/orca --skill orca-computer-use --global
 ```
 
-Use this when an agent needs to inspect and operate local desktop app windows. See [Computer use](/docs/cli/computer-use).
+エージェントがローカルのデスクトップアプリのウィンドウを調べて操作する必要があるときに使います。[Computer use](/docs/cli/computer-use) を参照してください。
 
-## orca-linear
+## orca-linear [#orca-linear]
 
 ```bash
 npx skills add https://github.com/stablyai/orca --skill orca-linear --global
 ```
 
-Agents should load `orca skills get orca-linear` before mutating tickets. Covers `issue --full`, `save-issue`, `list-issues`, relations, completion attach+comment flow, and untrusted-ticket rules. Existing `linear-tickets` installs still resolve. See [CLI reference → Linear](/docs/cli/reference#linear).
+エージェントは、チケットを変更する前に `orca skills get orca-linear` を読み込んでください。`issue --full`、`save-issue`、`list-issues`、リレーション、完了時に添付してコメントする流れ、信頼できないチケットのルールを扱います。既存の `linear-tickets` のインストールも、引き続き解決されます。[CLI リファレンス → Linear](/docs/cli/reference#linear) を参照してください。
 
-## orca-emulator
+## orca-emulator [#orca-emulator]
 
 ```bash
 npx skills add https://github.com/stablyai/orca --skill orca-emulator --global
 ```
 
-Use this when an agent should control an iOS Simulator from inside Orca through `orca emulator` commands.
+エージェントが、Orca の中から `orca emulator` コマンドで iOS シミュレーターを操作したいときに使います。
 
-## orca-emulator-android
+## orca-emulator-android [#orca-emulator-android]
 
 ```bash
 npx skills add https://github.com/stablyai/orca --skill orca-emulator-android --global
 ```
 
-Use for adb-connected Android AVDs/devices: list/boot, tap/swipe/type, hardware buttons, install/launch, permissions, accessibility tree, logcat. Load details with `orca skills get orca-emulator-android`.
+adb で接続された Android の AVD やデバイスに使います。一覧 / 起動、タップ / スワイプ / 入力、ハードウェアボタン、インストール / 起動、権限、アクセシビリティツリー、logcat です。詳細は `orca skills get orca-emulator-android` で読み込みます。
 
-## orca-per-workspace-env
+## orca-per-workspace-env [#orca-per-workspace-env]
 
 ```bash
 npx skills add https://github.com/stablyai/orca --skill orca-per-workspace-env --global
 ```
 
-Use when setting up or debugging per-workspace environment recipes in `orca.yaml`. See [Ways to run Orca](/docs/ways-to-run#4-cloud-vms-per-workspace-environments).
+`orca.yaml` のワークスペースごとの環境レシピを設定またはデバッグするときに使います。[Orca の実行方法](/docs/ways-to-run#4-cloud-vms-per-workspace-environments)を参照してください。
 
-## orca-plugin-authoring
+## orca-plugin-authoring [#orca-plugin-authoring]
 
 ```bash
 npx skills add https://github.com/stablyai/orca --skill orca-plugin-authoring --global
 ```
 
-Use when an agent should make, debug, test or publish an Orca plugin: themes, syntaxes, custom editors, TSX components panels and worker commands. Load it with `orca skills get orca-plugin-authoring`; its references (components, host API, events, manifest fields, CLI) are generated from the running Orca.
+エージェントに、Orca のプラグイン（テーマ、シンタックス、カスタムエディタ、TSX コンポーネントのパネル、ワーカーのコマンド）を作成、デバッグ、テスト、公開させたいときに使います。`orca skills get orca-plugin-authoring` で読み込みます。その参照（コンポーネント、ホスト API、イベント、マニフェストのフィールド、CLI）は、実行中の Orca から生成されます。
 
-## Discovery sources
+## 検出元 [#discovery-sources]
 
-Orca's skill UI scans installed skill homes for Claude, Codex, Agent Skills, and **OMP** (`~/.omp/agent/skills`), so skills placed there show up without a manual symlink.
+Orca のスキルの UI は、Claude、Codex、Agent Skills、**OMP**（`~/.omp/agent/skills`）のインストール済みスキルのホームをスキャンするので、そこに置かれたスキルは、手動のシンボリックリンクなしに表示されます。
 
-## Add your own skills
+## 自分のスキルを追加する [#add-your-own-skills]
 
-Any repo with a `skills/<name>/SKILL.md` file can be installed via `npx skills add`. Point your agent at internal repos to give it company-specific powers.
+`skills/<name>/SKILL.md` ファイルのあるリポジトリなら、`npx skills add` でインストールできます。社内のリポジトリをエージェントに指し示せば、会社固有の力を与えられます。
 
-## MCP servers
+## MCP サーバー [#mcp-servers]
 
-Model Context Protocol (MCP) servers expose external tools to compatible agents. Add them in **Settings → MCP servers**; new sessions of the agents you choose get them. See [MCP servers](/docs/agents/mcp-servers).
+Model Context Protocol（MCP）サーバーは、対応するエージェントに外部のツールを提供します。**Settings → MCP servers** で追加すると、選んだエージェントの新しいセッションがそれを使えます。[MCP サーバー](/docs/agents/mcp-servers)を参照してください。

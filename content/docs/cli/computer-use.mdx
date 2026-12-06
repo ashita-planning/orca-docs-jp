@@ -1,21 +1,19 @@
 ---
 title: Computer use
-description: Drive local desktop apps from an agent via accessibility trees, screenshots, and safe UI actions.
+description: アクセシビリティツリー、スクリーンショット、安全な UI 操作を通して、エージェントからローカルのデスクトップアプリを操作します。
 ---
 
 import { Callout } from '@/components/docs/prose'
 
-The `orca computer` CLI lets an agent inspect and control native desktop apps — list running apps, read accessibility trees, click controls, set values, type text, scroll, and take screenshots. Use it when a task needs to operate the OS or a third-party app rather than a terminal or the built-in browser.
+`orca computer` CLI を使うと、エージェントが、ネイティブのデスクトップアプリを調べて操作できます。実行中のアプリの一覧、アクセシビリティツリーの読み取り、コントロールのクリック、値の設定、テキストの入力、スクロール、スクリーンショットの取得です。ターミナルや組み込みのブラウザではなく、OS やサードパーティのアプリを操作する必要があるタスクに使います。
 
-<Callout title="Beta">
-  Computer use ships native helpers per platform and requires Accessibility (and on macOS, Screen
-  Recording) permission. The command surface is stable enough for skills to build against, but flag
-  names may still shift.
+<Callout title="ベータ">
+  Computer use は、プラットフォームごとのネイティブヘルパーを同梱しており、アクセシビリティ（macOS では画面収録も）の権限が必要です。コマンドの体系は、スキルがそれを前提に作れるほど安定していますが、フラグの名前は変わる可能性があります。
 </Callout>
 
-## First-time setup
+## 初回のセットアップ [#first-time-setup]
 
-Check the runtime and permissions:
+ランタイムと権限を確認します。
 
 ```
 orca status --json
@@ -23,11 +21,11 @@ orca computer permissions --json
 orca computer capabilities --json
 ```
 
-If `permissions` reports anything missing, grant Accessibility (and Screen Recording on macOS) to **Orca Computer Use** in System Settings, then re-run `permissions --json` to confirm.
+`permissions` が不足を報告したら、システム設定で **Orca Computer Use** にアクセシビリティ（macOS では画面収録も）を許可し、`permissions --json` を再実行して確認します。
 
-## Snapshot → act → snapshot
+## スナップショット → 操作 → スナップショット [#snapshot--act--snapshot]
 
-Every interaction follows the same loop: read the app's current state, act on a specific element, then re-read state to verify the result.
+すべての操作は同じループに従います。アプリの現在の状態を読み、特定の要素を操作し、状態を読み直して結果を確かめます。
 
 ```
 orca computer list-apps --json
@@ -35,13 +33,13 @@ orca computer get-app-state --app com.spotify.client --json
 orca computer click --app com.spotify.client --element-index 42 --json
 ```
 
-Element indexes are scoped to the latest `get-app-state` result and may be **sparse**. In `--json` output, read the tree from `result.snapshot.treeText`. Do not invent indexes from `elementCount`. Refresh state after navigation, focus changes, scrolling, or any app re-render before reusing an index.
+要素のインデックスは、直近の `get-app-state` の結果に限定され、**飛び飛び** になることがあります。`--json` の出力では、`result.snapshot.treeText` からツリーを読みます。`elementCount` からインデックスを推測してはいけません。ナビゲーション、フォーカスの変更、スクロール、アプリの再描画のあとは、インデックスを再利用する前に状態を更新してください。
 
-Action results return only the accessibility-tree lines that changed since the last state for that window (`~` changed, `+` added, `-` removed), marked by `snapshot.treeDiff`; pass `--full-tree` to get the whole tree. To find one control in a large window, `get-app-state --query <text>` prints only matching elements and their ancestors, and `--max-elements <n>` caps the output. A window larger than the snapshot limit shows `... N more not shown (snapshot limit)` where the tree was cut; `get-app-state --element-index <n>` reads only that element's subtree, so pass the cut-off children's parent to see them.
+操作の結果は、そのウィンドウの前回の状態から変わったアクセシビリティツリーの行だけを返し（`~` は変更、`+` は追加、`-` は削除）、`snapshot.treeDiff` で示されます。ツリー全体が欲しいときは `--full-tree` を渡します。大きなウィンドウでひとつのコントロールを探すには、`get-app-state --query <text>` が、一致する要素とその祖先だけを表示し、`--max-elements <n>` が出力を制限します。スナップショットの上限より大きいウィンドウでは、ツリーが切れた場所に `... N more not shown (snapshot limit)` と表示されます。`get-app-state --element-index <n>` は、その要素のサブツリーだけを読むので、切れた子の親を渡すと、その子が見られます。
 
-## Waiting for the app
+## アプリを待つ [#waiting-for-the-app]
 
-Instead of sleeping between actions, wait for what the app should show next. `wait` returns as soon as the condition holds, prints the matching elements or windows, and fails with `wait_timeout` after `--timeout` milliseconds (default 10000, at most 120000):
+操作の間にスリープを入れる代わりに、アプリが次に表示するはずのものを待ちます。`wait` は、条件が満たされるとすぐに戻り、一致した要素やウィンドウを表示し、`--timeout` ミリ秒（デフォルトは 10000、最大 120000）の後に `wait_timeout` で失敗します。
 
 ```bash
 orca computer wait --app com.apple.TextEdit --text "Saved" --json
@@ -49,9 +47,9 @@ orca computer wait --app com.apple.TextEdit --enabled "Continue" --json
 orca computer wait --app com.apple.TextEdit --window-title "Save As" --json
 ```
 
-`--text` matches element lines the same way as `get-app-state --query`. `--enabled` holds once elements containing the text exist and none of them is disabled. `--window-title` checks the window titles `list-windows` reports (on Windows, only the main window's). `wait` only reads the app and keeps checking while the app or window doesn't exist yet. `--enabled` needs a runtime whose provider marks disabled elements (`supports.observation.disabledState` in `capabilities`).
+`--text` は、`get-app-state --query` と同じ方法で、要素の行に一致します。`--enabled` は、そのテキストを含む要素が存在し、そのどれもが無効になっていないときに成立します。`--window-title` は、`list-windows` が報告するウィンドウのタイトルを確認します（Windows では、メインウィンドウのみ）。`wait` はアプリを読むだけで、アプリやウィンドウがまだ存在しない間も、確認を続けます。`--enabled` には、無効な要素を示すプロバイダを持つランタイム（`capabilities` の `supports.observation.disabledState`）が必要です。
 
-## Multi-window apps
+## 複数ウィンドウのアプリ [#multi-window-apps]
 
 ```bash
 orca computer list-windows --app com.microsoft.edgemac --json
@@ -59,31 +57,31 @@ orca computer get-app-state --app com.microsoft.edgemac --window-id <id> --json
 orca computer click --app com.microsoft.edgemac --window-id <id> --element-index 12 --json
 ```
 
-Prefer stable `--window-id` when the listed id is not `none`; otherwise use `--window-index`.
+一覧に出た ID が `none` でないときは、安定した `--window-id` を優先し、そうでなければ `--window-index` を使います。
 
-## Selecting an app
+## アプリを選ぶ [#selecting-an-app]
 
-Prefer bundle IDs returned by `list-apps`:
+`list-apps` が返すバンドル ID を優先してください。
 
 ```
 orca computer get-app-state --app com.microsoft.edgemac --json
 ```
 
-App names work when unambiguous (`--app Spotify`). Use `--app pid:<number>` only when bundle ID and name both collide.
+曖昧でなければ、アプリ名も使えます（`--app Spotify`）。`--app pid:<number>` は、バンドル ID と名前の両方が衝突するときだけ使います。
 
-On macOS, apps without a Dock icon, such as menu bar apps, are listed while they show a window, marked `accessory: true`.
+macOS では、メニューバーのアプリのように Dock のアイコンがないアプリも、ウィンドウを表示している間は一覧に載り、`accessory: true` と記されます。
 
-## Starting an app
+## アプリを起動する [#starting-an-app]
 
-`list-apps` shows only running apps. To start a closed one without pulling you away from what you're doing, use `launch-app`:
+`list-apps` に表示されるのは、実行中のアプリだけです。閉じているアプリを、今していることから引き離さずに起動するには、`launch-app` を使います。
 
 ```
 orca computer launch-app TextEdit --json
 ```
 
-It asks macOS and Windows to start the app in the background and leaves an app that's already running alone. Some apps still come forward on their own, so the result's `delivery` says whether the app ended up in front. `--activate` brings it forward instead. Linux doesn't support it yet.
+macOS と Windows に、アプリをバックグラウンドで起動するよう頼み、すでに実行中のアプリには触れません。一部のアプリは、それでも自分で前面に出てくるので、結果の `delivery` に、アプリが前面に来たかどうかが示されます。`--activate` は、代わりにそれを前面に出します。Linux はまだ対応していません。
 
-## Available actions
+## 使える操作 [#available-actions]
 
 ```
 orca computer click --app <app> --element-index <i> --json
@@ -98,57 +96,57 @@ orca computer drag --app <app> --from-x 100 --from-y 100 --to-x 300 --to-y 300 -
 orca computer perform-secondary-action --app <app> --element-index <i> --action <name> --json
 ```
 
-Prefer semantic actions (`click`, `set-value`, `perform-secondary-action`) over raw `type-text` or `press-key` — they target accessibility elements directly and survive focus changes that keyboard input doesn't.
+素の `type-text` や `press-key` より、セマンティックな操作（`click`、`set-value`、`perform-secondary-action`）を優先してください。これらはアクセシビリティの要素を直接対象とし、キーボード入力では耐えられないフォーカスの変更にも耐えます。
 
-`hotkey` and `press-key` refuse shortcuts that quit or close the app, log out, lock the screen, force-quit or end the session, such as `Cmd+Q`, `Shift+Cmd+Q`, `Ctrl+Cmd+Q` and `Option+Cmd+Esc` on macOS, `Alt+F4` and `Win+L` on Windows, and `Ctrl+Q`, `Alt+F4`, `Super+L` and `Ctrl+Alt+Delete` on Linux. The error code is `system_shortcut_blocked`. Pass `--allow-system-shortcut` to send one anyway.
+`hotkey` と `press-key` は、アプリの終了や閉じる、ログアウト、画面のロック、強制終了、セッションの終了につながるショートカットを拒否します。たとえば、macOS の `Cmd+Q`、`Shift+Cmd+Q`、`Ctrl+Cmd+Q`、`Option+Cmd+Esc`、Windows の `Alt+F4` と `Win+L`、Linux の `Ctrl+Q`、`Alt+F4`、`Super+L`、`Ctrl+Alt+Delete` です。エラーコードは `system_shortcut_blocked` です。それでも送るときは、`--allow-system-shortcut` を渡します。
 
-`type-text --element-index <i>` inserts the text at that field's caret without focusing it or bringing its window forward. It works on macOS, Linux and Windows. On macOS, and for a Windows field written through its UI Automation value, a field that doesn't report its caret gets the text at the end. An app can still bring its own window forward in response, so check `action.delivery`.
+`type-text --element-index <i>` は、そのフィールドにフォーカスを移したり、ウィンドウを前面に出したりせずに、フィールドのキャレットの位置にテキストを挿入します。macOS、Linux、Windows で動作します。macOS、および UI Automation の値を通して書き込まれる Windows のフィールドで、キャレットを報告しないフィールドには、テキストが末尾に入ります。アプリが応答して、自分のウィンドウを前面に出すことはあるので、`action.delivery` を確認してください。
 
-On macOS, actions run in the background: the target app isn't brought forward, your frontmost app and key window stay put, and the pointer doesn't move, so you can keep working while an agent drives another window. Each action result reports `action.delivery` (`background` or `foreground`). Pass `--restore-window` only when an app ignores background input, such as drags in Chromium or Electron apps or games; it brings the app forward and uses the real pointer and keyboard, and the pointer goes back where it was unless you moved it meanwhile. A window that won't take focus, such as some start windows, still gets the click while nothing covers the point, and your front app comes back afterwards unless the click opened something. The bundled skill tells agents never to add it on their own: they ask you first, and error messages say the same. Popup menus and web `<select>` controls are set with `set-value` instead of a click. On Linux, element clicks through accessibility actions, `set-value`, `type-text --element-index` and secondary actions run in the background; actions that need the real pointer or the focused window are refused unless you pass `--restore-window`. On Wayland they are refused even with it, because synthetic input never reaches native windows. On Windows, element clicks, `set-value` (including sliders), scrolls and secondary actions (`Invoke`, `Toggle`, `Select`, `Expand`, `Collapse`, `ScrollToVisible`) go through UI Automation when the control supports them, without moving the pointer or sending keys. `type-text --element-index` also works there for text boxes. Some apps still bring their own window forward when driven this way (WPF apps do for most of these), so `action.delivery` reports `foreground` whenever the target window came forward. Actions that need the real mouse, such as coordinate clicks, right-clicks and drags, are refused unless you pass `--restore-window`; then only the target window comes forward and the pointer goes back where it was. Keyboard input (`type-text` without an index, `press-key`, `hotkey`, `paste-text`) is refused the same way while the window isn't in front.
+macOS では、操作はバックグラウンドで実行されます。対象のアプリは前面に出ず、最前面のアプリとキーウィンドウはそのままで、ポインタも動かないので、エージェントが別のウィンドウを操作している間も、作業を続けられます。各操作の結果は `action.delivery`（`background` または `foreground`）を報告します。`--restore-window` を渡すのは、アプリがバックグラウンドの入力を無視するとき（Chromium や Electron のアプリやゲームでのドラッグなど）だけにしてください。これはアプリを前面に出し、実際のポインタとキーボードを使い、その間に動かさない限り、ポインタは元の位置に戻ります。フォーカスを受け付けないウィンドウ（一部のスタートウィンドウなど）にも、何もその点を覆っていなければクリックは届き、クリックで何かが開かない限り、前面のアプリは後で戻ります。同梱のスキルは、エージェントが自分でこれを付け加えないように伝えます。まずあなたに尋ね、エラーメッセージも同じことを述べます。ポップアップメニューと Web の `<select>` コントロールは、クリックではなく `set-value` で設定します。Linux では、アクセシビリティの操作を通した要素のクリック、`set-value`、`type-text --element-index`、セカンダリ操作は、バックグラウンドで実行されます。実際のポインタやフォーカスされたウィンドウが必要な操作は、`--restore-window` を渡さない限り拒否されます。Wayland では、合成された入力がネイティブのウィンドウに届かないため、それを付けても拒否されます。Windows では、要素のクリック、`set-value`（スライダーを含む）、スクロール、セカンダリ操作（`Invoke`、`Toggle`、`Select`、`Expand`、`Collapse`、`ScrollToVisible`）は、コントロールが対応していれば、ポインタを動かしたりキーを送ったりせずに、UI Automation を通して行われます。テキストボックスでは、`type-text --element-index` もそこで動作します。この方法で操作すると、自分のウィンドウを前面に出すアプリもあるので（WPF のアプリは、これらのほとんどでそうなります）、対象のウィンドウが前面に来たときは、常に `action.delivery` が `foreground` を報告します。座標のクリック、右クリック、ドラッグのように、実際のマウスが必要な操作は、`--restore-window` を渡さない限り拒否されます。渡した場合は、対象のウィンドウだけが前面に出て、ポインタは元の位置に戻ります。キーボード入力（インデックスなしの `type-text`、`press-key`、`hotkey`、`paste-text`）も、ウィンドウが前面にない間は、同じように拒否されます。
 
-When accessibility targeting fails, fall back carefully to coordinates:
+アクセシビリティによる指定が失敗したときは、慎重に座標にフォールバックします。
 
 ```bash
 orca computer click --app com.apple.Safari --x 120 --y 340 --json
 orca computer drag --app <app> --from-element-index 3 --to-element-index 9 --json
 ```
 
-## Sensitive input
+## 機密性の高い入力 [#sensitive-input]
 
-Pass secrets through stdin so they don't land in shell history:
+シェルの履歴に残らないよう、機密情報は標準入力から渡します。
 
 ```
 printf '%s' "$TEXT" | orca computer set-value \
   --app com.apple.Safari --element-index 7 --value-stdin --json
 ```
 
-`--text-stdin` works the same way for `type-text` and `paste-text`.
+`--text-stdin` は、`type-text` と `paste-text` で同じように動作します。
 
-On Linux and Windows, action payloads also pass briefly through a local operation file while the helper runs. Stdin keeps secrets out of shell history, but it does not hide them from every local observer; avoid sending secrets unless the task explicitly requires it.
+Linux と Windows では、ヘルパーが実行されている間、操作のペイロードがローカルの操作ファイルを短時間通ります。標準入力は機密情報をシェルの履歴から遠ざけますが、ローカルのあらゆる観測者から隠すものではありません。タスクが明示的に必要としない限り、機密情報の送信は避けてください。
 
-## Screenshots
+## スクリーンショット [#screenshots]
 
-`get-app-state` returns an accessibility tree and, by default, a screenshot. With `--json`, the image bytes are written to disk and the path is returned in `screenshot.path` rather than embedded in the response. Pass `--no-screenshot` when pixels aren't needed (faster, smaller payload). To keep pixels but send fewer bytes, `--screenshot-scale 1` caps the image at one pixel per window point (Retina captures are otherwise two), `--screenshot-max-edge <px>` caps its longer side, and `--screenshot-format jpeg` encodes it as JPEG; `screenshot.format` and `screenshot.scale` say what came back. On macOS, a window that is minimized or hidden has no pixels, so the screenshot fails while the accessibility tree still comes back; a window on another Space is captured.
+`get-app-state` は、アクセシビリティツリーと、デフォルトではスクリーンショットを返します。`--json` では、画像のバイト列はディスクに書き込まれ、レスポンスに埋め込まれる代わりに、そのパスが `screenshot.path` に返されます。ピクセルが不要なときは `--no-screenshot` を渡します（速く、ペイロードも小さくなります）。ピクセルは残しつつ、バイト数を減らすには、`--screenshot-scale 1` が画像をウィンドウのポイントごとに 1 ピクセルに制限し（そうでなければ Retina の取得は 2 倍です）、`--screenshot-max-edge <px>` が長辺を制限し、`--screenshot-format jpeg` が JPEG にエンコードします。`screenshot.format` と `screenshot.scale` で、何が返ったかが分かります。macOS では、最小化または非表示のウィンドウにはピクセルがないので、スクリーンショットは失敗しますが、アクセシビリティツリーは返ります。別の Space にあるウィンドウは取得されます。
 
-On Wayland, screenshots work on KDE Plasma, Hyprland and Sway. On Hyprland and Sway they need `grim`, GdkPixbuf, and `hyprctl` or `swaymsg`; Orca finds the target window by process ID and title and captures its region, so overlapping windows can show in the image.
+Wayland では、スクリーンショットは KDE Plasma、Hyprland、Sway で動作します。Hyprland と Sway では、`grim`、GdkPixbuf、`hyprctl` または `swaymsg` が必要です。Orca はプロセス ID とタイトルで対象のウィンドウを見つけて、その領域を取得するので、重なったウィンドウが画像に写ることがあります。
 
-On KDE Plasma, Orca asks KWin where the window is, takes a screenshot of the desktop through `xdg-desktop-portal` (with `xdg-desktop-portal-kde`), and crops it to the window. The portal saves that screenshot in your Pictures folder; Orca reads it and deletes it. The first screenshot makes the desktop ask whether apps may take screenshots. Answer the prompt, then run `get-app-state` again. If the prompt is answered after `get-app-state` gave up waiting, the portal may leave that one screenshot in Pictures. If you deny it, screenshots keep failing until you allow them again in the desktop's permission settings. A KDE window that another window covers returns a screenshot error instead of an image of the other window.
+KDE Plasma では、Orca は KWin にウィンドウの位置を尋ね、`xdg-desktop-portal`（と `xdg-desktop-portal-kde`）を通してデスクトップのスクリーンショットを撮り、ウィンドウに切り抜きます。ポータルはそのスクリーンショットをピクチャフォルダに保存し、Orca はそれを読んで削除します。最初のスクリーンショットでは、デスクトップが、アプリにスクリーンショットを許可するかどうかを尋ねます。プロンプトに答えてから、`get-app-state` をもう一度実行してください。`get-app-state` が待つのをあきらめた後でプロンプトに答えると、ポータルが、そのスクリーンショットを 1 枚ピクチャフォルダに残すことがあります。拒否した場合は、デスクトップの権限設定で再び許可するまで、スクリーンショットは失敗し続けます。ほかのウィンドウに覆われた KDE のウィンドウは、ほかのウィンドウの画像ではなく、スクリーンショットのエラーを返します。
 
-GNOME doesn't tell apps where windows are, so it returns a screenshot error. On any Wayland desktop, when the window is minimized or on another workspace, matches more than one window, or has a different size than its accessibility bounds, `get-app-state` returns the accessibility tree with a screenshot error.
+GNOME はアプリにウィンドウの位置を教えないため、スクリーンショットのエラーを返します。どの Wayland のデスクトップでも、ウィンドウが最小化されている、別のワークスペースにある、複数のウィンドウに一致する、アクセシビリティ上の範囲と大きさが異なる、のいずれかのときは、`get-app-state` はスクリーンショットのエラーつきでアクセシビリティツリーを返します。
 
-## Use it from an agent
+## エージェントから使う [#use-it-from-an-agent]
 
-The shipped `orca-computer-use` skill packages the same command surface with safety guidance. Install it into the agent's skill directory:
+同梱の `orca-computer-use` スキルは、同じコマンドの体系を、安全性についての指針とともにパッケージしています。エージェントのスキルのディレクトリにインストールしてください。
 
 ```
 npx skills add https://github.com/stablyai/orca --skill orca-computer-use
 ```
 
-See [Skills registry & MCP](/docs/cli/skills) for how skills are picked up.
+スキルが拾われる仕組みは、[スキルレジストリと MCP](/docs/cli/skills)を参照してください。
 
-## Next steps
+## 次のステップ [#next-steps]
 
-- [Orca CLI overview](/docs/cli/overview) — the rest of the CLI surface (worktrees, terminal, browser).
-- [Skills registry & MCP](/docs/cli/skills) — distributing this CLI to agents.
+- [Orca CLI の概要](/docs/cli/overview) — CLI のそのほかの機能（ワークツリー、ターミナル、ブラウザ）。
+- [スキルレジストリと MCP](/docs/cli/skills) — この CLI をエージェントに配布します。
 
-The skill was previously named `computer-use`. Existing Orca CLI requests using that name remain supported. Use `$orca-computer-use` for agent invocations. Orca migrates verified, unedited installations through its skill updater and preserves edited copies. The old shared folder may remain as a forwarding link for existing agent profiles.
+このスキルは以前は `computer-use` という名前でした。その名前を使う既存の Orca CLI のリクエストは、引き続きサポートされます。エージェントからの呼び出しには `$orca-computer-use` を使ってください。Orca は、確認済みで未編集のインストールを、スキルのアップデーターで移行し、編集されたコピーは保持します。古い共有フォルダは、既存のエージェントプロファイルのために、転送リンクとして残ることがあります。

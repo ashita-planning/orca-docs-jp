@@ -1,18 +1,18 @@
 ---
-title: Worktree checkpoints
+title: ワークツリーのチェックポイント
 ---
 
-Every Orca worktree carries a lightweight, free-text **comment** field visible in the UI — a status snapshot of what the worktree is doing right now. Agents can update it from the CLI, and it's the pattern we recommend for keeping human collaborators in the loop without forcing chat.
+すべての Orca のワークツリーには、UI に表示される、軽量な自由記述の **コメント** フィールドがあります。ワークツリーが今していることの、状態のスナップショットです。エージェントは CLI からこれを更新でき、チャットを強いることなく、人間の共同作業者に状況を伝え続けるための、私たちが推奨するパターンです。
 
-## The pattern
+## パターン [#the-pattern]
 
 ```
 orca worktree set --worktree active --comment "reproduced auth failure; testing credential-chain fix" --json
 ```
 
-## Card status (optional)
+## カードのステータス（任意） [#card-status-optional]
 
-Alongside the free-text comment, set the workspace card status when the phase changes:
+自由記述のコメントと合わせて、フェーズが変わったときに、ワークスペースのカードのステータスを設定します。
 
 ```bash
 orca worktree set --worktree active \
@@ -21,31 +21,31 @@ orca worktree set --worktree active \
   --json
 ```
 
-Statuses: `todo`, `in-progress`, `in-review`, `completed` (or a custom id your workspace uses).
+ステータス: `todo`、`in-progress`、`in-review`、`completed`（またはワークスペースが使うカスタム ID）。
 
-## Good checkpoint moments
+## チェックポイントに適したタイミング [#good-checkpoint-moments]
 
-- Finished a meaningful slice of implementation.
-- Confirmed or refuted a hypothesis.
-- Completed a code review.
-- Hit a blocker (waiting on external input, upstream bug, missing access).
-- Transitioning from investigation to fix, or fix to verify.
+- 実装の意味のある区切りを終えたとき。
+- 仮説を確認した、または否定したとき。
+- コードレビューを完了したとき。
+- 障害に行き当たったとき（外部の入力待ち、上流のバグ、アクセス権の不足）。
+- 調査から修正へ、または修正から検証へ移るとき。
 
-## Format
+## 書式 [#format]
 
-First line is the action: what just happened, where, and the status or next step.
+最初の行はアクションです。何が、どこで起きたか、そして状態や次のステップを書きます。
 
 ```
 orca worktree set --worktree active --comment "added debounce to SearchBar onChange (src/components/SearchBar.tsx); ready for review
 goal: reduce redundant API calls per #298" --json
 ```
 
-## Reading before writing
+## 書く前に読む [#reading-before-writing]
 
-If the comment might have user-written context, read it first so you don't clobber goals or constraints:
+コメントにユーザーが書いた文脈が含まれているかもしれないときは、目標や制約を上書きしないよう、先に読みます。
 
 ```
 orca worktree current --json
 ```
 
-Preserve what's still valid, drop what's stale, and weave in your update.
+まだ有効なものは残し、古くなったものは捨て、自分の更新を織り込んでください。
