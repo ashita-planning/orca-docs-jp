@@ -1,9 +1,12 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import Script from 'next/script'
 import { RootProvider } from 'fumadocs-ui/provider/next'
 import './globals.css'
 
 const siteUrl = 'https://orca-docs-jp.dev'
+// Google タグマネージャーのコンテナ ID
+const gtmId = 'GTM-NDK56N5D'
 
 export const metadata: Metadata = {
   title: 'Orca ドキュメント（非公式日本語訳）',
@@ -44,6 +47,16 @@ export default function RootLayout({
   return (
     <html lang="ja" className="bg-background text-foreground" suppressHydrationWarning>
       <body className="font-sans antialiased" suppressHydrationWarning>
+        <Script id="gtm-datalayer" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`}
+        </Script>
+        <Script
+          id="gtm-loader"
+          src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}
+          strategy="afterInteractive"
+        />
         <RootProvider search={{ enabled: false }} theme={{ defaultTheme: 'dark' }}>
           {children}
         </RootProvider>
