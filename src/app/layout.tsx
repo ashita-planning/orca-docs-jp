@@ -26,9 +26,10 @@ export const metadata: Metadata = {
     title: 'Orca ドキュメント（非公式日本語訳）',
     description: 'Orca のドキュメントの非公式な日本語訳です。'
   },
+  // 翻訳が主要ページに行き渡るまでは検索エンジンに載せない。公開準備ができたら index: true に戻す
   robots: {
-    index: true,
-    follow: true
+    index: false,
+    follow: false
   },
   alternates: {
     canonical: `${siteUrl}/docs`
