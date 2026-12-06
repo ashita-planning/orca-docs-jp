@@ -1,0 +1,10 @@
+{
+  "title": "Orca での編集",
+  "defaultOpen": true,
+  "pages": [
+    "monaco",
+    "markdown",
+    "viewers",
+    "file-explorer"
+  ]
+}

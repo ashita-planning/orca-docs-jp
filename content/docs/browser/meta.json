@@ -1,0 +1,9 @@
+{
+  "title": "ブラウザとデザインモード",
+  "defaultOpen": true,
+  "pages": [
+    "overview",
+    "design-mode",
+    "profiles"
+  ]
+}

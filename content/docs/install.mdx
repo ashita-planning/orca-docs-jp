@@ -1,0 +1,139 @@
+---
+title: インストール
+description: macOS、Windows、Linux 向けの Orca をダウンロードする方法と、RC 版の使い方。
+---
+
+import { Callout } from '@/components/docs/prose'
+
+## ダウンロード [#download]
+
+<div className="my-4 rounded-md border border-border bg-card p-4 md:hidden">
+  <p className="mb-3 text-sm text-muted-foreground">
+    Orca はデスクトップアプリです。お使いのプラットフォーム向けの最新ビルドを GitHub からダウンロードしてください。
+  </p>
+  <a
+    href="https://github.com/stablyai/orca/releases/latest"
+    className="inline-flex min-h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+  >
+    最新リリースをダウンロード
+  </a>
+</div>
+
+<ul className="hidden md:block">
+  <li>
+    **macOS:** [Apple
+    Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) ·
+    [Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg)
+  </li>
+  <li>
+    **Windows:**
+    [インストーラー](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe)
+  </li>
+  <li>
+    **Linux:** AppImage
+    [x64](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) ·
+    [arm64](https://github.com/stablyai/orca/releases/latest/download/orca-linux-arm64.AppImage) ·
+    [.deb](https://github.com/stablyai/orca/releases) ·
+    [.rpm](https://github.com/stablyai/orca/releases) — どれを選ぶかは [Linux](#linux) を参照
+  </li>
+  <li>過去のバージョン: [GitHub Releases](https://github.com/stablyai/orca/releases)</li>
+</ul>
+
+### Homebrew（macOS） [#homebrew-macos]
+
+Orca は Homebrew の cask としても公開されており、stable リリースのたびに自動で更新されます。
+
+```
+brew install --cask stablyai/orca/orca
+```
+
+新しい stable ビルドは `brew upgrade --cask stablyai/orca/orca` で取得できます。必ずフルネームで指定してください。`orca` だけだと、無関係な Plotly の cask になります。この cask は stable チャンネルに追従します。RC 版が必要な場合は、上の GitHub Releases のリンクか、[アップデート](#updates)で説明しているアプリ内の **Check for Updates** を使ってください。
+
+## 初回起動 [#first-launch]
+
+初回起動時、Orca は次のことを行います。
+
+- リポジトリを追加できるよう、ホームディレクトリへのアクセスを求めます。
+- `~/.claude`、`~/.codex`、Ghostty ターミナルの設定があれば、取り込むかどうかを尋ねます。
+- 何も表示されていない最初の画面に移り、ここで最初のリポジトリを追加します。
+
+## アップデート [#updates]
+
+Orca は既定で自動更新され、**stable**（安定版）チャンネルに追従します。stable のリリースは検証済みです。**RC（リリース候補版）** は新機能がいち早く入るビルドで、ほぼ毎日出ることもあります。
+
+Linux では、Orca が自分でアップデートを適用できるかどうかは、どのパッケージをインストールしたかによって変わります。選ぶ前に [Linux](#linux) を確認してください。
+
+アプリ内に、RC チャンネルへ恒久的に切り替える設定はありません。**Check for Updates**（[Settings → General → Updates](/docs/settings)、またはアプリ / Help メニュー）を、修飾キーを押しながらクリックします。
+
+| 修飾キー | 効果 |
+| --- | --- |
+| **Shift+クリック** | 最新の **RC** プレリリースを含める |
+| **Cmd+クリック**（macOS）/ **Ctrl+クリック**（Windows / Linux） | 最新の **perf** タグ付きプレリリース |
+| **Option+クリック**（macOS のみ） | Orca の互換性チェックを通った**検証済みのローカル macOS ビルド**を選ぶ |
+
+どのビルドも、[GitHub Releases ページ](https://github.com/stablyai/orca/releases)から直接ダウンロードできます。
+
+<Callout title="今のアップデートが合わないとき">
+  過去のバージョンは、いつでも [GitHub Releases ページ](https://github.com/stablyai/orca/releases)から入手できます。
+  古いバージョンに戻しても、Orca がワークツリーのデータを強制的にダウングレードすることはありません。
+</Callout>
+
+## プラットフォーム別の注意 [#platform-notes]
+
+### macOS [#macos]
+
+署名済みで、公証（notarize）も済んでいます。初回起動時に macOS が確認を求めることがありますが、Electron 製のアプリでは普通のことです。
+
+### Windows [#windows]
+
+既定のシェルは、[Settings → Terminal](/docs/settings) で PowerShell か CMD に設定できます。ほとんどの方は PowerShell が適しています。
+
+### Linux [#linux]
+
+公開されるリリースごとに、x64 と arm64 のそれぞれについて、**AppImage**、**`.deb`**、**`.rpm`** の 3 種類の Linux パッケージが用意されます。中身は同じアプリで、違いはアップデートの届き方です。そこを基準に選んでください。
+
+| パッケージ | こんなときに選ぶ | アップデート |
+| --- | --- | --- |
+| **AppImage** | macOS や Windows と同じように、Orca に自分で更新してほしい | Orca がアップデートをダウンロードして、その場で適用する |
+| **`.deb`** | Debian や Ubuntu で `apt` を使ってソフトウェアを管理している | 新しいバージョンが出たことを Orca が知らせ、インストール用のコマンドを渡す |
+| **`.rpm`** | `dnf`、`yum`、`zypper` でソフトウェアを管理している | `.deb` と同じ |
+
+
+AppImage には、アーキテクチャごとに固定のダウンロードリンクがあります。x64 は [`orca-linux.AppImage`](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage)、arm64 は [`orca-linux-arm64.AppImage`](https://github.com/stablyai/orca/releases/latest/download/orca-linux-arm64.AppImage) です。GitHub のリリースアセットには権限ビットが付かないため、初回の実行前に `chmod +x` が必要です。`.deb` と `.rpm` のファイル名にはバージョンとアーキテクチャが含まれ、さらに 2 つの形式ではアーキテクチャの表記が異なります（`orca-ide_<version>_amd64.deb` または `_arm64.deb`、`orca-ide-<version>.x86_64.rpm` または `.aarch64.rpm`）。固定の URL ではなく、[Releases ページ](https://github.com/stablyai/orca/releases)から取得してください。
+
+#### アップデートの仕組み [#how-updating-works]
+
+**AppImage は自己更新します。** 自動アップデートがほしいなら、こちらを選んでください。Orca が新しいリリースを確認し、**Update** をクリックすると AppImage をその場で置き換えます。macOS や Windows と同じ流れです。
+
+**`.deb` と `.rpm` は自己更新しません。** Orca は新しいバージョンを検知してパッケージをダウンロードし、**Copy Install Command** ボタンを表示します。打ち直さずにコピーして使ってください。Orca はすべてのプログラムを信頼されたシステムディレクトリ内の絶対パスに解決し、パッケージのパスを単一引用符で囲むので、貼り付けるコマンドは次のようになります。
+
+```
+/usr/bin/sudo /usr/bin/apt -o Binary::file::APT::Sandbox::User=root install -- '/home/you/.cache/orca-updater/pending/orca-ide_1.4.194_amd64.deb'
+```
+
+どのパッケージマネージャーのコマンドが表示されるかは、お使いのシステムに実際にあるものによって決まります。`.deb` なら `apt`、なければ `dpkg -i`。`.rpm` なら `zypper`、`dnf`、`yum`、`rpm -Uvh` の順です。ダウンロード先のディレクトリは、`XDG_CACHE_HOME` が設定されていればそれに従い、なければ `~/.cache` になります。
+
+**コマンドを実行する前に Orca を終了し**、インストールが終わってから開き直してください。動作中のアプリケーションのファイルを置き換えることになり、実行中のプロセスの足元でパッケージマネージャーが安全に入れ替えることはできないためです。Orca は、このために権限を昇格することを意図的にしていません。システムパッケージのインストールには root が必要ですが、`orca serve` は権限のないユーザーで動きますし、ヘッドレスなマシンには認証を求めるエージェントがありません。VS Code や Signal も、`.deb` については同じ判断をしています。
+
+**ディストリビューションが管理するビルドには手を出しません。** AUR のビルドや Nix の derivation のように、再パッケージされた Orca を使っている場合、Orca は自分が操作できるパッケージマネージャーがそのインストールを管理していないことを検知し、適用できないダウンロードを案内するのをやめます。新しいバージョンがあること自体は通知するので、ふだんどおりの方法で更新してください。
+
+<Callout title="予定: 署名付きの apt/yum リポジトリ">
+  [#18086](https://github.com/stablyai/orca/issues/18086) で、署名付きのリポジトリを公開する計画を追っています。
+  OS のパッケージマネージャーが、ほかのソフトと同じように Orca のアップデートも管理できるようにするものです。
+  まだ存在しないため、現状の `.deb` と `.rpm` のアップデートは、上で説明した手動の手順になります。
+</Callout>
+
+#### CLI のコマンド名は `orca-ide` です [#the-cli-command-is-orca-ide]
+
+Linux では、[Orca CLI](/docs/cli/reference) は `orca` ではなく **`orca-ide`** としてインストールされます。Ubuntu をはじめとする GNOME デスクトップに標準で入っているスクリーンリーダーの GNOME Orca がすでに `/usr/bin/orca` を使っており、Orca はそれを上書きしないためです。`.deb` と `.rpm` のパッケージ名が `orca-ide` なのも同じ理由です。
+
+- `.deb` と `.rpm` は、インストール時に `orca-ide` を `/usr/bin/orca-ide` として `PATH` 上に置きます。
+- AppImage の場合は、[Settings → General → Orca CLI](/docs/settings) から CLI を登録します。`~/.local/bin/orca-ide` がインストールされます。
+- Orca 自身のターミナルの中では、`orca` とだけ入力しても動きます。Orca が管理するターミナルの `PATH` にシムを置くため、そこで動くエージェントやスクリプトは、macOS や Windows と同じコマンドを使えます。
+- ヘッドレスなホストでは、パッケージ版の `orca serve` が起動の途中で、素の `orca` を `~/.local/bin` に書き出します。ただし、同じ名前で Orca 以外のファイルがすでにある場合は書き出しません。書き出されるのは起動の*途中*なので、サーバーを起動するきっかけにはなりません。最初の起動は、必ず [`orca-ide serve`](/docs/remote-servers) です。
+
+動作確認に `command -v orca` を使わないでください。GNOME デスクトップでは成功しますが、指しているのはスクリーンリーダーです。自分のシェルでは `orca-ide`、Orca の中では `orca` を使います。短い名前をどこでも使いたく、スクリーンリーダーを使わない場合は、自分でリンクを張ってください。
+
+```
+ln -s "$(command -v orca-ide)" ~/.local/bin/orca
+```
