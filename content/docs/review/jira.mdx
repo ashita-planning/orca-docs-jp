@@ -1,67 +1,63 @@
 ---
 title: Jira items drawer
-description: Browse, edit, and link Jira Cloud or self-hosted Server/Data Center issues to worktrees the same way you link Linear or GitHub items.
+description: Jira Cloud やセルフホストの Server / Data Center の issue を、Linear や GitHub の項目と同じ方法で閲覧、編集し、ワークツリーにリンクします。
 ---
 
 import { Callout } from '@/components/docs/prose'
 
-Jira sits next to GitHub and Linear in the task drawer. Browse Jira issues, update them, and create a worktree from any issue without leaving Orca.
+Jira は、タスクのドロワーで、GitHub と Linear の隣に並びます。Orca を離れずに、Jira の issue を閲覧、更新し、どの issue からでもワークツリーを作成できます。
 
-## Connect a Jira site
+## Jira のサイトに接続する [#connect-a-jira-site]
 
-1. Open the **Tasks** sidebar entry and pick **Jira** from the source picker — Jira sits next to GitHub and Linear by default, even before any credentials are saved.
-2. Click **Connect Jira**. The **Connect Jira site** dialog appears.
-3. Choose **Cloud** or **Self-hosted (Server / Data Center)**.
+1. サイドバーの **Tasks** の項目を開き、ソースピッカーから **Jira** を選びます。Jira は、認証情報を保存する前でも、デフォルトで GitHub と Linear の隣に表示されます。
+2. **Connect Jira** をクリックします。**Connect Jira site** ダイアログが表示されます。
+3. **Cloud** または **Self-hosted (Server / Data Center)** を選びます。
 
 **Cloud**
 
-- **Jira Cloud site URL** — e.g. `https://example.atlassian.net`.
-- **Atlassian email** — the address on your Atlassian account. Optional for scoped tokens: leave it empty to use Bearer authentication.
-- **Atlassian API token** — create one at [id.atlassian.com → Security → API tokens](https://id.atlassian.com/manage-profile/security/api-tokens), with or without scopes.
+- **Jira Cloud site URL** — 例: `https://example.atlassian.net`。
+- **Atlassian email** — Atlassian アカウントのメールアドレス。スコープ付きトークンでは任意で、空のままにすると Bearer 認証が使われます。
+- **Atlassian API token** — [id.atlassian.com → Security → API tokens](https://id.atlassian.com/manage-profile/security/api-tokens) で、スコープありでもなしでも作成できます。
 
-Scoped tokens need `read:jira-work` to browse issues, `write:jira-work` to create or edit issues and comments, and `read:jira-user` to verify the account and choose assignees. Board column ordering additionally needs `read:board-scope:jira-software`, `read:board-scope.admin:jira-software`, and `read:project:jira`; without these, statuses sort alphabetically.
+スコープ付きトークンには、issue を閲覧するための `read:jira-work`、issue やコメントを作成または編集するための `write:jira-work`、アカウントを確認して担当者を選ぶための `read:jira-user` が必要です。ボードの列の並び順には、さらに `read:board-scope:jira-software`、`read:board-scope.admin:jira-software`、`read:project:jira` が必要で、これらがないと、ステータスはアルファベット順に並びます。
 
-Orca looks up the site's cloud ID without sending the token, then routes scoped-token API requests through `https://api.atlassian.com/ex/jira/<cloudId>`. With an email, it tries the site first and retries on the gateway only after a 401. Browse links keep using the site URL. A missing scope reports the endpoint and required access without removing the saved credential.
+Orca は、トークンを送らずにサイトのクラウド ID を調べ、スコープ付きトークンの API リクエストを `https://api.atlassian.com/ex/jira/<cloudId>` 経由にします。メールアドレスがある場合は、まずサイトを試し、401 の後にだけゲートウェイで再試行します。閲覧用のリンクは、引き続きサイトの URL を使います。スコープが足りない場合は、保存された認証情報を削除せずに、エンドポイントと必要なアクセスを報告します。
 
-For SSH connections, the remote runtime owns the token and API requests. Older remote runtimes still require an email and an unscoped token; update the remote runtime to enable scoped tokens.
+SSH 接続では、リモートのランタイムがトークンと API リクエストを持ちます。古いリモートのランタイムは、メールアドレスとスコープなしのトークンを必要とします。スコープ付きトークンを有効にするには、リモートのランタイムを更新してください。
 
-**Self-hosted**
+**セルフホスト**
 
-- **Jira base URL** — your Server/DC base (including path if Jira is not at `/`).
-- Auth method:
-  - **Personal access token** — Bearer PAT (preferred on modern Server/DC).
-  - **Username and password** — Basic auth for older instances without PATs.
+- **Jira base URL** — Server / DC のベース（Jira が `/` にない場合はパスも含みます）。
+- 認証方法:
+  - **Personal access token** — Bearer の PAT（最近の Server / DC で推奨）。
+  - **Username and password** — PAT がない古いインスタンス向けの Basic 認証。
 
-<Callout title="Use HTTPS">
-  Use an `https://` URL for Cloud and self-hosted Jira whenever possible. Orca sends credentials in
-  the `Authorization` header; plain HTTP can expose them on the network. If a server only offers
-  HTTP, put it behind a trusted HTTPS tunnel or VPN before connecting.
+<Callout title="HTTPS を使ってください">
+  Cloud でもセルフホストの Jira でも、可能な限り `https://` の URL を使ってください。Orca は認証情報を `Authorization` ヘッダーに載せて送るので、平文の HTTP ではネットワーク上に漏れる恐れがあります。サーバーが HTTP しか提供していない場合は、接続する前に、信頼できる HTTPS のトンネルや VPN の内側に置いてください。
 </Callout>
 
-4. Click **Connect**. Orca verifies the credentials and loads your sites.
+4. **Connect** をクリックします。Orca は認証情報を検証し、サイトを読み込みます。
 
-You can connect more than one Atlassian site. The Tasks header has a site picker once a site is connected; choose **All sites** to combine issues across them.
+複数の Atlassian サイトに接続できます。サイトに接続すると、Tasks のヘッダーにサイトピッカーが現れ、**All sites** を選ぶと、それらをまたいで issue をまとめて表示します。
 
-If you don't use Jira at all, hide it from the source picker via [Settings → Tasks](/docs/settings).
+Jira をまったく使わない場合は、[Settings → Tasks](/docs/settings) で、ソースピッカーから非表示にできます。
 
-## Using Jira
+## Jira を使う [#using-jira]
 
-- The task drawer shows GitHub, Linear, and Jira issues in a unified list once each source is enabled.
-- Open an issue to see the full description, comments, and metadata in a side drawer. Edit status (via available transitions), priority, assignee, and custom fields inline.
-- Add a comment from the drawer's comment composer.
-- **New Jira issue** keeps title and description if you dismiss the dialog by accident — Escape, Cancel, outside click, or close. Text restores when you reopen the dialog in the same app session; drafts clear after a successful create and do not survive an app restart. Issue type and other pickers still use their usual open-time defaults.
-- Creating a worktree from a Jira issue pre-fills the task name and links the worktree to the issue, so the review and the issue stay tied together.
-- From the **Create workspace** dialog you can also paste a Jira issue URL (`https://…/browse/ABC-123`) into the name field, or switch the field to **Jira** search and pick an issue by text. Orca fills the workspace name, links the issue, and shows the key + summary on the worktree card with **View on Jira**. Paste is multi-site aware: when more than one connected site matches the URL origin, Orca asks which site to use; when none match, it says the site is not connected.
-- Orca remembers your last-used task source per repo, so a Jira-driven repo defaults to Jira on next open.
+- それぞれのソースを有効にすると、タスクのドロワーは、GitHub、Linear、Jira の issue を、統合された一覧で表示します。
+- issue を開くと、サイドのドロワーに、完全な説明、コメント、メタデータが表示されます。ステータス（利用できる遷移を通して）、優先度、担当者、カスタムフィールドを、その場で編集できます。
+- ドロワーのコメントコンポーザーから、コメントを追加できます。
+- **New Jira issue** は、うっかりダイアログを閉じても（Escape、Cancel、外側のクリック、閉じるボタン）、タイトルと説明を保持します。同じアプリのセッション内でダイアログを開き直すと、テキストが復元されます。下書きは、作成に成功すると消え、アプリを再起動すると残りません。issue の種類などのピッカーは、これまでどおり、開いたときのデフォルトを使います。
+- Jira の issue からワークツリーを作成すると、タスク名が事前入力され、ワークツリーが issue にリンクされるので、レビューと issue が結び付いたままになります。
+- **Create workspace** ダイアログでは、名前欄に Jira の issue の URL（`https://…/browse/ABC-123`）を貼り付けるか、その欄を **Jira** の検索に切り替えて、テキストから issue を選ぶこともできます。Orca はワークスペース名を入力し、issue をリンクし、ワークツリーのカードにキーと要約を **View on Jira** とともに表示します。貼り付けは複数サイトに対応しています。URL のオリジンに一致する接続済みのサイトが複数あるときは、Orca がどのサイトを使うか尋ね、ひとつも一致しないときは、そのサイトが接続されていないと伝えます。
+- Orca は、最後に使ったタスクのソースをリポジトリごとに覚えているので、Jira で動かしているリポジトリは、次に開いたときに、デフォルトで Jira になります。
 
-<Callout title="Where credentials live">
-  Your Atlassian API token or self-hosted credentials are encrypted via the OS keychain and stored
-  locally — they're only used to call your configured Jira site. Revoke tokens from Atlassian
-  account settings if you stop using Orca.
+<Callout title="認証情報の保管場所">
+  Atlassian の API トークンやセルフホストの認証情報は、OS のキーチェーンで暗号化されてローカルに保存され、設定した Jira のサイトを呼び出すためだけに使われます。Orca を使わなくなったときは、Atlassian のアカウント設定からトークンを取り消してください。
 </Callout>
 
-## Next steps
+## 次のステップ [#next-steps]
 
-- [Linear items drawer](/docs/review/linear) — same flow against Linear.
-- [Hosted reviews, issues & Actions](/docs/review/github) — hand off the worktree to a hosted review once the Jira issue is in progress.
-- [Commit & push from Orca](/docs/review/commit-push) — ship the branch without leaving Orca.
+- [Linear items drawer](/docs/review/linear) — Linear に対する同じ流れ。
+- [ホストされたレビュー、issue、Actions](/docs/review/github) — Jira の issue が進行中になった後で、ワークツリーをホストされたレビューに引き渡します。
+- [Orca からコミットとプッシュ](/docs/review/commit-push) — Orca を離れずにブランチを出荷します。

@@ -1,30 +1,30 @@
 ---
-title: Diff viewer
+title: 差分ビューア
 ---
 
-Orca's diff viewer is designed for serious review of AI-generated code — not a quick glance. Every worktree has a built-in diff against its start-from ref.
+Orca の差分ビューアは、AI が生成したコードを、ざっと眺めるだけでなく、しっかりレビューするために作られています。すべてのワークツリーに、start-from ref に対する差分が最初から組み込まれています。
 
-## Features
+## 機能 [#features]
 
-- **Combined diff** across all staged, unstaged, and untracked files.
-- **Line numbers** for both sides, toggleable.
-- **Image diffs** — side-by-side, swipe, and onion-skin modes for binary images.
-- **HTML preview** — in **View all** / combined diffs, HTML sections that still exist in the working tree show **Open Preview to the Side** (eye) next to the always-visible open-file control. Preview opens the working-tree HTML in a side browser split. Deleted HTML and commit-only combined surfaces skip the eye.
-- **Merge-conflict UI** with three-way view and inline resolution.
-- **File staging** from the Source Control panel.
+- ステージ済み、未ステージ、未追跡のすべてのファイルにわたる **統合差分**。
+- 両側の **行番号**（表示を切り替えられます）。
+- **画像の差分** — バイナリの画像に対する、並べて表示、スワイプ、オニオンスキンのモード。
+- **HTML プレビュー** — **View all** や統合差分で、作業ツリーにまだ存在する HTML のセクションには、常に表示されているファイルを開くコントロールの隣に **Open Preview to the Side**（目のアイコン）が表示されます。プレビューは、作業ツリーの HTML を、横に分割したブラウザで開きます。削除された HTML や、コミットだけの統合表示には、目のアイコンは出ません。
+- 3 方向の表示とインラインでの解決を備えた **マージコンフリクトの UI**。
+- Source Control パネルからの **ファイルのステージング**。
 
-## Scoping
+## 範囲 [#scoping]
 
-The diff shows changes against the worktree's start-from ref by default. You can switch to comparing against any commit, branch, or the base ref from the diff toolbar.
+差分は、デフォルトではワークツリーの start-from ref に対する変更を表示します。差分のツールバーで、任意のコミット、ブランチ、またはベース ref との比較に切り替えられます。
 
-## Word wrap
+## 折り返し [#word-wrap]
 
-Long lines wrap in place when diff word wrap is on, so wide diffs read top-to-bottom without horizontal scrolling. It's off by default. Toggle **Word Wrap** from the **⋯** actions menu in the diff editor header, or set the global default under **Settings → General → Diff Word Wrap**. Both controls share the same setting — toggling from the editor flips it everywhere.
+差分の折り返しがオンのときは、長い行がその場で折り返されるので、幅の広い差分も、横スクロールなしに上から下へ読めます。デフォルトではオフです。差分エディタのヘッダーにある **⋯** のアクションメニューで **Word Wrap** を切り替えるか、**Settings → General → Diff Word Wrap** でグローバルのデフォルトを設定します。どちらも同じ設定を共有しているので、エディタから切り替えると、どこでも切り替わります。
 
-## File tree
+## ファイルツリー [#file-tree]
 
-Combined diffs can show a collapsible file tree beside the hunks. Drag the tree's resize handle (or use arrow keys on the handle; Shift multiplies the step) to set width — the size is remembered across sessions. Collapse or show the tree from the combined-diff toolbar.
+統合差分では、ハンクの隣に、折りたためるファイルツリーを表示できます。ツリーのリサイズハンドルをドラッグするか（またはハンドル上で矢印キーを使います。Shift を押すとステップが大きくなります）、幅を設定すると、そのサイズはセッションをまたいで記憶されます。ツリーの折りたたみや表示は、統合差分のツールバーから行えます。
 
-## Keyboard shortcuts
+## キーボードショートカット [#keyboard-shortcuts]
 
-- `F7` / `Shift+F7` — next / previous change in the active editor.
+- `F7` / `Shift+F7` — アクティブなエディタで、次 / 前の変更へ移動します。

@@ -1,19 +1,19 @@
 ---
-title: Attribution
+title: Attribution（出自の記録）
 ---
 
-Orca tracks provenance on every line it sees an agent touch, so when you read a diff you can tell at a glance which lines were written by a human and which came from an AI.
+Orca は、エージェントが触れたと確認できるすべての行について、その出自を記録します。そのため、差分を読むときに、どの行が人間によって書かれ、どの行が AI から来たのかが、ひと目で分かります。
 
-## How it works
+## 仕組み [#how-it-works]
 
-When an agent writes to a file through its tooling, Orca records the ranges. The diff viewer renders AI-originated lines with a subtle marker in the gutter. Human edits on top of AI code flip the attribution back to human.
+エージェントがそのツールを通してファイルに書き込むと、Orca は範囲を記録します。差分ビューアは、AI 由来の行を、ガターの控えめなマーカーつきで描画します。AI のコードの上に人間が編集を加えると、出自は人間に戻ります。
 
-## Why it matters
+## なぜ重要か [#why-it-matters]
 
-- You know which parts of a PR deserve extra scrutiny.
-- Security and compliance audits can separate AI-written from human-written code.
-- Reviews get faster — you don't re-read code you just wrote by hand.
+- PR のどの部分を、より注意して見るべきかが分かります。
+- セキュリティやコンプライアンスの監査で、AI が書いたコードと人間が書いたコードを分けられます。
+- 自分の手で書いたばかりのコードを読み直さずに済むので、レビューが速くなります。
 
-## Scope
+## 範囲 [#scope]
 
-Attribution is local to Orca — it doesn't get committed to git. If you want persistent attribution, export the diff metadata from the diff toolbar.
+Attribution は Orca の中だけのもので、git にコミットされることはありません。出自を永続的に残したい場合は、差分のツールバーから差分のメタデータをエクスポートしてください。

@@ -1,40 +1,39 @@
 ---
-title: HTML, Mermaid, PDF & image viewers
+title: HTML、Mermaid、PDF、画像のビューア
 ---
 
 import { Callout } from '@/components/docs/prose'
 
-Orca includes built-in viewers for the formats that show up in most repos.
+Orca には、ほとんどのリポジトリに出てくる形式のための、組み込みのビューアがあります。
 
-## HTML
+## HTML [#html]
 
-Open a local, SSH, or paired-runtime `.html` file with **Open in Orca Browser** or **Open Preview to the Side**. Orca renders the document locally in a sandboxed browser tab and reads the file and its relative assets through the workspace's file connection, so a remote design document stays crisp without exposing your desktop filesystem.
+ローカル、SSH、ペアリングしたランタイム上の `.html` ファイルを、**Open in Orca Browser** または **Open Preview to the Side** で開きます。Orca は、サンドボックス化されたブラウザタブでドキュメントをローカルに描画し、ワークスペースのファイル接続を通して、ファイルとその相対パスのアセットを読み取ります。そのため、リモートのデザインドキュメントも、デスクトップのファイルシステムを公開せずに、鮮明に表示されます。
 
-The preview asks before reading additional folders, and grants only the folders you approve for that tab. External HTTP(S) links require confirmation and open in a normal Orca browser tab; downloads are disabled inside document previews. Use **Preview options** to reload from disk, open the source file, or copy its full or workspace-relative path.
+プレビューは、ほかのフォルダを読む前に確認を求め、そのタブについて、承認したフォルダだけを許可します。外部の HTTP(S) リンクは確認が必要で、通常の Orca のブラウザタブで開きます。ドキュメントのプレビュー内では、ダウンロードは無効です。**Preview options** で、ディスクから再読み込み、ソースファイルを開く、そのフルパスやワークスペースからの相対パスのコピーができます。
 
-On paired runtimes, HTML links can also preview files outside registered workspaces. Orca uses the server's per-file access grants; no project registration or web server is needed. For these documents, the preview initially reads only the opened file and asks before loading other files from its directory. Update an older paired server if it cannot grant the file. Very old paired servers may render documents without binary assets; update the server if remote images do not load.
+ペアリングしたランタイムでは、HTML のリンクから、登録済みのワークスペースの外にあるファイルもプレビューできます。Orca は、サーバーのファイルごとのアクセス許可を使うので、プロジェクトの登録も Web サーバーも不要です。これらのドキュメントでは、プレビューは最初、開いたファイルだけを読み、同じディレクトリのほかのファイルを読み込む前に確認を求めます。古いペアリング済みのサーバーがそのファイルを許可できない場合は、更新してください。非常に古いペアリング済みのサーバーでは、バイナリのアセットなしでドキュメントが描画されることがあります。リモートの画像が読み込まれないときは、サーバーを更新してください。
 
-## Mermaid
+## Mermaid [#mermaid]
 
-Mermaid diagrams render inline inside markdown preview. Standalone `.mmd` files open in a dedicated viewer with pan/zoom.
+Mermaid の図は、Markdown のプレビューの中にインラインで描画されます。単独の `.mmd` ファイルは、パンとズームのできる専用のビューアで開きます。
 
-## PDF
+## PDF [#pdf]
 
-Scroll, zoom, and text selection. Useful for design docs checked into the repo. Scroll position is restored when you switch away from a PDF tab and come back (including close-and-reopen in the same session) — page plus mid-page offset, so you land where you left off. Positions are session-only and clear when Orca restarts.
+スクロール、ズーム、テキストの選択ができます。リポジトリにチェックインされた設計ドキュメントに便利です。PDF のタブから離れて戻ったとき（同じセッション内で閉じて開き直した場合を含む）、スクロール位置は復元されます。ページとページ内のオフセットなので、離れたところに戻れます。位置はセッションの間だけのもので、Orca を再起動するとクリアされます。
 
-## Images
+## 画像 [#images]
 
-`.png`, `.jpg`, `.svg`, `.webp`, `.gif`. Image-diff mode compares two versions of the same file side-by-side.
+`.png`、`.jpg`、`.svg`、`.webp`、`.gif`。画像の差分モードでは、同じファイルの 2 つのバージョンを並べて比較します。
 
-## CSV / TSV
+## CSV / TSV [#csv--tsv]
 
-`.csv` and `.tsv` files open in a table viewer with sortable columns and quick search. Useful for fixtures, exports, and any tabular data checked into the repo. Use the toolbar to flip back to the raw text view if you need to edit cells directly.
+`.csv` と `.tsv` のファイルは、並べ替えのできる列とクイック検索を備えた、テーブルのビューアで開きます。フィクスチャ、エクスポート、リポジトリにチェックインされた表形式のデータに便利です。セルを直接編集する必要があるときは、ツールバーで元の生のテキストビューに戻せます。
 
-## Jupyter notebooks
+## Jupyter ノートブック [#jupyter-notebooks]
 
-`.ipynb` files open in a notebook viewer with rendered markdown, syntax-highlighted code cells, and saved outputs. Editing cells writes back to the on-disk `.ipynb` while preserving nbformat, so diffs stay clean.
+`.ipynb` ファイルは、描画された Markdown、シンタックスハイライトされたコードセル、保存された出力を備えた、ノートブックのビューアで開きます。セルを編集すると、nbformat を保ったまま、ディスク上の `.ipynb` に書き戻されるので、差分はきれいなままです。
 
-<Callout title="Beta">
-  The notebook editor is marked beta. Cell execution and richer output rendering are still settling
-  — file an issue if a notebook in your repo doesn't load cleanly.
+<Callout title="ベータ">
+  ノートブックのエディタはベータとされています。セルの実行と、より豊かな出力の描画は、まだ落ち着いていません。リポジトリのノートブックがうまく読み込まれない場合は、issue を立ててください。
 </Callout>

@@ -1,31 +1,31 @@
 ---
-title: File explorer & external drag-drop
+title: ファイルエクスプローラーと外部からのドラッグ＆ドロップ
 ---
 
-The file explorer lives on the left side of each worktree. It tracks your on-disk files in real time — create, rename, delete, and move all map to filesystem operations, so external changes (say, from the agent) show up instantly. Directory listings sort directories first, then files, with **natural (numeric-aware) name order** — `9`, `99`, `100` instead of lexicographic `100`, `99`. The same ordering applies to SSH, remote runtime, Source Control tree nodes, folder pickers, and the mobile file tree.
+ファイルエクスプローラーは、各ワークツリーの左側にあります。ディスク上のファイルをリアルタイムに追跡し、作成、名前の変更、削除、移動がファイルシステムの操作に対応するので、外部での変更（たとえばエージェントによるもの）も、すぐに反映されます。ディレクトリの一覧は、ディレクトリが先、次にファイルの順で、**自然な（数値を考慮した）名前順** に並びます。辞書順の `100`、`99` ではなく、`9`、`99`、`100` の順です。同じ並び順が、SSH、リモートランタイム、Source Control のツリーのノード、フォルダピッカー、モバイルのファイルツリーにも適用されます。
 
-## External drag-drop
+## 外部からのドラッグ＆ドロップ [#external-drag-drop]
 
-- Drop files from Finder/Explorer into the file tree to copy them in.
-- Drop an image into a markdown editor to insert it at the cursor.
-- Drop files onto an agent terminal to paste their paths at the prompt.
-- For [SSH worktrees](/docs/ssh), drag-drop also works — Orca uploads the file to the remote host before completing the drop, so the agent sees the file as a real on-disk path.
+- Finder / エクスプローラーからファイルをファイルツリーにドロップすると、コピーされます。
+- 画像を Markdown エディタにドロップすると、カーソル位置に挿入されます。
+- ファイルをエージェントのターミナルにドロップすると、そのパスがプロンプトに貼り付けられます。
+- [SSH ワークツリー](/docs/ssh)でもドラッグ＆ドロップは機能します。Orca は、ドロップを完了する前にファイルをリモートホストにアップロードするので、エージェントはそのファイルを、実際のディスク上のパスとして見られます。
 
-## Git status
+## Git の状態 [#git-status]
 
-Files are colored by git status — untracked, modified, staged, ignored. Right-click for the usual actions: discard, stage, rename, **Copy Path**, and **Copy Relative Path** (`Cmd+Option+Shift+C` / `Ctrl+Alt+Shift+C` by default; remappable).
+ファイルは、git の状態（未追跡、変更あり、ステージ済み、無視）で色分けされます。右クリックすると、破棄、ステージ、名前の変更、**Copy Path**、**Copy Relative Path**（デフォルトでは `Cmd+Option+Shift+C` / `Ctrl+Alt+Shift+C`。変更できます）といった通常の操作が出ます。
 
-Right-click a single file and choose **Copy** to place the file itself on the OS clipboard. For SSH worktrees, Orca first stages the remote file locally, then writes that staged file reference to the clipboard; remote folders are excluded.
+単一のファイルを右クリックして **Copy** を選ぶと、そのファイル自体が OS のクリップボードに置かれます。SSH のワークツリーでは、Orca はまずリモートのファイルをローカルにステージし、そのステージしたファイルへの参照をクリップボードに書き込みます。リモートのフォルダは対象外です。
 
-## Download (SSH / remote)
+## ダウンロード（SSH / リモート） [#download-ssh--remote]
 
-On the desktop app, right-click a remote file → **Download**, or a remote folder → **Download Folder** when the connection supports recursive transfer. Orca opens a native save/folder dialog. Not available in the web client. Local worktrees do not show this action.
+デスクトップアプリでは、リモートのファイルを右クリックして **Download**、または接続が再帰的な転送に対応している場合はリモートのフォルダを右クリックして **Download Folder** を選びます。Orca はネイティブの保存 / フォルダのダイアログを開きます。Web クライアントでは使えません。ローカルのワークツリーには、この操作は表示されません。
 
-## Search a folder
+## フォルダを検索する [#search-a-folder]
 
-Right-click a folder and choose **Find in Folder** to open Search with that folder already scoped. You can also select a folder in the file explorer and press `Cmd-Shift-F` on macOS or `Ctrl-Shift-F` on Windows and Linux.
+フォルダを右クリックして **Find in Folder** を選ぶと、そのフォルダがすでに範囲に指定された状態で Search が開きます。ファイルエクスプローラーでフォルダを選び、macOS では `Cmd-Shift-F`、Windows と Linux では `Ctrl-Shift-F` を押しても開けます。
 
-## Next steps
+## 次のステップ [#next-steps]
 
-- [Monaco editor & autosave](/docs/editing/monaco) — edit files after you find the match you need.
-- [Diff viewer](/docs/review/diff-viewer) — review the changes your agent or editor made.
+- [Monaco エディタと自動保存](/docs/editing/monaco) — 必要な一致を見つけたら、ファイルを編集します。
+- [差分ビューア](/docs/review/diff-viewer) — エージェントやエディタが行った変更をレビューします。

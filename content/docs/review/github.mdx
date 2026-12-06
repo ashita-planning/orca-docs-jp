@@ -1,65 +1,65 @@
 ---
-title: Hosted reviews, issues & Actions
+title: ホストされたレビュー、issue、Actions
 ---
 
-Hosted code review is a first-class part of the worktree. Orca links worktrees to their pull requests or merge requests, surfaces review state inline, and lets you triage issues without leaving the app.
+ホストされたコードレビューは、ワークツリーの第一級の要素です。Orca は、ワークツリーを、そのプルリクエストやマージリクエストに紐づけ、レビューの状態をインラインで表示し、アプリを離れずに issue をトリアージできるようにします。
 
-## Connecting a provider
+## プロバイダに接続する [#connecting-a-provider]
 
-Connect the provider your repository uses from [Settings → Integrations](/docs/settings). GitHub has the deepest Actions and issue support; GitLab merge requests and issues use the same worktree review flow.
+[Settings → Integrations](/docs/settings) から、リポジトリが使っているプロバイダに接続します。Actions と issue への対応が最も深いのは GitHub です。GitLab のマージリクエストと issue は、同じワークツリーのレビューの流れを使います。
 
-Bitbucket Cloud connects in-app from the same pane — **Connect** with **Email & API token** or an **Access token**. Orca verifies the credential before saving and can create pull requests from Source Control. Bitbucket Cloud has no draft PRs, so the composer hides the Draft toggle. `ORCA_BITBUCKET_*` environment variables still win over a saved credential. Azure DevOps and Gitea pull requests appear in the worktree sidebar and the Checks panel alongside GitHub, GitLab, and Bitbucket — the worktree creation flow checks them for remote conflicts before pushing.
+Bitbucket Cloud は、同じペインからアプリ内で接続します。**Connect** で、**Email & API token** または **Access token** を使います。Orca は保存前に認証情報を検証し、Source Control からプルリクエストを作成できます。Bitbucket Cloud にはドラフトの PR がないため、コンポーザーは Draft のトグルを隠します。`ORCA_BITBUCKET_*` 環境変数は、保存された認証情報よりも優先されます。Azure DevOps と Gitea のプルリクエストは、GitHub、GitLab、Bitbucket と並んで、ワークツリーのサイドバーと Checks パネルに表示されます。ワークツリー作成の流れは、プッシュする前に、これらについてリモートでの競合を確認します。
 
-## Reviews
+## レビュー [#reviews]
 
-- Open a hosted review from the Source Control panel once a worktree has been pushed — confirm the base branch, title, description, and draft state before creating it.
-- Source Control keeps the current branch visible in the branch context row while you create or open a hosted review, so the Create PR action never replaces the branch label.
-- Linked reviews show up in the sidebar with status so you can tell whether the branch is still open, merged, or closed.
-- The branch context row shows a compact **Open review page in browser** link when Orca has a URL for the linked PR / MR — one click jumps to the review on GitHub, GitLab, Bitbucket, Azure DevOps, or Gitea without opening the internal PR view.
-- For GitHub pull requests, use the PR actions menu in the sidebar to copy the review link, close the review, or reopen it after confirming the state change.
-- GitHub checks, reviews, and comments open inline in a PR tab; GitLab merge requests and issues open in the same review surface.
-- For GitLab pipelines, the **Checks** side panel includes bridge and child pipeline jobs (not only top-level jobs). Expanding a job loads that job's trace (log) when available — same place GitHub check details open — so failed jobs are not a dead-end "no inline details" stub.
-- In the Checks panel, you can reply to any comment in a review thread, not only the root comment.
-- GitHub PR conversation comments and inline review-thread comments have a reaction picker matching GitHub's eight reactions (👍 👎 😄 😕 ❤️ 🎉 🚀 👀). Existing chips are toggles. GitLab comments stay unchanged.
-- Grouped PR comment sections sort newest-first so a fresh reply bubbles its thread to the top. The Timeline tab stays oldest-first.
-- When a GitHub pull request has failing checks, use **Fix broken checks** from the PR view to hand the failed check names and links to an agent.
+- ワークツリーをプッシュしたら、Source Control パネルからホストされたレビューを開きます。作成する前に、ベースブランチ、タイトル、説明、ドラフトの状態を確認してください。
+- ホストされたレビューを作成または開いている間も、Source Control はブランチの文脈の行に現在のブランチを表示し続けるので、Create PR のアクションがブランチのラベルを置き換えることはありません。
+- リンクされたレビューは、状態つきでサイドバーに表示されるので、ブランチがまだ開いているのか、マージされたのか、閉じられたのかが分かります。
+- ブランチの文脈の行には、Orca がリンクされた PR / MR の URL を持っているとき、コンパクトな **Open review page in browser** のリンクが表示されます。ワンクリックで、GitHub、GitLab、Bitbucket、Azure DevOps、Gitea のレビューに移動でき、内部の PR ビューを開く必要はありません。
+- GitHub のプルリクエストでは、サイドバーの PR アクションメニューから、レビューのリンクのコピー、レビューのクローズ、状態の変更を確認した後の再オープンができます。
+- GitHub のチェック、レビュー、コメントは、PR のタブの中にインラインで開きます。GitLab のマージリクエストと issue も、同じレビューの画面で開きます。
+- GitLab のパイプラインでは、**Checks** サイドパネルに、最上位のジョブだけでなく、ブリッジと子パイプラインのジョブも含まれます。ジョブを展開すると、利用できる場合はそのジョブのトレース（ログ）を読み込みます。GitHub のチェックの詳細が開くのと同じ場所です。そのため、失敗したジョブが、「インラインの詳細がない」という行き止まりのスタブになることはありません。
+- Checks パネルでは、レビュースレッドのルートのコメントだけでなく、どのコメントにも返信できます。
+- GitHub の PR の会話コメントとインラインのレビュースレッドのコメントには、GitHub の 8 つのリアクション（👍 👎 😄 😕 ❤️ 🎉 🚀 👀）に対応したリアクションピッカーがあります。既存のチップはトグルです。GitLab のコメントは変わりません。
+- グループ化された PR のコメントのセクションは新しい順に並ぶので、新しい返信があれば、そのスレッドが一番上に上がります。Timeline タブは、古い順のままです。
+- GitHub のプルリクエストに失敗したチェックがあるときは、PR ビューの **Fix broken checks** を使うと、失敗したチェックの名前とリンクをエージェントに渡せます。
 
-### Auto-merge
+### 自動マージ [#auto-merge]
 
-For open GitHub PRs, the PR view's merge button offers **Enable auto-merge** so GitHub merges the branch automatically once its requirements (checks, required reviews) pass. The merge method follows the repository's default and is one of **Squash and merge**, **Create merge commit**, or **Rebase and merge** — methods the repo disallows aren't shown. Use **Disable auto-merge** from the same control to cancel a pending auto-merge. When the base branch uses GitHub's merge queue, the same control reads **Merge when ready** and adds the PR to the queue instead. The auto-merge control is hidden for PRs GitHub reports as draft, closed, conflicting, or unstable, and for repos that don't allow auto-merge — in those cases you'll only see the manual merge action.
+開いている GitHub の PR では、PR ビューのマージボタンに **Enable auto-merge** が表示され、要件（チェック、必須のレビュー）を満たしたときに、GitHub が自動でブランチをマージします。マージの方法はリポジトリのデフォルトに従い、**Squash and merge**、**Create merge commit**、**Rebase and merge** のいずれかです。リポジトリが許可していない方法は表示されません。保留中の自動マージをキャンセルするには、同じコントロールの **Disable auto-merge** を使います。ベースブランチが GitHub のマージキューを使っている場合、同じコントロールは **Merge when ready** と表示され、代わりに PR をキューに追加します。自動マージのコントロールは、GitHub がドラフト、クローズ済み、コンフリクト中、または不安定と報告する PR、および自動マージを許可しないリポジトリでは非表示になり、その場合は手動のマージ操作だけが表示されます。
 
-### Stacked pull requests
+### 積み重ねたプルリクエスト [#stacked-pull-requests]
 
-When you create a GitHub pull request whose selected base already has an open PR, the composer offers **Stack this PR above #N**. Checking it creates a GitHub Stack (or extends the parent's existing stack) and changes the submit label to **Create PR in stack** (or **Create draft PR in stack** / **Push & Create PR in stack**). A small preview shows the parent PR and the new branch. The option is GitHub-only and appears only when the executing host supports stacked creation. GitLab merge requests and Bitbucket pull requests stay single-PR create.
+選択したベースにすでに開いている PR があるところで GitHub のプルリクエストを作成すると、コンポーザーは **Stack this PR above #N** を提案します。チェックすると、GitHub Stack を作成する（または親の既存のスタックを拡張する）ことになり、送信のラベルが **Create PR in stack**（または **Create draft PR in stack** / **Push & Create PR in stack**）に変わります。小さなプレビューに、親の PR と新しいブランチが表示されます。このオプションは GitHub のみで、実行するホストがスタックの作成に対応しているときだけ表示されます。GitLab のマージリクエストと Bitbucket のプルリクエストは、これまでどおり単独の PR の作成です。
 
-When GitHub registers a pull request as part of a **stack**, the PR sidebar shows a collapsible **Stack #N** map: your position in the stack, stack size, and the stack base branch. Expand it to see the ordered layers with status (open, draft, checks pending/failed, review needed, conflicts, merged, closed). Click a layer to open that PR in Orca.
+GitHub がプルリクエストを **スタック** の一部として登録しているとき、PR のサイドバーには、折りたためる **Stack #N** のマップが表示されます。スタックの中での位置、スタックの大きさ、スタックのベースブランチです。展開すると、順序づけられたレイヤーが、状態（open、draft、チェックの保留 / 失敗、レビューが必要、コンフリクト、merged、closed）つきで表示されます。レイヤーをクリックすると、その PR が Orca で開きます。
 
-Stack-aware merge replaces the single-PR merge label with **Merge through #N · M PRs** (or **Queue through #N · M PRs** when the repo uses a merge queue). That action covers the current PR and every PR below it in the stack. Confirmation lists the included numbers when stack metadata is complete. Atomic stack merge fails closed — if any layer cannot merge, none merge. Ordinary dependent PR chains without GitHub-registered stack metadata keep the normal single-PR merge flow. GitLab merge requests are unchanged.
+スタックを意識したマージは、単独の PR のマージラベルを、**Merge through #N · M PRs**（リポジトリがマージキューを使っているときは **Queue through #N · M PRs**）に置き換えます。この操作は、現在の PR と、スタックでその下にあるすべての PR を対象にします。スタックのメタデータが揃っているときは、確認の画面に、含まれる番号が一覧されます。アトミックなスタックのマージは、安全側に失敗します。どれかのレイヤーがマージできなければ、どれもマージされません。GitHub に登録されたスタックのメタデータがない、通常の依存する PR の連なりは、通常の単独の PR のマージの流れのままです。GitLab のマージリクエストは変わりません。
 
-## Issues
+## issue [#issues]
 
-The issue drawer lets you browse, filter, and edit GitHub and GitLab issues from within Orca. Creating a worktree from a GitHub issue or PR opens the interactive workspace composer (not a silent background create) so issue-command automation, SSH targets, and folder workspaces work the same as other create paths. The composer pre-fills the task name and links the issue so the review stays attached to the task.
+issue のドロワーでは、Orca の中から GitHub と GitLab の issue を閲覧、絞り込み、編集できます。GitHub の issue や PR からワークツリーを作成すると、黙ってバックグラウンドで作成されるのではなく、対話型のワークスペースコンポーザーが開くので、issue コマンドの自動化、SSH のターゲット、フォルダワークスペースが、ほかの作成の経路と同じように動作します。コンポーザーはタスク名を事前入力し、issue をリンクするので、レビューがタスクに付いたままになります。
 
-For GitHub issues, the details dialog has an **Activity** section that interleaves comments with timeline events — assignments, mentions, cross-references, state changes, and project column moves — so you can see the full history without leaving Orca.
+GitHub の issue では、詳細ダイアログに **Activity** セクションがあり、コメントと、割り当て、メンション、相互参照、状態の変更、プロジェクトの列の移動といったタイムラインのイベントが交互に表示されるので、Orca を離れずに全履歴が見られます。
 
-Use the linked issue menu in the workspace sidebar to copy an issue link without opening the drawer.
+ワークスペースのサイドバーでリンクされた issue のメニューを使うと、ドロワーを開かずに issue のリンクをコピーできます。
 
-For GitLab repositories, the drawer lists open issues from the selected project and can narrow the list to issues assigned to you.
+GitLab のリポジトリでは、ドロワーに選択したプロジェクトの開いている issue が一覧され、自分に割り当てられた issue に絞り込めます。
 
-## Actions
+## Actions [#actions]
 
-Failed GitHub Actions checks show up as a red chip on the worktree. Click through to see the failing job logs inline.
+GitHub Actions のチェックが失敗すると、ワークツリーに赤いチップが表示されます。クリックすると、失敗したジョブのログがインラインで見られます。
 
-## Tasks
+## タスク [#tasks]
 
-Orca surfaces a full GitHub Projects view under the **Tasks** sidebar entry — browse project cards across repos, filter by source repo, see draft pull request status, and create a worktree from any card.
+Orca は、サイドバーの **Tasks** の項目の下に、GitHub Projects のフルビューを表示します。リポジトリをまたいでプロジェクトのカードを閲覧し、ソースのリポジトリで絞り込み、ドラフトのプルリクエストの状態を確認し、どのカードからでもワークツリーを作成できます。
 
-## Troubleshooting
+## トラブルシューティング [#troubleshooting]
 
-If PR status, checks, or Tasks fail to refresh — rate limits, `gh` auth, permissions, or network — see **[Troubleshooting GitHub errors](/docs/github-errors)**.
+PR の状態、チェック、Tasks の更新に失敗する場合（レート制限、`gh` の認証、権限、ネットワーク）は、**[GitHub エラーのトラブルシューティング](/docs/github-errors)** を参照してください。
 
-## Next steps
+## 次のステップ [#next-steps]
 
-- [Commit & push from Orca](/docs/review/commit-push) — stage changes, push the branch, then create the hosted review.
-- [Linear items drawer](/docs/review/linear) — use Linear when the task source is outside your git provider.
-- [Troubleshooting GitHub errors](/docs/github-errors) — rate limits, auth, and `gh` failures.
+- [Orca からコミットとプッシュ](/docs/review/commit-push) — 変更をステージし、ブランチをプッシュして、ホストされたレビューを作成します。
+- [Linear items drawer](/docs/review/linear) — タスクのソースが git のプロバイダの外にあるときは、Linear を使います。
+- [GitHub エラーのトラブルシューティング](/docs/github-errors) — レート制限、認証、`gh` の失敗。

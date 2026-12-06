@@ -1,31 +1,31 @@
 ---
-title: Design Mode
+title: デザインモード
 ---
 
 import { ImagePlaceholder } from '@/components/docs/prose'
 
-Design Mode turns the Orca browser into a pointer-to-code tool. Toggle it on, click any UI element on the rendered page, and the element drops into the agent chat as rich context — with its DOM, computed styles, and a screenshot.
+デザインモードは、Orca のブラウザを、ポインタからコードへのツールに変えます。オンにして、描画されたページの任意の UI 要素をクリックすると、その要素が、DOM、計算済みスタイル、スクリーンショットとともに、豊富な文脈として、エージェントのチャットに入ります。
 
 <ImagePlaceholder
   src="/docs/orca-design-mode.gif"
-  caption="Design Mode: click a button, it lands in the agent chat"
+  caption="デザインモード: ボタンをクリックすると、エージェントのチャットに入ります"
 />
 
-## Turn it on
+## オンにする [#turn-it-on]
 
-Click the **Design Mode** toggle in the browser toolbar. Your cursor becomes a picker; hovering highlights the element under it.
+ブラウザのツールバーの **Design Mode** トグルをクリックします。カーソルがピッカーになり、ホバーすると、その下の要素がハイライトされます。
 
-## Drop into chat
+## チャットに入れる [#drop-into-chat]
 
-Click an element. Orca captures:
+要素をクリックします。Orca は次のものを取得します。
 
-- The element's HTML (outer and a small neighborhood).
-- Its computed CSS — colors, fonts, spacing.
-- A cropped screenshot of the element.
-- The source file/line if a dev-mode source map is available.
+- 要素の HTML（外側の HTML と、その周辺の小さな範囲）。
+- 計算済みの CSS（色、フォント、余白）。
+- 要素を切り抜いたスクリーンショット。
+- 開発モードのソースマップが使える場合は、ソースのファイルと行。
 
-All of that ships into the active agent terminal as one attachment, and you type what you want changed.
+これらすべてが、ひとつの添付として、アクティブなエージェントのターミナルに送られ、あとは変更したい内容を入力します。
 
-## Use the result
+## 結果を使う [#use-the-result]
 
-The agent edits the source, Orca hot-reloads, you click again to verify. The tightest version of this loop is the hero recipe [Fix a UI bug with Design Mode](/docs/recipes/design-mode-fix).
+エージェントがソースを編集し、Orca がホットリロードし、もう一度クリックして確認します。この流れを最も短くしたものが、メインのレシピ [デザインモードで UI のバグを直す](/docs/recipes/design-mode-fix)です。

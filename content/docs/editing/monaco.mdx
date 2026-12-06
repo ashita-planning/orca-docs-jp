@@ -1,43 +1,43 @@
 ---
-title: Monaco editor & autosave
+title: Monaco エディタと自動保存
 ---
 
-Orca's code editor is Monaco — the same editor VS Code uses — with a few Orca-specific tweaks.
+Orca のコードエディタは、VS Code が使っているのと同じ Monaco で、Orca 独自の調整がいくつか加わっています。
 
-## Autosave
+## 自動保存 [#autosave]
 
-Files save on blur and after short idle periods. There is no "dirty" dot because there are no unsaved changes in normal flow.
+ファイルは、フォーカスが外れたときと、短いアイドル時間の後に保存されます。通常の流れでは、保存されていない変更がないので、「未保存」のドットはありません。
 
-## Final newline
+## 末尾の改行 [#final-newline]
 
-Enable **Insert Final Newline** under [Settings → General → Editor](/docs/settings) to add a missing line break when saving a non-empty file from the code editor. It is off by default, keeps the file's LF or CRLF line endings, and leaves the cursor in place. Rich Markdown, notebook, and CSV editors are unchanged.
+[Settings → General → Editor](/docs/settings) で **Insert Final Newline** を有効にすると、コードエディタから空でないファイルを保存するときに、足りない改行が追加されます。デフォルトではオフで、ファイルの LF または CRLF の改行コードを保ち、カーソルの位置は動かしません。リッチ Markdown、ノートブック、CSV のエディタは変わりません。
 
-## Line endings
+## 改行コード [#line-endings]
 
-New files, and files that have no line breaks yet, use the line ending of the system that runs the file's workspace: LF on Linux and macOS hosts, WSL hosts, and Windows projects that run in WSL; CRLF on Windows otherwise. Choose LF or CRLF under **End of Line** in [Settings → General → Editor](/docs/settings) to always use one. The ending is set only while the file has at most one line. Once it has line breaks, Orca never changes them, so lines you typed keep their ending. A file that opened with line breaks, or got them from text written outside the editor, keeps its ending even if you empty it. When outside text with line breaks lands in a file that has at most one line, the file takes that text's ending. If you type several lines before a remote SSH host or Orca server reports its system, those lines keep the editor's starting ending. WSL hosts are treated as Linux from the start, so they are not affected. Shell scripts always start with LF.
+新しいファイルと、まだ改行のないファイルは、そのファイルのワークスペースを実行するシステムの改行コードを使います。Linux と macOS のホスト、WSL のホスト、WSL で動く Windows のプロジェクトでは LF、それ以外の Windows では CRLF です。常にどちらかを使いたいときは、[Settings → General → Editor](/docs/settings) の **End of Line** で LF または CRLF を選びます。改行コードが設定されるのは、ファイルが 1 行以下のあいだだけです。改行が入った後は、Orca が変更することはないので、自分が入力した行は、その改行コードを保ちます。改行のある状態で開いたファイルや、エディタの外で書かれたテキストから改行を得たファイルは、空にしても、その改行コードを保ちます。改行を含む外部のテキストが、1 行以下のファイルに入ったときは、ファイルはそのテキストの改行コードになります。リモートの SSH ホストや Orca サーバーがシステムを報告する前に、複数の行を入力した場合、それらの行はエディタの開始時の改行コードを保ちます。WSL のホストは最初から Linux として扱われるので、影響を受けません。シェルスクリプトは常に LF で始まります。
 
-## Multi-cursor, go-to, find
+## マルチカーソル、移動、検索 [#multi-cursor-go-to-find]
 
-- `Cmd-D` — select next occurrence.
-- `Cmd-F` / `Cmd-Shift-F` — file find / worktree find. File find seeds the search box from the current selection when text is selected.
-- `Cmd-Click` — go to definition (where supported by language extensions).
+- `Cmd-D` — 次の一致を選択します。
+- `Cmd-F` / `Cmd-Shift-F` — ファイル内の検索 / ワークツリーの検索。ファイル内の検索では、テキストが選択されていると、現在の選択から検索ボックスの初期値が入ります。
+- `Cmd-Click` — 定義へ移動（言語拡張が対応している場合）。
 
-## Changes view mode
+## Changes view モード [#changes-view-mode]
 
-Toggle **Changes view mode** in any editor tab to flip the file into an in-tab HEAD-vs-working-tree diff without leaving your cursor position. Toggle again to return to the regular file view.
+どのエディタのタブでも **Changes view mode** を切り替えると、カーソルの位置を離れずに、ファイルがタブ内の HEAD と作業ツリーの差分に切り替わります。もう一度切り替えると、通常のファイルビューに戻ります。
 
-## Word wrap
+## 折り返し [#word-wrap]
 
-File editors wrap long lines by default. Toggle **Word Wrap** from the editor tab's **⋯** menu, press `Alt+Z` (same as VS Code; remappable under [Settings → Shortcuts](/docs/settings)), or set the default under [Settings → General → Editor Word Wrap](/docs/settings). This setting is separate from **Diff Word Wrap**, which only affects diff editors.
+ファイルのエディタは、デフォルトで長い行を折り返します。エディタのタブの **⋯** メニューの **Word Wrap** で切り替えるか、`Alt+Z`（VS Code と同じ。[Settings → Shortcuts](/docs/settings) で変更できます）を押すか、[Settings → General → Editor Word Wrap](/docs/settings) でデフォルトを設定します。この設定は **Diff Word Wrap** とは別で、後者は差分のエディタにだけ影響します。
 
-## Minimap
+## ミニマップ [#minimap]
 
-A minimap is available in the file editor under [Settings → Appearance](/docs/settings). It's off by default; turn it on if you prefer the VS Code-style overview rail.
+ファイルエディタでは、[Settings → Appearance](/docs/settings) でミニマップが使えます。デフォルトではオフで、VS Code 風の概要のレールが好みなら、オンにしてください。
 
-## Custom editor font
+## カスタムのエディタフォント [#custom-editor-font]
 
-By default the editor and diff views use the same font as the terminal. Leave **Editor Font Family** empty under [Settings → Appearance](/docs/settings) to keep that link; set a font to override editors only (UI font stays separate).
+デフォルトでは、エディタと差分ビューは、ターミナルと同じフォントを使います。[Settings → Appearance](/docs/settings) の **Editor Font Family** を空のままにすると、その連動が保たれます。フォントを設定すると、エディタだけが上書きされます（UI のフォントは別です）。
 
-## Language support
+## 言語のサポート [#language-support]
 
-Syntax highlighting ships for the languages Monaco supports out of the box. Orca is intentionally editor-first, not IDE-first — run type-checkers and linters in a terminal pane.
+シンタックスハイライトは、Monaco が標準で対応している言語に付属しています。Orca は意図して、IDE ファーストではなくエディタファーストです。型チェッカーやリンターは、ターミナルのペインで実行してください。

@@ -1,67 +1,67 @@
 ---
-title: Per-worktree browser
+title: ワークツリーごとのブラウザ
 ---
 
 import { ImagePlaceholder } from '@/components/docs/prose'
 
-Every Orca worktree has its own browser. It's a real Chromium window — address bar, history, devtools — embedded in a pane. Tabs are scoped to the worktree, so the app you're building against stays out of the way of your other work.
+Orca のワークツリーには、それぞれ専用のブラウザがあります。アドレスバー、履歴、開発者ツールを備えた本物の Chromium のウィンドウが、ペインの中に埋め込まれています。タブはワークツリーに限定されるので、開発中のアプリが、ほかの作業の邪魔になりません。
 
 <ImagePlaceholder
   src="/docs/orca-design-mode.gif"
-  caption="Per-worktree browser pane with address bar and tab strip"
+  caption="アドレスバーとタブストリップを備えた、ワークツリーごとのブラウザペイン"
 />
 
-## Controls
+## コントロール [#controls]
 
-- Address bar with history and fuzzy URL completion. Non-URL text searches with your [Default Search Engine](/docs/settings) — the same engine the [new-tab omnibox](/docs/model/quick-open#new-tab-omnibox) uses. Prefix a query with `?` in the **+** field to force search.
-- Back / forward / reload / stop. Hover the reload control for the normal-reload shortcut; right-click (or long-press) for **Reload** and **Hard Reload** with their shortcuts — hard reload bypasses the cache when you're iterating on local frontend assets.
-- `Cmd-F` — find in page.
-- `Cmd-T` — new tab, scoped to this worktree.
-- `Cmd-Shift-T` — reopen last closed tab.
-- Page links that use `target=_blank` and ordinary unnamed popups open in new Orca tabs in a visible browser pane when available, using the opener tab's browser profile. Named or OAuth-style popups can still open in a separate window.
+- 履歴とあいまいな URL の補完を備えたアドレスバー。URL でないテキストは、[Default Search Engine](/docs/settings) で検索されます。[新規タブのオムニボックス](/docs/model/quick-open#new-tab-omnibox)が使うのと同じエンジンです。**+** 欄でクエリの先頭に `?` を付けると、強制的に検索します。
+- 戻る / 進む / 再読み込み / 停止。再読み込みのコントロールにホバーすると、通常の再読み込みのショートカットが表示されます。右クリック（または長押し）すると、ショートカット付きの **Reload** と **Hard Reload** が出ます。ハードリロードは、ローカルのフロントエンドのアセットを反復しているときに、キャッシュを回避します。
+- `Cmd-F` — ページ内検索。
+- `Cmd-T` — このワークツリーに限定された新しいタブ。
+- `Cmd-Shift-T` — 最後に閉じたタブを開き直す。
+- `target=_blank` を使うページのリンクと、通常の名前のないポップアップは、利用できる場合は表示されているブラウザペインの新しい Orca のタブで、開いたタブのブラウザプロファイルを使って開きます。名前付きのポップアップや OAuth 形式のポップアップは、別のウィンドウで開くことがあります。
 
-## Worktree scoping
+## ワークツリーへの限定 [#worktree-scoping]
 
-Tabs are filtered per worktree. Switching worktrees restores that worktree's browser tabs and scroll positions.
+タブはワークツリーごとに絞り込まれます。ワークツリーを切り替えると、そのワークツリーのブラウザのタブとスクロール位置が復元されます。
 
-## Remote workspaces
+## リモートのワークスペース [#remote-workspaces]
 
-For a workspace on a paired [Remote Orca Server](/docs/remote-servers), new browser pages render on this desktop by default while HTTP(S), WebSocket, DNS, and loopback traffic still go through the remote host. Input, selection, and popups stay native to this device without changing the page's network identity. The host indicator in the browser toolbar shows where traffic is going.
+ペアリングした [Remote Orca Server](/docs/remote-servers) 上のワークスペースでは、新しいブラウザのページは、デフォルトでこのデスクトップで描画され、HTTP(S)、WebSocket、DNS、ループバックの通信は、引き続きリモートホストを経由します。入力、選択、ポップアップは、ページのネットワーク上の ID を変えずに、この端末のネイティブのままです。ブラウザのツールバーのホストの表示で、通信の行き先が分かります。
 
-Under [Settings → Browser → Remote server workspaces](/docs/settings), choose **This device** or **Server (streamed)**. The choice applies to new pages only; it does not move a page that is already open. If a locally rendered remote page cannot start, **Reopen on server** opens a new server-hosted page at its last address (signed-in or form state may differ).
+[Settings → Browser → Remote server workspaces](/docs/settings) で、**This device** または **Server (streamed)** を選びます。この選択は新しいページにだけ適用され、すでに開いているページを移動することはありません。ローカルで描画されたリモートのページを起動できない場合、**Reopen on server** は、最後のアドレスで、サーバーがホストする新しいページを開きます（サインイン状態やフォームの状態は異なることがあります）。
 
-For SSH workspaces, **Browse through SSH workspace hosts** controls whether browser traffic and DNS go through the workspace's SSH host or this device. Downloads from a client-hosted remote page stay on the remote workspace host, and uploads are staged there before the page receives them.
+SSH のワークスペースでは、**Browse through SSH workspace hosts** が、ブラウザの通信と DNS を、ワークスペースの SSH ホスト経由にするか、この端末にするかを制御します。クライアントがホストするリモートのページからのダウンロードは、リモートのワークスペースのホストに残り、アップロードは、ページが受け取る前にそこにステージされます。
 
-## Link routing
+## リンクのルーティング [#link-routing]
 
-Under [Settings → Browser → Link Routing](/docs/settings), choose whether http(s) links from the terminal, markdown, and editor open in Orca's per-worktree browser or the system browser.
+[Settings → Browser → Link Routing](/docs/settings) で、ターミナル、Markdown、エディタからの http(s) リンクを、Orca のワークツリーごとのブラウザで開くか、システムのブラウザで開くかを選びます。
 
-Links opened in Orca first reuse an existing page for the exact destination in the same workspace, execution host, and browser profile. Otherwise, they open a new tab in a pane already showing a browser. When several browser panes are visible, the focused one wins, then the most recently used one. Browser tabs hidden behind other tabs do not attract new pages. With no browser visible, a new split opens beside the source pane, keeping its contents visible. Explicit **Open in new tab** actions use the requested pane instead.
+Orca で開いたリンクは、まず、同じワークスペース、実行ホスト、ブラウザプロファイルにある、まったく同じ宛先の既存のページを再利用します。なければ、すでにブラウザを表示しているペインの新しいタブで開きます。複数のブラウザペインが表示されているときは、フォーカスされているものが優先され、次に最も最近使ったものが優先されます。ほかのタブの裏に隠れたブラウザのタブに、新しいページが集まることはありません。ブラウザが表示されていないときは、元のペインの横に新しい分割が開き、その内容は見えたままです。明示的な **Open in new tab** の操作は、代わりに要求されたペインを使います。
 
-A nested **Hold Shift…** toggle inverts that default for one click with the platform modifier (`⇧⌘-click` on macOS, `Shift+Ctrl+click` on Windows / Linux):
+入れ子になった **Hold Shift…** のトグルは、プラットフォームの修飾キー（macOS では `⇧⌘-click`、Windows / Linux では `Shift+Ctrl+click`）を使った 1 回のクリックについて、そのデフォルトを反転させます。
 
-- When links open in **Orca**, the modifier sends one link to the system browser.
-- When links open in the **system browser**, turn the toggle on so the modifier opens one link in Orca's built-in browser instead (plain click stays system).
+- リンクが **Orca** で開く設定のとき、修飾キーを使うと、1 つのリンクがシステムのブラウザに送られます。
+- リンクが **システムのブラウザ** で開く設定のとき、トグルをオンにすると、修飾キーを使った 1 つのリンクが、代わりに Orca の組み込みのブラウザで開きます（通常のクリックは、システムのままです）。
 
-A capability-verified paired runtime can offer the same Orca/system-browser choice for its terminal links; links from older runtimes remain system-browser only. SSH links whose host is routed follow link routing. When the host's SSH browsing is set to **This device**, they open in an Orca tab that browses from this device only while links open in Orca; otherwise they stay system-browser only. See [Terminal → Link actions](/docs/terminal#link-actions).
+機能が検証されたペアリング済みのランタイムは、そのターミナルのリンクについて、同じ Orca / システムのブラウザの選択を提供できます。古いランタイムからのリンクは、システムのブラウザだけのままです。ホストがルーティングされている SSH のリンクは、リンクのルーティングに従います。ホストの SSH のブラウジングが **This device** に設定されているときは、リンクが Orca で開く設定の間だけ、この端末から閲覧する Orca のタブで開きます。そうでなければ、システムのブラウザだけのままです。[ターミナル → リンクの操作](/docs/terminal#link-actions)を参照してください。
 
-## Downloads
+## ダウンロード [#downloads]
 
-Browser downloads appear in a shelf under the toolbar while they are active or recently completed, with actions to cancel an in-progress download, open a finished file, show it in its folder, or dismiss the row.
+ブラウザのダウンロードは、進行中または最近完了した間、ツールバーの下のシェルフに表示され、進行中のダウンロードのキャンセル、完了したファイルを開く、フォルダで表示する、行を閉じる、の操作ができます。
 
-## Share as artifact
+## アーティファクトとして共有する [#share-as-artifact]
 
-Local HTML files opened in the worktree browser can use **Share as artifact** in the toolbar to mint a public view link through your signed-in Orca account (same publishing gate and management surface as Markdown). Relative HTML assets are not uploaded — share a self-contained file or use absolute asset URLs. See [Settings → Artifacts](/docs/settings#artifacts) and [CLI reference → Artifacts](/docs/cli/reference#artifacts).
+ワークツリーのブラウザで開いたローカルの HTML ファイルは、ツールバーの **Share as artifact** を使うと、サインインした Orca アカウントを通して、公開の閲覧リンクを発行できます（Markdown と同じ公開のゲートと管理画面です）。相対パスの HTML のアセットはアップロードされません。自己完結したファイルを共有するか、絶対パスのアセットの URL を使ってください。[Settings → Artifacts](/docs/settings#artifacts) と [CLI リファレンス → Artifacts](/docs/cli/reference#artifacts) を参照してください。
 
-## Viewport-size emulation
+## ビューポートサイズのエミュレーション [#viewport-size-emulation]
 
-Set a custom viewport size on a browser tab to test responsive layouts without resizing the whole pane. Orca uses Chrome DevTools Protocol device emulation under the hood, so the page sees the emulated dimensions in `window.innerWidth` and media queries.
+ブラウザのタブにカスタムのビューポートサイズを設定すると、ペイン全体のサイズを変えずに、レスポンシブなレイアウトをテストできます。Orca は内部で Chrome DevTools Protocol のデバイスエミュレーションを使うので、ページは `window.innerWidth` とメディアクエリで、エミュレートされた寸法を見ます。
 
-## Automation
+## 自動化 [#automation]
 
-The browser is also scriptable by agents via the [Orca CLI](/docs/cli/overview) — `orca snapshot`, `orca click`, `orca fill`, and so on. Same browser you interact with, same tabs.
+ブラウザは、エージェントから [Orca CLI](/docs/cli/overview)（`orca snapshot`、`orca click`、`orca fill` など）を通してスクリプト操作もできます。自分が操作するのと同じブラウザ、同じタブです。
 
-## Next steps
+## 次のステップ [#next-steps]
 
-- [Design Mode](/docs/browser/design-mode) — turn the browser into a pointer-to-code feedback loop.
-- [Browser-use profiles](/docs/browser/profiles) — run the browser with a specific login or cookie jar.
+- [デザインモード](/docs/browser/design-mode) — ブラウザを、ポインタからコードへのフィードバックループにします。
+- [ブラウザ使用プロファイル](/docs/browser/profiles) — 特定のログインやクッキーの入れ物でブラウザを動かします。

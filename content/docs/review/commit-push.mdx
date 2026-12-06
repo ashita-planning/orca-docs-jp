@@ -1,62 +1,62 @@
 ---
-title: Commit & push from Orca
+title: Orca からコミットとプッシュ
 ---
 
-You can commit, push, and open the review without leaving Orca. The commit panel lives next to the diff viewer and is designed for the common case — review, stage, commit, push, move on.
+Orca を離れずに、コミット、プッシュ、レビューの開始まで行えます。コミットのパネルは差分ビューアの隣にあり、レビュー、ステージ、コミット、プッシュ、次へ、という一般的な流れのために作られています。
 
-## Commit
+## コミット [#commit]
 
-1. Stage changed files from the Source Control panel.
-1. Write a commit message in the bottom panel, or use **Generate with AI** when you want Orca to draft one from the staged changes.
-1. Hit **Commit** (`Cmd-Enter` on macOS, `Ctrl-Enter` on Windows / Linux) when focus is in Source Control and the primary action is Commit.
+1. Source Control パネルから、変更されたファイルをステージします。
+1. 下のパネルでコミットメッセージを書くか、ステージした変更から Orca に下書きさせたいときは **Generate with AI** を使います。
+1. フォーカスが Source Control にあり、主要なアクションが Commit のときに、**Commit**（macOS では `Cmd-Enter`、Windows / Linux では `Ctrl-Enter`）を押します。
 
-Pre-commit hooks from the repo run as usual. If a hook fails Orca surfaces the output inline.
+リポジトリの pre-commit フックは、通常どおり実行されます。フックが失敗した場合、Orca はその出力をインラインで表示します。
 
-When a commit fails, use **Fix with AI** from the failure details to start the default agent in the active worktree with the hook output, attempted commit message, and staged file list. The agent gets a repair prompt only — it is not asked to bypass hooks, commit, push, or open a review.
+コミットが失敗したときは、失敗の詳細にある **Fix with AI** を使うと、アクティブなワークツリーで、フックの出力、試みたコミットメッセージ、ステージしたファイルの一覧とともに、デフォルトのエージェントが起動します。エージェントに渡されるのは修復のプロンプトだけで、フックの回避、コミット、プッシュ、レビューの開始は求められません。
 
-## Push
+## プッシュ [#push]
 
-**Push** pushes the worktree's branch to `origin`, setting upstream the first time. If the branch is behind, Orca will not silently force-push.
+**Push** は、ワークツリーのブランチを `origin` にプッシュし、初回は upstream を設定します。ブランチが遅れている場合、Orca が黙って force push することはありません。
 
-When you've rewritten history (rebase, amend, squash) and the remote only has older copies of your local commits, the Source Control panel surfaces **Force push with lease** as an explicit, separate action — never as a fallback for plain Push. The label shows the commit count being replaced and the upstream branch name so you know exactly what's about to change. Force push uses `--force-with-lease`, so a stale local view of the remote aborts the push instead of clobbering someone else's commits.
+履歴を書き換えた（リベース、amend、squash）ために、リモートにはローカルのコミットの古いコピーしかない場合、Source Control パネルは **Force push with lease** を、明示的で別個のアクションとして表示します。通常の Push のフォールバックとして使われることはありません。ラベルには、置き換えられるコミットの数と upstream のブランチ名が表示されるので、何が変わろうとしているのかが正確に分かります。Force push は `--force-with-lease` を使うため、リモートについてのローカルの見方が古ければ、ほかの人のコミットを上書きせずに、プッシュが中止されます。
 
-## Open a hosted review
+## ホストされたレビューを開く [#open-a-hosted-review]
 
-After the branch is pushed, use the Source Control panel's hosted review action to create the pull request or merge request. Confirm the base branch, title, description, and draft state before submitting. Bitbucket Cloud can create pull requests from the same composer; it has no draft PRs, so Draft is hidden. For GitHub, when the selected base already has an open PR you can **Stack this PR above #N** — see [Stacked pull requests](/docs/review/github#stacked-pull-requests).
+ブランチをプッシュした後は、Source Control パネルのホストされたレビューのアクションで、プルリクエストまたはマージリクエストを作成します。送信する前に、ベースブランチ、タイトル、説明、ドラフトの状態を確認してください。Bitbucket Cloud も、同じコンポーザーからプルリクエストを作成できます。ドラフトの PR がないため、Draft は表示されません。GitHub では、選択したベースにすでに開いている PR がある場合、**Stack this PR above #N** が使えます。[積み重ねたプルリクエスト](/docs/review/github#stacked-pull-requests)を参照してください。
 
-If Orca needs to run a follow-up commit as part of the Create PR flow and that commit fails — hooks reject it, or the working tree has an uncommittable state — the dialog surfaces a detailed failure summary with the hook output and next-step buttons instead of dropping you back into the panel with no context. Use **Fix with AI** from the summary to hand the failure to an agent, or resolve it yourself and rerun.
+Create PR の流れの一部として、Orca が追加のコミットを実行する必要があり、そのコミットが失敗した場合（フックに拒否された、または作業ツリーがコミットできない状態）、ダイアログは、文脈のないままパネルに戻すのではなく、フックの出力と次のステップのボタンを含む、詳細な失敗の要約を表示します。要約の **Fix with AI** で、失敗をエージェントに渡すか、自分で解決して、もう一度実行します。
 
-Use **Generate pull request details with AI** in the create-review dialog when you want Orca to draft the title, description, and draft state from the branch diff and commits. Generated copy aims for short ELI5 problem/solution sections and linked-issue guidance (`Fixes` vs `Refs` when a GitHub issue is attached). Orca keeps your selected base branch, rejects empty descriptions, and surfaces a clear error so you can retry instead of shipping a blank body. Review the fields before creating the review.
+タイトル、説明、ドラフトの状態を、ブランチの差分とコミットから Orca に下書きさせたいときは、レビュー作成ダイアログの **Generate pull request details with AI** を使います。生成される文面は、短くて分かりやすい問題 / 解決のセクションと、関連 issue についての案内（GitHub の issue が紐づいている場合は `Fixes` と `Refs` の使い分け）を目指します。Orca は、選択したベースブランチを保ち、空の説明は拒否し、はっきりしたエラーを表示するので、空の本文で出荷せずに、再試行できます。レビューを作成する前に、各フィールドを確認してください。
 
-## Per-repo AI action recipes
+## リポジトリごとの AI アクションのレシピ [#per-repo-ai-action-recipes]
 
-**Generate with AI**, **Generate pull request details with AI**, **Fix with AI**, and **Resolve with AI** are all Source Control AI actions — each one is backed by an **action recipe** that picks the agent, CLI arguments, and prompt template Orca runs when you trigger the action. Edit them under [Settings → Git & Source Control](/docs/settings) → **Action recipes**, either as your global default or scoped to the current repository.
+**Generate with AI**、**Generate pull request details with AI**、**Fix with AI**、**Resolve with AI** は、いずれも Source Control の AI アクションで、それぞれ **アクションレシピ** に支えられています。レシピは、アクションを起動したときに Orca が実行する、エージェント、CLI の引数、プロンプトのテンプレートを決めます。[Settings → Git & Source Control](/docs/settings) の **Action recipes** で、グローバルのデフォルトとして、または現在のリポジトリに限定して、編集できます。
 
-Templates can include variables such as `{basePrompt}`, `{branch}`, `{stagedFiles}`, `{stagedPatch}`, and **`{linkedIssue}`** for commit messages; PR details also support `{baseBranch}`, `{currentTitle}`, `{currentBody}`, `{commitSummary}`, `{changedFiles}`, and `{patch}`.
+テンプレートには、`{basePrompt}`、`{branch}`、`{stagedFiles}`、`{stagedPatch}`、**`{linkedIssue}`** のような変数をコミットメッセージ用に含められます。PR の詳細では、さらに `{baseBranch}`、`{currentTitle}`、`{currentBody}`、`{commitSummary}`、`{changedFiles}`、`{patch}` も使えます。
 
-`{linkedIssue}` expands to the workspace-linked **GitHub issue number**, or empty when none is linked (including pure Linear/GitLab workspaces). Prefer instructional phrasing — a bare `Fixes #{linkedIssue}` becomes `Fixes #` when unlinked.
+`{linkedIssue}` は、ワークスペースに紐づいた **GitHub の issue 番号** に展開され、紐づいていなければ（Linear / GitLab だけのワークスペースを含め）空になります。指示する言い回しにしてください。素の `Fixes #{linkedIssue}` は、紐づいていないと `Fixes #` になります。
 
-When a repository has its own recipe for an action, saving changes to the global default won't touch it — the settings pane surfaces a **Repository overrides** note listing which repos diverge and what they override (agent, CLI arguments, or command template), with a **Review** link that jumps to that repository's settings so you can update or remove the override.
+リポジトリがアクションに独自のレシピを持っている場合、グローバルのデフォルトへの変更を保存しても、それには影響しません。設定ペインには、**Repository overrides** の注記が表示され、どのリポジトリが異なっていて、何を上書きしているか（エージェント、CLI の引数、コマンドテンプレート）が一覧されます。**Review** のリンクから、そのリポジトリの設定に移動して、上書きを更新または削除できます。
 
-## Amend
+## Amend [#amend]
 
-Amending is explicit — **Commit → Amend**. Orca won't amend commits that have already been pushed unless you confirm.
+Amend は明示的な操作です。**Commit → Amend** を使います。Orca は、すでにプッシュしたコミットを、確認なしに amend することはありません。
 
-## Source control panel
+## Source Control パネル [#source-control-panel]
 
-The sidebar **Source Control** panel exposes the same actions without leaving your current view: stage and discard files, write a commit message, and run **Commit**, **Push**, **Pull**, or **Sync** as one-click actions. Paths render as UTF-8 even when they contain non-ASCII characters.
+サイドバーの **Source Control** パネルでは、今のビューを離れずに、同じ操作ができます。ファイルのステージと破棄、コミットメッセージの記入、**Commit**、**Push**、**Pull**、**Sync** のワンクリックの実行です。パスは、非 ASCII 文字を含んでいても UTF-8 で表示されます。
 
-The branch context row at the top shows the current branch (or detached HEAD) stacked above the compare base (`branch → base`) so Create PR and remote actions never hide which branch you're on. When the branch has a usable merge base, a compact chip shows total lines added and removed against that fork point (one ranged diff, not a sum of staged/unstaged areas). Hover the chip for a **Code breakdown** when the host publishes splits: **Source**, **Tests**, and **Generated** (generated only when non-zero) — path heuristics only, not content analysis. Long branch names truncate so they do not cover the chip.
+上部のブランチの文脈の行には、現在のブランチ（または detached HEAD）が、比較のベース（`branch → base`）の上に積まれて表示されるので、Create PR やリモートの操作で、今どのブランチにいるかが隠れることはありません。ブランチに使えるマージベースがあるときは、その分岐点に対する追加行と削除行の合計が、コンパクトなチップに表示されます（ステージ済みと未ステージの領域の合計ではなく、ひとつの範囲の差分です）。ホストが内訳を公開している場合、チップにホバーすると **Code breakdown** が表示されます。**Source**、**Tests**、**Generated**（generated はゼロでないときだけ）で、パスのヒューリスティックだけを使い、内容の分析はしていません。長いブランチ名は、チップに重ならないよう切り詰められます。
 
-**Committed on Branch** shows changes since the common ancestor with the selected base. Changes made only on the base branch are excluded. If an untracked file overlaps a file deleted or renamed from that ancestor, the line-total chip clears any previously shown number until an exact total is available again. Staging the file restores an exact total.
+**Committed on Branch** は、選択したベースとの共通の祖先からの変更を表示します。ベースブランチだけで行われた変更は除外されます。未追跡のファイルが、その祖先から削除または名前変更されたファイルと重なる場合、正確な合計が再び得られるまで、行数のチップは、以前表示されていた数値を消します。そのファイルをステージすると、正確な合計が戻ります。
 
-Right-click a changed file for **Copy Path** / **Copy Relative Path** (relative to the worktree root).
+変更されたファイルを右クリックすると、**Copy Path** / **Copy Relative Path**（ワークツリーのルートからの相対）が選べます。
 
-The panel's primary button at the bottom shifts with state so the next useful action is always one click away: **Stage Files** when there are unstaged changes, then **Commit**, then **Push** / **Pull** / **Sync** depending on how the branch sits against its upstream.
+パネル下部の主要なボタンは、状態に応じて変わるので、次に役立つ操作が常にワンクリックで届きます。ステージされていない変更があれば **Stage Files**、次に **Commit**、そのあとはブランチが upstream とどういう位置関係にあるかに応じて **Push** / **Pull** / **Sync** です。
 
-When a merge, rebase, cherry-pick, or revert leaves conflicts, Source Control shows **Resolve with AI** next to **Review conflicts** so you can either hand the conflict set to an agent or inspect it yourself before continuing. For an in-progress merge or rebase you no longer want, use **Abort merge** or **Abort rebase** from Source Control.
+マージ、リベース、チェリーピック、リバートがコンフリクトを残したときは、Source Control の **Review conflicts** の隣に **Resolve with AI** が表示されます。コンフリクトの一式をエージェントに渡すことも、続ける前に自分で調べることもできます。進行中のマージやリベースが不要になったときは、Source Control の **Abort merge** または **Abort rebase** を使います。
 
-## Next steps
+## 次のステップ [#next-steps]
 
-- [Hosted reviews, issues & Actions](/docs/review/github) — connect the provider that owns the review.
-- [Annotate AI Diff](/docs/review/annotate-ai-diff) — leave line notes before committing.
+- [ホストされたレビュー、issue、Actions](/docs/review/github) — レビューを持つプロバイダに接続します。
+- [AI の差分に注釈を付ける](/docs/review/annotate-ai-diff) — コミットする前に、行ごとのメモを残します。

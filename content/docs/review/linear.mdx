@@ -4,37 +4,36 @@ title: Linear items drawer
 
 import { Callout } from '@/components/docs/prose'
 
-Linear sits next to hosted review providers in the task drawer. Browse, create, update, and link Linear issues to worktrees the same way you link GitHub issues.
+Linear は、タスクのドロワーで、ホストされたレビューのプロバイダの隣に並びます。GitHub の issue をリンクするのと同じ方法で、Linear の issue を閲覧、作成、更新し、ワークツリーにリンクできます。
 
-## Setup
+## セットアップ [#setup]
 
-1. Open [Settings → Integrations → Linear](/docs/settings).
-1. Paste a personal API token from [Linear → Settings → API](https://linear.app/settings/api).
-1. Pick the team(s) you want to see.
+1. [Settings → Integrations → Linear](/docs/settings) を開きます。
+1. [Linear → Settings → API](https://linear.app/settings/api) から、個人用の API トークンを貼り付けます。
+1. 表示したいチームを選びます。
 
-## Using Linear
+## Linear を使う [#using-linear]
 
-- The task drawer shows GitHub and Linear issues in one combined view.
-- Use **Has Workspace** mode in the Linear task view to list only issues already linked to a local worktree or folder workspace. Rows with an attached workspace open that workspace; you can still start a new one from the same issue when you need a second checkout.
-- Creating a worktree from a Linear issue opens the interactive workspace composer (same path as GitHub items) so issue-command automation, SSH, and folder workspaces apply. Orca pre-fills the name and attaches the issue ID. When Linear exposes a branch name for the issue, Orca uses that as the worktree branch (same naming Linear would suggest), not only a slug of the title. The issue detail menu can **Copy suggested branch name**.
-- After create, open **Edit Worktree Details** on the workspace card and use the **Issue** field with the **Linear** chip (or paste a Linear URL) to link or change the issue without recreating the worktree. GitHub and Linear share that one field — saving a new link replaces the previous provider link.
-- Open an issue detail view to update fields such as status, assignee, priority, labels, and estimate. Priority renders with Linear's own priority icons so the drawer matches what you see in Linear itself.
-- When you launch an agent from a Linear issue, Orca includes any inline images and media embedded in the issue's description, comments, and sub-issues in the prompt context, so the agent can see the mock-up or bug repro without you having to paste screenshots by hand.
-- **New Linear issue** and **New Linear project** keep title/description (and project name, summary, and brief) if you dismiss the dialog by accident — Escape, Cancel, outside click, or close. Text restores when you reopen the dialog in the same app session; drafts clear after a successful create and do not survive an app restart. Team/project pickers still use their usual open-time defaults.
-- Long lists paginate with a **Load more** action — useful when a project has more issues than fit in the initial drawer.
-- Layout choices stick across restarts: list vs board, group-by, order-by, visible columns, and attribute filters. Attribute filters are stored **per Linear workspace**, so switching workspace does not apply another workspace's facets.
-- Orca remembers your last-used task source (GitHub, Linear, or Jira) per repo.
+- タスクのドロワーは、GitHub と Linear の issue を、ひとつにまとめたビューで表示します。
+- Linear のタスクビューの **Has Workspace** モードを使うと、ローカルのワークツリーやフォルダワークスペースにすでにリンクされている issue だけを一覧できます。ワークスペースが付いている行は、そのワークスペースを開きます。2 つ目のチェックアウトが必要なときは、同じ issue から新しいワークスペースを開始することもできます。
+- Linear の issue からワークツリーを作成すると、対話型のワークスペースコンポーザー（GitHub の項目と同じ経路）が開くので、issue コマンドの自動化、SSH、フォルダワークスペースが適用されます。Orca は名前を事前入力し、issue の ID を付けます。Linear がその issue のブランチ名を提供している場合、Orca は、タイトルのスラッグだけではなく、それ（Linear が提案するのと同じ名前）をワークツリーのブランチとして使います。issue の詳細メニューでは、**Copy suggested branch name** ができます。
+- 作成後は、ワークスペースのカードの **Edit Worktree Details** を開き、**Linear** チップの付いた **Issue** フィールドを使う（または Linear の URL を貼り付ける）と、ワークツリーを作り直さずに、issue のリンクや変更ができます。GitHub と Linear は、そのひとつのフィールドを共有しており、新しいリンクを保存すると、以前のプロバイダのリンクは置き換わります。
+- issue の詳細ビューを開くと、ステータス、担当者、優先度、ラベル、見積もりなどのフィールドを更新できます。優先度は Linear 自身の優先度アイコンで表示されるので、ドロワーは Linear 本体で見るものと一致します。
+- Linear の issue からエージェントを起動するとき、Orca は、issue の説明、コメント、サブ issue に埋め込まれたインラインの画像やメディアを、プロンプトの文脈に含めます。そのため、スクリーンショットを手で貼り付けなくても、エージェントはモックアップやバグの再現を見られます。
+- **New Linear issue** と **New Linear project** は、うっかりダイアログを閉じても（Escape、Cancel、外側のクリック、閉じるボタン）、タイトルと説明（プロジェクトでは、名前、概要、ブリーフ）を保持します。同じアプリのセッション内でダイアログを開き直すと、テキストが復元されます。下書きは、作成に成功すると消え、アプリを再起動すると残りません。チームやプロジェクトのピッカーは、これまでどおり、開いたときのデフォルトを使います。
+- 長いリストは **Load more** のアクションでページ分割されます。プロジェクトに、最初のドロワーに収まらない数の issue があるときに便利です。
+- レイアウトの選択は、再起動をまたいで保たれます。リストとボード、グループ化、並び順、表示する列、属性のフィルタです。属性のフィルタは **Linear のワークスペースごとに** 保存されるので、ワークスペースを切り替えても、別のワークスペースの条件は適用されません。
+- Orca は、最後に使ったタスクのソース（GitHub、Linear、Jira）を、リポジトリごとに覚えています。
 
 <Callout>
-  Linear status sync (moving an issue to "In Progress" when a worktree is created) is opt-in per
-  team.
+  Linear のステータス同期（ワークツリーを作成したときに issue を "In Progress" に移す）は、チームごとのオプトインです。
 </Callout>
 
-## Agents and CLI
+## エージェントと CLI [#agents-and-cli]
 
-Agents can read and write Linear through `orca linear` (and the `orca-linear` skill). That surface includes MCP-compatible create/update and list filters (`save-issue`, `list-issues`, relation add/remove) plus issue context flags such as `--activity` and `--full`. See [CLI reference → Linear](/docs/cli/reference#linear).
+エージェントは、`orca linear`（と `orca-linear` スキル）を通して、Linear を読み書きできます。この仕組みには、MCP 互換の作成 / 更新と一覧のフィルタ（`save-issue`、`list-issues`、リレーションの追加 / 削除）や、`--activity`、`--full` のような issue の文脈フラグが含まれます。[CLI リファレンス → Linear](/docs/cli/reference#linear) を参照してください。
 
-## Next steps
+## 次のステップ [#next-steps]
 
-- [Hosted reviews, issues & Actions](/docs/review/github) — connect code review state to the worktree after the task is in progress.
-- [Commit & push from Orca](/docs/review/commit-push) — ship the branch without leaving Orca.
+- [ホストされたレビュー、issue、Actions](/docs/review/github) — タスクが進行中になった後で、コードレビューの状態をワークツリーに結び付けます。
+- [Orca からコミットとプッシュ](/docs/review/commit-push) — Orca を離れずにブランチを出荷します。

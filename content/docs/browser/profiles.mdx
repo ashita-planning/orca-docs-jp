@@ -1,35 +1,35 @@
 ---
-title: Browser-use profiles
+title: ブラウザ使用プロファイル
 ---
 
-Browser-use profiles let you run the Orca browser with a specific identity — a logged-in user or a particular cookie jar. Useful when an agent needs to log in, reproduce a session-specific bug, or emulate multiple users.
+ブラウザ使用プロファイルを使うと、特定の ID（ログイン済みのユーザー、または特定のクッキーの入れ物）で Orca のブラウザを動かせます。エージェントがログインする必要があるとき、セッション固有のバグを再現するとき、複数のユーザーをエミュレートするときに便利です。
 
-## Create a profile
+## プロファイルを作成する [#create-a-profile]
 
-1. Open [Settings → Browser → Profiles](/docs/settings).
-1. Click **Add profile**, give it a name.
-1. Optionally seed it with cookies and a viewport size.
+1. [Settings → Browser → Profiles](/docs/settings) を開きます。
+1. **Add profile** をクリックし、名前を付けます。
+1. 必要に応じて、クッキーとビューポートサイズを初期設定します。
 
-## Browser identity
+## ブラウザの識別情報 [#browser-identity]
 
-The browser user agent is an app-wide choice because documents and web workers must present one coherent identity. Open **Settings → Browser → Browser identity** to choose between the cleaned identity and Electron's native identity. The change takes effect after you restart Orca.
+ブラウザのユーザーエージェントは、ドキュメントと Web ワーカーが、一貫したひとつの識別情報を示さなければならないため、アプリ全体の選択です。**Settings → Browser → Browser identity** を開き、クリーンな識別情報と、Electron のネイティブの識別情報から選びます。変更は、Orca を再起動した後に有効になります。
 
-**Native** is the default. It keeps Electron's identity without the Orca token, which Cloudflare's security checks, Google sign-in and WhatsApp Web accept. A few sites turn Electron away, so Orca makes exceptions: Microsoft Teams receives the user agent without the Electron token, and tabs on Chase, Coupang, Danawa and SSG receive the cleaned identity unless the tab uses a mobile device preset.
+**Native** がデフォルトです。Orca のトークンを除いた Electron の識別情報を保ち、これは Cloudflare のセキュリティチェック、Google のサインイン、WhatsApp Web が受け付けます。一部のサイトは Electron を拒否するため、Orca は例外を設けています。Microsoft Teams には Electron のトークンを除いたユーザーエージェントが送られ、Chase、Coupang、Danawa、SSG のタブには、そのタブがモバイルのデバイスプリセットを使っていない限り、クリーンな識別情報が送られます。
 
-**Cleaned** removes the Orca and Electron tokens from the user agent, leaving a Chrome-shaped identity. It doesn't make the embedded browser identical to Chrome, and Cloudflare's full-page security check can loop in this mode. Google sign-in hosts still see Electron's own identity, because Google rejects sign-in from a browser claiming to be Chrome or another browser. If you chose a mode before, Orca keeps your choice.
+**Cleaned** は、ユーザーエージェントから Orca と Electron のトークンを取り除き、Chrome らしい識別情報を残します。これは組み込みのブラウザを Chrome と同一にするものではなく、このモードでは Cloudflare のフルページのセキュリティチェックがループすることがあります。Google は、Chrome や別のブラウザを名乗るブラウザからのサインインを拒否するため、Google のサインインのホストには、Electron 自身の識別情報が引き続き見えます。以前にモードを選んでいた場合、Orca はその選択を保ちます。
 
-## Cookie import and Google sign-in
+## クッキーのインポートと Google のサインイン [#cookie-import-and-google-sign-in]
 
-Import cookies from Chrome or Edge (or from a cookie file) into a profile from Settings or the browser toolbar. Orca replaces existing cookies only for domains included in the import, so sign-ins for unrelated sites in the same profile stay intact. Google cookies are excluded — import menus show **Google logins aren't imported** and tell you to **Sign in to Google directly in Orca.** After an import that skipped Google cookies, a separate warning names the host that ran the import: open a browser in Orca on that host with the same profile, then sign in.
+Settings またはブラウザのツールバーから、Chrome や Edge（またはクッキーのファイル）のクッキーを、プロファイルにインポートできます。Orca は、インポートに含まれるドメインのクッキーだけを置き換えるので、同じプロファイルの無関係なサイトのサインインは、そのまま残ります。Google のクッキーは除外されます。インポートのメニューには **Google logins aren't imported** と表示され、**Sign in to Google directly in Orca.** と案内されます。Google のクッキーをスキップしたインポートの後には、別の警告に、インポートを実行したホストが示されます。そのホスト上の Orca で、同じプロファイルのブラウザを開き、サインインしてください。
 
-**Clear cookies…** in Settings › Browser removes every cookie in the active profile of the selected host after you confirm, signing you out of every site in that profile. For a paired Orca server it clears both of that profile's stores: the one this computer uses for its pages and the server's own, which streamed pages use. For an SSH host it clears the store this computer keeps for that host's pages. Other profiles and hosts keep their cookies.
+Settings › Browser の **Clear cookies…** は、確認の後、選択したホストのアクティブなプロファイルのすべてのクッキーを削除し、そのプロファイルのすべてのサイトからサインアウトします。ペアリングした Orca サーバーでは、そのプロファイルの 2 つのストアが両方クリアされます。このコンピュータがページに使うものと、ストリーミングされたページが使うサーバー自身のものです。SSH ホストでは、このコンピュータがそのホストのページのために保持しているストアがクリアされます。ほかのプロファイルやホストのクッキーは、そのまま残ります。
 
-On Windows, Orca uses Windows Hello for platform passkeys, security keys, and phone QR passkeys. On macOS and Linux, operating-system passkeys (Touch ID and iCloud Keychain) are not available directly in Orca's browser. When a page waits on one, Orca shows a banner so you can cancel back to another sign-in method or open the page in your default browser. External USB FIDO security keys work directly, and when a key offers multiple discoverable accounts, Orca opens an account picker instead of silently canceling sign-in. You can also use passkeys from a password manager extension (such as 1Password or Bitwarden) once extensions are enabled in Settings.
+Windows では、Orca は、プラットフォームのパスキー、セキュリティキー、スマートフォンの QR パスキーに Windows Hello を使います。macOS と Linux では、オペレーティングシステムのパスキー（Touch ID と iCloud キーチェーン）は、Orca のブラウザで直接は使えません。ページがそれを待っているとき、Orca はバナーを表示するので、別のサインイン方法に戻ってキャンセルするか、デフォルトのブラウザでそのページを開けます。外付けの USB FIDO セキュリティキーは直接動作し、キーが複数の検出可能なアカウントを提供している場合、Orca は、サインインを黙ってキャンセルするのではなく、アカウントピッカーを開きます。Settings で拡張機能を有効にすれば、パスワードマネージャーの拡張機能（1Password や Bitwarden など）のパスキーも使えます。
 
-## Use a profile
+## プロファイルを使う [#use-a-profile]
 
-Pick the profile from the browser toolbar. All tabs in that pane use it until you switch. Agent-driven browser commands inherit the active profile.
+ブラウザのツールバーからプロファイルを選びます。切り替えるまで、そのペインのすべてのタブがそれを使います。エージェントが操作するブラウザのコマンドは、アクティブなプロファイルを引き継ぎます。
 
-## Isolation
+## 分離 [#isolation]
 
-Each profile has its own storage partition — cookies, local storage, cache. Profiles don't leak into each other.
+各プロファイルは、自分のストレージパーティション（クッキー、ローカルストレージ、キャッシュ）を持ちます。プロファイル同士が漏れ合うことはありません。

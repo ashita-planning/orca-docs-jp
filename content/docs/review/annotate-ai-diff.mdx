@@ -1,37 +1,37 @@
 ---
-title: Annotate AI Diff
+title: AI の差分に注釈を付ける（Annotate AI Diff）
 ---
 
 import { ImagePlaceholder } from '@/components/docs/prose'
 
-Annotate AI Diff is Orca's inline review loop for agent-generated code. You leave comments on any line of any AI-generated hunk, then send them back to the agent as a single batch for revision — no copying line numbers, no context-switching.
+Annotate AI Diff は、エージェントが生成したコードに対する、Orca のインラインのレビューの流れです。AI が生成したどのハンクの、どの行にもコメントを残し、それをひとまとまりにしてエージェントに送り返して修正させます。行番号をコピーする必要も、文脈を切り替える必要もありません。
 
 <ImagePlaceholder
   src="/docs/annotate-ai-diff.gif"
-  caption="Annotate a generated diff and send one batch of line-level notes back to the agent"
+  caption="生成された差分に注釈を付け、行ごとのメモをひとまとめにしてエージェントに送り返します"
 />
 
-## Leave a comment
+## コメントを残す [#leave-a-comment]
 
-1. Hover any line in the diff. A **+** appears in the gutter.
-1. Click it (or press `c` with the cursor on the line).
-1. Type your feedback — markdown supported.
-1. Press `Cmd-Enter` to save, `Esc` to cancel.
+1. 差分の任意の行にホバーします。ガターに **+** が表示されます。
+1. それをクリックします（またはカーソルをその行に置いて `c` を押します）。
+1. フィードバックを入力します。Markdown が使えます。
+1. `Cmd-Enter` で保存、`Esc` でキャンセルします。
 
-Comments pin to the exact line; Orca tracks them across edits so they follow the line if the diff shifts.
+コメントは正確な行に固定されます。Orca は編集をまたいでそれを追跡するので、差分がずれても、コメントは行に付いていきます。
 
-## Send the batch
+## まとめて送る [#send-the-batch]
 
-When your review is done, click **Send to agent** at the top of the diff. Orca composes a single prompt with all your comments, line-anchored, then opens a **Send notes to** menu for the worktree's available agents. Pick the agent that should revise the change, or start a new agent from the same menu.
+レビューが終わったら、差分の上部にある **Send to agent** をクリックします。Orca は、行に紐づけたすべてのコメントをひとつのプロンプトにまとめ、ワークツリーで利用できるエージェントの **Send notes to** メニューを開きます。変更を修正させるエージェントを選ぶか、同じメニューから新しいエージェントを起動します。
 
-**Send Review Notes to Agent** is unbound by default so it won't collide with other chords. Assign it under [Settings → Shortcuts](/docs/settings) to open that send menu from the keyboard (works even while the editor is focused).
+**Send Review Notes to Agent** は、ほかのキーとぶつからないよう、デフォルトでは割り当てがありません。[Settings → Shortcuts](/docs/settings) で割り当てると、キーボードからその送信メニューを開けます（エディタにフォーカスがあるときも動作します）。
 
-## Why batch?
+## なぜまとめて送るのか [#why-batch]
 
-Sending comments one at a time causes the agent to swing back and forth. Batching keeps the feedback coherent: one round of thinking, one revision pass, and a much higher hit rate.
+コメントを 1 つずつ送ると、エージェントは行ったり来たりします。まとめて送れば、フィードバックに一貫性が保たれます。1 回の思考、1 回の修正で済み、的中率がずっと高くなります。
 
-## Reply, resolve, re-review
+## 返信、解決、再レビュー [#reply-resolve-re-review]
 
-- Comments stay pinned after the agent revises — use them to verify the fix.
-- Click **Resolve** to collapse a thread.
-- Unresolved comments are part of the next batch if you hit **Send** again.
+- エージェントが修正した後もコメントは固定されたままなので、修正の確認に使えます。
+- **Resolve** をクリックすると、スレッドが折りたたまれます。
+- 未解決のコメントは、もう一度 **Send** を押すと、次のまとまりに含まれます。
