@@ -1,30 +1,30 @@
 ---
-title: Agents feed
-description: Threaded feed of agent completions, blocking states, response previews, and worktree creation events across every worktree.
+title: Agents フィード
+description: すべてのワークツリーにわたる、エージェントの完了、ブロック状態、返信のプレビュー、ワークツリーの作成イベントを、スレッド形式で表示するフィード。
 ---
 
-The **Agents** entry in the sidebar opens a threaded feed of agent events across every worktree — completions, blocking questions, unread state, and worktree creation. It complements the per-worktree [notifications](/docs/notifications) view by giving you one chronological surface to triage from.
+サイドバーの **Agents** エントリは、すべてのワークツリーにわたるエージェントのイベント（完了、ブロックしている質問、未読の状態、ワークツリーの作成）を、スレッド形式のフィードで開きます。ワークツリーごとの[通知](/docs/notifications)ビューを補うもので、時系列で 1 つの画面から状況を整理できます。
 
-The entry is on by default. It shows an unread badge when new events have arrived since you last visited; clicking an entry jumps you to the matching worktree and pane — the same handoff Orca does from a system notification.
+このエントリはデフォルトでオンです。前回の訪問以降に新しいイベントが届くと、未読のバッジが表示されます。エントリをクリックすると、対応するワークツリーとペインに移動します。これは、システム通知から Orca が行う引き継ぎと同じです。
 
-Use `Cmd+F` on macOS or `Ctrl+F` on Windows and Linux to focus the feed filter. When the embedded terminal has focus, the same shortcut stays with the terminal instead.
+フィードのフィルターにフォーカスするには、macOS では `Cmd+F`、Windows と Linux では `Ctrl+F` を使います。埋め込みのターミナルにフォーカスがあるときは、同じショートカットはターミナルに残ります。
 
-## What shows up
+## 表示されるもの [#what-shows-up]
 
-Each entry in the feed is one of:
+フィードの各エントリは、次のいずれかです。
 
-- An agent finishing a turn, either idle or blocked on a question.
-- A new worktree being created.
-- An agent that's been waiting on input long enough to surface as blocking.
-- A short preview of the agent's most recent response, so you can skim the feed without opening every thread.
+- エージェントがターンを終えた。アイドル、または質問でブロックされている状態。
+- 新しいワークツリーが作成された。
+- 入力を十分に長く待っていて、ブロック中として表面化したエージェント。
+- エージェントの直近の返信の短いプレビュー。すべてのスレッドを開かなくても、フィードに目を通せます。
 
-Threads are grouped by status — running agents stay pinned at the top so you can spot the ones still working at a glance.
+スレッドは状態ごとにグループ化されます。実行中のエージェントは一番上に固定されるので、まだ作業中のものがひと目で分かります。
 
-## Interplay with notifications
+## 通知との関係 [#interplay-with-notifications]
 
-The Agents feed doesn't replace the [header bell](/docs/notifications) or system notifications — those still fire on agent-finished pings. The feed is the catch-up surface when you've been away from Orca: instead of scrolling each worktree to find what changed, scan it.
+Agents フィードは、[ヘッダーのベル](/docs/notifications)やシステム通知を置き換えません。エージェントの終了を知らせるそれらは、引き続き発火します。このフィードは、Orca から離れていたときに追いつくための画面です。ワークツリーを 1 つずつスクロールして変更を探す代わりに、これを見渡します。
 
-## Next steps
+## 次のステップ [#next-steps]
 
-- [Notifications & Inbox](/docs/notifications) — system pings, the header bell, and per-category tuning.
-- [Agents & sessions](/docs/model/agents-sessions) — how Orca tracks the working/idle/blocked transitions this feed surfaces.
+- [通知と受信箱](/docs/notifications) — システム通知、ヘッダーのベル、カテゴリごとの調整。
+- [エージェントとセッション](/docs/model/agents-sessions) — このフィードが表面化する、working / idle / blocked の遷移を Orca がどう追跡するか。

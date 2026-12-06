@@ -1,38 +1,38 @@
 ---
-title: Managed Configuration (MDM)
-description: Configure Orca Desktop, orcad, and the Orca CLI via OS-level managed policies on macOS, Windows, and Linux.
+title: マネージド構成（MDM）
+description: macOS、Windows、Linux の OS レベルのマネージドポリシーで、Orca Desktop、orcad、Orca CLI を構成します。
 ---
 
-By default, Orca is local-first and sign-in is optional. Administrators can optionally deploy a read-only OS-level managed configuration via MDM (Jamf Pro, Kandji, Microsoft Intune, Fleet, Group Policy, or Linux `/etc`) to disable telemetry or require signing in with an approved organization.
+デフォルトでは、Orca はローカルファーストで、サインインは任意です。管理者は、オプションで、読み取り専用の OS レベルのマネージド構成を、MDM（Jamf Pro、Kandji、Microsoft Intune、Fleet、グループポリシー、Linux の `/etc`）で展開して、テレメトリーを無効にしたり、承認された組織でのサインインを必須にしたりできます。
 
-Unmanaged machines are unaffected and keep Orca's default local-first behavior.
+管理されていないマシンには影響せず、Orca のデフォルトのローカルファーストの動作が続きます。
 
-## Policy locations
+## ポリシーの場所 [#policy-locations]
 
-| Platform    | Location                                                                                       |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| **macOS**   | `/Library/Managed Preferences/com.stablyai.orca.plist` (preference domain `com.stablyai.orca`) |
-| **Windows** | `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\StablyAI\Orca`                                           |
-| **Linux**   | `/etc/orca/managed-policy.json` (owned by `root:root`, mode `0644`, no symlinks)               |
+| プラットフォーム | 場所                                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| **macOS**        | `/Library/Managed Preferences/com.stablyai.orca.plist`（設定ドメイン `com.stablyai.orca`）     |
+| **Windows**      | `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\StablyAI\Orca`                                           |
+| **Linux**        | `/etc/orca/managed-policy.json`（`root:root` の所有、モード `0644`、シンボリックリンクは不可） |
 
-## Configuration keys
+## 構成キー [#configuration-keys]
 
-| Key                 | Type                                 | Default                            | Behavior                                                                                                  |
-| ------------------- | ------------------------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `requireSignIn`     | Boolean (or DWORD `1`)               | `true` when `allowedOrgIds` is set | Requires signing in with an approved organization before using Orca Desktop, `orcad`, or `orca` CLI.      |
-| `allowedOrgIds`     | `string[]` or comma-separated string | _Optional_                         | Restricts sign-in and organization switching to specific organization IDs (`org_...`).                    |
-| `ssoDomainHint`     | Hostname string                      | _Optional_                         | Passed as `domain_hint` during sign-in to route directly to your identity provider.                       |
-| `offlineGraceHours` | Integer (`1`–`720`)                  | `72`                               | Hours a signed-in device may continue working offline before requiring an online refresh.                 |
-| `disableTelemetry`  | Boolean (or DWORD `1`)               | `false`                            | Forces desktop telemetry off regardless of local settings. Works standalone or alongside `requireSignIn`. |
+| キー                | 型                                    | デフォルト                         | 動作                                                                                                           |
+| ------------------- | ------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `requireSignIn`     | Boolean（または DWORD `1`）           | `allowedOrgIds` が設定されていれば `true` | Orca Desktop、`orcad`、`orca` CLI を使う前に、承認された組織でのサインインを必須にします。                     |
+| `allowedOrgIds`     | `string[]` またはカンマ区切りの文字列 | _任意_                             | サインインと組織の切り替えを、特定の組織 ID（`org_...`）に制限します。                                         |
+| `ssoDomainHint`     | ホスト名の文字列                      | _任意_                             | サインイン時に `domain_hint` として渡され、ID プロバイダーに直接ルーティングします。                           |
+| `offlineGraceHours` | 整数（`1`〜`720`）                    | `72`                               | サインインしたデバイスが、オンラインでの更新を求められるまでに、オフラインで作業を続けられる時間数です。       |
+| `disableTelemetry`  | Boolean（または DWORD `1`）           | `false`                            | ローカルの設定にかかわらず、デスクトップのテレメトリーを強制的にオフにします。単独でも、`requireSignIn` と併用しても動作します。 |
 
-Key names are matched case-insensitively (`RequireSignIn` and `requireSignIn` are both accepted).
+キー名は、大文字と小文字を区別せずに照合されます（`RequireSignIn` と `requireSignIn` のどちらも受け付けます）。
 
-## Security model
+## セキュリティモデル [#security-model]
 
-- **Fail-closed:** If an OS managed policy exists but is malformed, symlinked, or unreadable, Orca locks with a policy error rather than falling back to unmanaged mode.
-- **Endpoint pinning:** On packaged builds with an active managed policy, `ORCA_CLOUD_*` environment overrides are ignored.
-- **Full-surface gating:** While non-compliant, Orca blocks the workspace shell, direct PTY IPC, and non-auth `orcad` / CLI RPCs.
+- **フェイルクローズ:** OS のマネージドポリシーが存在しても、形式が不正、シンボリックリンク、または読み取れない場合、Orca は、管理されていないモードにフォールバックするのではなく、ポリシーエラーでロックされます。
+- **エンドポイントの固定:** アクティブなマネージドポリシーのあるパッケージ版では、`ORCA_CLOUD_*` の環境変数による上書きは無視されます。
+- **全面のゲート:** 準拠していない間、Orca は、ワークスペースのシェル、PTY の直接の IPC、認証以外の `orcad` / CLI の RPC をブロックします。
 
-## Deploying with Orca Cloud
+## Orca Cloud での展開 [#deploying-with-orca-cloud]
 
-Teams using Orca Cloud can download pre-filled macOS `.mobileconfig` profiles, Windows `Orca.admx` / `Orca.adml` templates, `.reg` files, and Linux `managed-policy.json` configs—along with step-by-step Jamf, Kandji, Intune, Group Policy, and verification instructions—from **Orca Cloud Console → Settings → Enterprise → Device management (MDM)**.
+Orca Cloud を使うチームは、入力済みの macOS の `.mobileconfig` プロファイル、Windows の `Orca.admx` / `Orca.adml` テンプレート、`.reg` ファイル、Linux の `managed-policy.json` を、Jamf、Kandji、Intune、グループポリシー、検証の手順とともに、**Orca Cloud Console → Settings → Enterprise → Device management (MDM)** からダウンロードできます。

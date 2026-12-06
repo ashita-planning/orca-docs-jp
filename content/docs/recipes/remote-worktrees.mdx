@@ -1,22 +1,22 @@
 ---
-title: Work on a remote machine over SSH
+title: SSH でリモートのマシンで作業する
 ---
 
-Point Orca at any SSH target — a beefier dev box, a GPU host, a cloud sandbox — and it feels like a local worktree. Same editor, same diff view, same agents, different compute. You can open remote repos _or_ just arbitrary folders. For the full menu of local / SSH / server / ephemeral-VM modes, see [Ways to run Orca](/docs/ways-to-run).
+任意の SSH ターゲット（より強力な開発機、GPU ホスト、クラウドのサンドボックス）を Orca に向けると、ローカルのワークツリーのように使えます。同じエディタ、同じ diff ビュー、同じエージェントで、計算資源だけが違います。リモートのリポジトリを開くことも、単なる任意のフォルダを開くこともできます。ローカル / SSH / サーバー / 一時的な VM のモードの全体は、[Orca の実行方法](/docs/ways-to-run)を参照してください。
 
-## Setup
+## セットアップ [#setup]
 
-1. Add the host under [Settings → SSH](/docs/settings).
-1. Test the connection. Make sure git is installed on the host if you're working with a repo.
-1. Add the repo to Orca, selecting the SSH target as its location — or open any remote folder directly from the file picker.
+1. [Settings → SSH](/docs/settings) でホストを追加します。
+1. 接続をテストします。リポジトリで作業する場合は、ホストに git がインストールされていることを確認してください。
+1. Orca にリポジトリを追加し、場所として SSH ターゲットを選びます。または、ファイルピッカーから、リモートの任意のフォルダを直接開きます。
 
-## Run
+## 実行 [#run]
 
-1. Create a worktree. Orca runs `git worktree add` on the remote.
-1. Launch an agent — it runs on the remote host, not your laptop.
-1. Edit files inline — Orca streams saves to the remote filesystem.
-1. Review the diff, commit, and push from your laptop as usual.
+1. ワークツリーを作成します。Orca は、リモートで `git worktree add` を実行します。
+1. エージェントを起動します。エージェントは、ノート PC ではなく、リモートのホストで動きます。
+1. ファイルをインラインで編集します。Orca は、保存した内容をリモートのファイルシステムにストリームします。
+1. diff のレビュー、コミット、プッシュは、いつもどおりノート PC から行います。
 
-## Disconnects
+## 切断 [#disconnects]
 
-Laptop sleeps, Wi-Fi drops — the agent keeps running remotely. Orca reconnects and re-attaches the terminal. Nothing lost.
+ノート PC がスリープしたり、Wi-Fi が切れたりしても、エージェントはリモートで動き続けます。Orca が再接続し、ターミナルに再アタッチします。失われるものはありません。

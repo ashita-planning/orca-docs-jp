@@ -1,19 +1,19 @@
 ---
-title: Race three agents on the same task
+title: 同じタスクで 3 つのエージェントを競わせる
 ---
 
-Running the same task across multiple agents in parallel is Orca's killer move. Same prompt, three branches, pick the winner.
+同じタスクを複数のエージェントで並列に実行するのは、Orca の切り札です。同じプロンプト、3 つのブランチ、勝者を選びます。
 
-## Steps
+## 手順 [#steps]
 
-1. Create three worktrees from the same start-from ref. Name them `fix-bug`, `fix-bug-2`, `fix-bug-3`.
-1. Launch a different agent in each — Claude Code, Codex, Cursor CLI.
-1. Paste the same prompt into all three.
-1. Watch the sidebar [status indicators](/docs/model/agents-sessions#state-indicators) and jump between worktrees with `Cmd-J` (macOS) / `Ctrl-Shift-J` (Windows / Linux) — each worktree keeps its own pane layout.
-1. When they finish, review each diff. Use [Annotate AI Diff](/docs/review/annotate-ai-diff) on the winner.
-1. Commit, push, open PR from the winning worktree.
-1. Delete the two losers — one click removes the worktree and branch.
+1. 同じ開始 ref から、3 つのワークツリーを作ります。名前は `fix-bug`、`fix-bug-2`、`fix-bug-3` にします。
+1. それぞれで、別のエージェントを起動します。Claude Code、Codex、Cursor CLI などです。
+1. 3 つすべてに、同じプロンプトを貼り付けます。
+1. サイドバーの[状態インジケーター](/docs/model/agents-sessions#state-indicators)を見ながら、`Cmd-J`（macOS）/ `Ctrl-Shift-J`（Windows / Linux）でワークツリー間を移動します。各ワークツリーは、それぞれのペインのレイアウトを保ちます。
+1. 終わったら、それぞれの diff をレビューします。勝者には、[Annotate AI Diff](/docs/review/annotate-ai-diff) を使います。
+1. 勝ったワークツリーから、コミット、プッシュ、PR の作成を行います。
+1. 負けた 2 つを削除します。ワンクリックで、ワークツリーとブランチが消えます。
 
-## Why it works
+## うまくいく理由 [#why-it-works]
 
-Different agents make different mistakes. Running the same task in parallel is cheaper than sequential retries and surfaces disagreement as a signal. Where three agents agree, the answer is probably right. Where they split, you've found the hard part.
+エージェントごとに、間違え方が違います。同じタスクを並列に実行するほうが、順番に再試行するより安く、意見の食い違いがシグナルとして表に出ます。3 つのエージェントが一致するところは、おそらく正しい答えです。意見が割れるところが、難しい部分です。

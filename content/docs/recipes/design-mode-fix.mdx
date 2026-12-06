@@ -1,19 +1,19 @@
 ---
-title: Fix a UI bug with Design Mode
+title: Design Mode で UI のバグを直す
 ---
 
-Design Mode collapses the "that button looks wrong" → "fixed commit" loop to under a minute.
+Design Mode は、「このボタンの見た目がおかしい」から「修正のコミット」までのループを、1 分未満に縮めます。
 
-## Steps
+## 手順 [#steps]
 
-1. Open the worktree's browser pane. Navigate to the page with the bug.
-1. Toggle [Design Mode](/docs/browser/design-mode) on.
-1. Click the broken element. It lands in the agent chat as a rich attachment.
-1. Type what you want fixed: "this padding is too tight, increase to match the cards above."
-1. The agent edits the source. Hot reload refreshes the browser.
-1. Click the element again to verify — if still wrong, repeat.
-1. When it's right, commit.
+1. ワークツリーのブラウザペインを開きます。バグのあるページに移動します。
+1. [Design Mode](/docs/browser/design-mode) をオンにします。
+1. 壊れている要素をクリックします。その要素が、リッチな添付としてエージェントのチャットに入ります。
+1. 直したい内容を入力します。「このパディングは窮屈なので、上のカードに合わせて広げて。」
+1. エージェントがソースを編集します。ホットリロードでブラウザが更新されます。
+1. もう一度その要素をクリックして確認します。まだ違っていれば、繰り返します。
+1. 正しくなったら、コミットします。
 
-## Why it's fast
+## 速い理由 [#why-its-fast]
 
-No screenshot, no DOM hunting, no selector copying. The agent gets the HTML, computed CSS, and a cropped image of the exact element you pointed at — the same context a human reviewer would want.
+スクリーンショットも、DOM の探索も、セレクタのコピーも要りません。エージェントは、指し示した要素の HTML、計算済みの CSS、切り抜いた画像を受け取ります。人間のレビュアーが欲しがるのと同じコンテキストです。

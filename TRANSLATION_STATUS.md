@@ -4,7 +4,7 @@
 
 | ページ | 状況 |
 | --- | --- |
-| `activity` | 未翻訳 |
+| `activity` | 翻訳済み |
 | `agents/antigravity-accounts` | 翻訳済み |
 | `agents/antigravity` | 翻訳済み |
 | `agents/claude-code` | 翻訳済み |
@@ -20,7 +20,7 @@
 | `agents/session-history` | 翻訳済み |
 | `agents/supported` | 翻訳済み |
 | `agents/usage-tracking` | 翻訳済み |
-| `android-apk` | 未翻訳 |
+| `android-apk` | 翻訳済み |
 | `browser/design-mode` | 翻訳済み |
 | `browser/overview` | 翻訳済み |
 | `browser/profiles` | 翻訳済み |
@@ -28,7 +28,7 @@
 | `cli/computer-use` | 翻訳済み |
 | `cli/orchestration` | 翻訳済み |
 | `cli/overview` | 翻訳済み |
-| `cli/reference` | 未翻訳 |
+| `cli/reference` | 翻訳済み |
 | `cli/skills` | 翻訳済み |
 | `cli/worktree-checkpoints` | 翻訳済み |
 | `editing/file-explorer` | 翻訳済み |
@@ -39,7 +39,7 @@
 | `github-errors` | 未翻訳 |
 | `index` | 翻訳済み |
 | `install` | 翻訳済み |
-| `managed-configuration` | 未翻訳 |
+| `managed-configuration` | 翻訳済み |
 | `mobile` | 未翻訳 |
 | `model/agents-sessions` | 翻訳済み |
 | `model/multi-repo-projects` | 翻訳済み |
@@ -49,12 +49,12 @@
 | `model/session-restore` | 翻訳済み |
 | `model/tabs-panes-splits` | 翻訳済み |
 | `model/worktrees` | 翻訳済み |
-| `notifications` | 未翻訳 |
-| `recipes/design-mode-fix` | 未翻訳 |
-| `recipes/jump-worktrees` | 未翻訳 |
-| `recipes/parallel-agents` | 未翻訳 |
-| `recipes/remote-worktrees` | 未翻訳 |
-| `recipes/review-ai-diff` | 未翻訳 |
+| `notifications` | 翻訳済み |
+| `recipes/design-mode-fix` | 翻訳済み |
+| `recipes/jump-worktrees` | 翻訳済み |
+| `recipes/parallel-agents` | 翻訳済み |
+| `recipes/remote-worktrees` | 翻訳済み |
+| `recipes/review-ai-diff` | 翻訳済み |
 | `remote-servers` | 未翻訳 |
 | `review/annotate-ai-diff` | 翻訳済み |
 | `review/attribution` | 翻訳済み |
@@ -65,7 +65,7 @@
 | `review/linear` | 翻訳済み |
 | `settings` | 未翻訳 |
 | `ssh` | 未翻訳 |
-| `telemetry` | 未翻訳 |
+| `telemetry` | 翻訳済み |
 | `terminal` | 未翻訳 |
-| `troubleshooting` | 未翻訳 |
-| `ways-to-run` | 未翻訳 |
+| `troubleshooting` | 翻訳済み |
+| `ways-to-run` | 翻訳済み |

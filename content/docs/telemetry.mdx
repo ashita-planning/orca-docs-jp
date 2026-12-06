@@ -1,69 +1,67 @@
 ---
-title: Privacy & Telemetry
-description: What anonymous usage data Orca collects, what it never collects, and how to opt out.
+title: プライバシーとテレメトリー
+description: Orca が収集する匿名の利用データ、収集しないもの、オプトアウトの方法。
 ---
 
 import { ImagePlaceholder } from '@/components/docs/prose'
 
-This page describes the anonymous product-usage telemetry we collect in packaged Orca builds, what we never collect, and how to opt out.
+このページでは、パッケージ版の Orca で収集する匿名の製品利用テレメトリー、決して収集しないもの、オプトアウトの方法を説明します。
 
-## Summary
+## 概要 [#summary]
 
-- **Anonymous.** Events are keyed by a random ID stored locally on your machine. No account, email, IP address, or user name is collected.
-- **No content.** We never transmit file contents, prompts, agent output, terminal output, repo names, branch names, URLs, paths, or commit messages.
-- **Always off when:** `DO_NOT_TRACK=1` or `ORCA_TELEMETRY_DISABLED=1` is set.
+- **匿名。** イベントは、お使いのマシンにローカルで保存されたランダムな ID をキーにします。アカウント、メールアドレス、IP アドレス、ユーザー名は収集しません。
+- **コンテンツなし。** ファイルの内容、プロンプト、エージェントの出力、ターミナルの出力、リポジトリ名、ブランチ名、URL、パス、コミットメッセージは、決して送信しません。
+- **次の場合は常にオフ:** `DO_NOT_TRACK=1` または `ORCA_TELEMETRY_DISABLED=1` が設定されている。
 
-## What we collect
+## 収集するもの [#what-we-collect]
 
-Alongside each event we include basic build and platform information: the Orca version, your operating system (e.g. `darwin` / `win32` / `linux`), CPU architecture, coarse OS release string, release channel (`stable` or `rc`), and the anonymous local ID described above. No hostname, no username, no IP.
+各イベントには、基本的なビルドとプラットフォームの情報を含めます。Orca のバージョン、お使いの OS（例: `darwin` / `win32` / `linux`）、CPU アーキテクチャ、大まかな OS のリリース文字列、リリースチャンネル（`stable` または `rc`）、上で説明した匿名のローカル ID です。ホスト名、ユーザー名、IP は含みません。
 
-The categories of behavior we observe:
+観測する行動のカテゴリ:
 
-- **Lifecycle** — when the app opens, including whether Agent Dashboard is currently enabled. Used to estimate daily, weekly, and monthly active users and feature adoption, including users who enabled the dashboard before measurement began.
-- **Agent Dashboard** — when the board opens and whether it is visible during a UTC day, labeled as in-window or pop-out. Visible-use observations are limited to one per day per surface across app restarts, so a board left visible across days is counted each day. Hidden or minimized windows pause these observations. This measures visible-use days, not time spent or human attention; no card or agent contents are included.
-- **Repos and workspaces** — when you add a repo or create a workspace. We record _how_ you did it (e.g. folder picker vs. clone URL; command palette vs. drag-and-drop), never the repo name, URL, path, branch name, or any free-form text. For a workspace create we also record how long it took and how that time split across its steps, whether a checkout Orca had prepared in advance was reused (and if so, what reset it needed, what prepared it, how long it took to prepare and how long it waited unused; if not, a fixed reason code), for a failed create which step it stopped in, plus coarse context: whether it came from the Orca window or from the CLI, phone or agent interface, whether Git ran locally, in WSL or over SSH, a bucketed worktree count, a bucketed count of the files the repo tracks, how many other creates and prepared-checkout jobs were running, and whether the repo has a post-checkout hook (never its contents).
-- **Agents** — which agents you use and a daily total of their token counts. Never prompts or agent output.
-- **Activation and active days** — once per install profile, that a first prompt or message to an agent was observed (which agent kind and which surface: an Orca send, chat, the phone, or a prompt seen by agent hooks), and at most once per UTC day, that you took an explicit action such as launching an agent, sending a message, creating a workspace, or typing in a terminal (only which kind of action came first). Whether the profile was new when this was first recorded is included. Never the prompt, message, or anything typed.
-- **Agent errors** — a coarse error category and which agent kind was involved. We never see raw error messages or stack traces; per-incident detail stays in a local diagnostic trace file on your machine and only reaches Orca if you explicitly share a diagnostic bundle.
-- **Settings** — when you toggle one of a small whitelisted set of feature-flag or UX preferences. We record which preference changed and whether it's a boolean or an enum, never the raw value of any free-form setting.
-- **Tab actions** — for a consistent 10% sample of anonymous installs, the first time per app session you choose “Close Tabs To The Left” or “Close Tabs To The Right,” limited to two events per session across all windows. For that first request in each direction, we record the selected tab's type, whether it is in a workspace or floating panel, how many unpinned tabs are eligible to close, and the sampling rate. The app-open event includes sample membership so we can measure the share of sampled sessions that use each command. Repeat requests are not recorded, so these events do not measure click frequency, overall usage by tab type or panel, or total tabs closed. This counts the request, including when you cancel a save prompt; never tab titles, file paths, or workspace identifiers.
-- **Chat UI announcements** — whether an announcement was shown, its variant, and rollout group, to measure effectiveness.
-- **Privacy controls** — when you opt in or out of telemetry, so we can tell from aggregate data whether our consent UI is working.
-- **SSH remote runtime** — once per SSH host and outcome per app session, which runtime Orca used to run on that host and why, or that its runtime check could not be confirmed or failed: coarse host facts (operating system, CPU architecture, C library family and glibc minor version, and the host's Node.js major version when Orca runs on it), the category of any refusal (including security software blocking the runtime on Windows), whether a runtime was uploaded, and a coarse duration bucket. Never the hostname, user name, paths, or raw error text.
-- **Plugins** — when you install or update a plugin from Orca's official or community catalog. We record the plugin's public name (`publisher.id`), its version, which of those two catalogs it came from, whether it was a first install, an update or a reinstall, and whether you started it from the catalog, from an install link, or through automatic updates. These events power the public install counts on the plugin directory, which therefore count only users who share usage data. Plugins from a catalog you added yourself, from a Git URL, or from a local or development folder are never reported.
+- **ライフサイクル** — アプリを開いたとき。Agent Dashboard が現在有効かどうかを含みます。日次、週次、月次のアクティブユーザー数と機能の採用状況の推定に使います。計測の開始前にダッシュボードを有効にしていたユーザーも含みます。
+- **Agent Dashboard** — ボードを開いたとき、および UTC の 1 日の間に表示されていたかどうか（ウィンドウ内かポップアウトかのラベル付き）。表示中の利用の観測は、アプリを再起動しても、サーフェスごとに 1 日 1 回に制限されるので、何日にもわたって表示されたままのボードは、毎日カウントされます。非表示や最小化されたウィンドウでは、これらの観測は一時停止します。これが測るのは、表示された日数であり、費やした時間や人の注意ではありません。カードやエージェントの内容は含まれません。
+- **リポジトリとワークスペース** — リポジトリを追加したとき、またはワークスペースを作成したとき。_どのように_ 行ったか（例: フォルダピッカーかクローン URL か、コマンドパレットかドラッグ＆ドロップか）を記録し、リポジトリ名、URL、パス、ブランチ名、自由形式のテキストは記録しません。ワークスペースの作成では、さらに、かかった時間とそのステップごとの内訳、Orca が事前に準備したチェックアウトが再利用されたか（再利用された場合は、必要だったリセット、準備したもの、準備にかかった時間、使われずに待っていた時間。されなかった場合は、固定の理由コード）、失敗した作成ではどのステップで止まったか、さらに大まかなコンテキストを記録します。Orca のウィンドウから来たのか、CLI、スマートフォン、エージェントのインターフェースから来たのか、Git がローカル、WSL、SSH のどれで実行されたか、ワークツリーの数のバケット、リポジトリが追跡するファイルの数のバケット、同時に実行されていたほかの作成と準備済みチェックアウトのジョブの数、リポジトリに post-checkout フックがあるか（その内容は決して記録しません）です。
+- **エージェント** — 使っているエージェントと、そのトークン数の日次の合計。プロンプトやエージェントの出力は決して含みません。
+- **アクティベーションとアクティブな日** — インストールのプロファイルごとに 1 回、エージェントへの最初のプロンプトまたはメッセージが観測されたこと（どの種類のエージェントで、どのサーフェスか。Orca からの送信、チャット、スマートフォン、エージェントのフックが見たプロンプト）、そして UTC の 1 日につき最大 1 回、エージェントの起動、メッセージの送信、ワークスペースの作成、ターミナルへの入力といった明示的な操作を行ったこと（最初に来た操作の種類のみ）。これが最初に記録されたとき、プロファイルが新しかったかどうかも含みます。プロンプト、メッセージ、入力した内容は決して含みません。
+- **エージェントのエラー** — 大まかなエラーのカテゴリと、関係したエージェントの種類。生のエラーメッセージやスタックトレースは見ません。個々のインシデントの詳細は、お使いのマシンのローカルな診断トレースファイルにとどまり、診断バンドルを明示的に共有した場合にだけ Orca に届きます。
+- **設定** — ホワイトリストに載った、少数の機能フラグや UX の設定を切り替えたとき。どの設定が変わったか、それが boolean か enum かを記録し、自由形式の設定の生の値は決して記録しません。
+- **タブの操作** — 匿名のインストールの一貫した 10% のサンプルについて、アプリのセッションごとに最初に「Close Tabs To The Left」または「Close Tabs To The Right」を選んだとき。全ウィンドウを通して、セッションあたり 2 イベントまで。各方向の最初のリクエストについて、選んだタブの種類、ワークスペースかフローティングパネルか、閉じられる固定されていないタブの数、サンプリング率を記録します。アプリを開いたイベントにはサンプルへの所属が含まれるので、サンプリングされたセッションのうち、各コマンドを使う割合を測れます。繰り返しのリクエストは記録されないので、これらのイベントは、クリックの頻度、タブの種類やパネルごとの全体の利用、閉じられたタブの総数を測るものではありません。これは、保存のプロンプトをキャンセルした場合も含め、リクエストを数えます。タブのタイトル、ファイルのパス、ワークスペースの識別子は決して含みません。
+- **チャット UI のお知らせ** — お知らせが表示されたかどうか、そのバリアント、ロールアウトのグループ。効果を測るためです。
+- **プライバシーの設定** — テレメトリーにオプトインまたはオプトアウトしたとき。同意の UI が機能しているかを、集計データから判断するためです。
+- **SSH リモートランタイム** — アプリのセッションごとに、SSH ホストと結果ごとに 1 回。Orca がそのホストで実行するのに使ったランタイムとその理由、またはランタイムの確認ができなかった、あるいは失敗したこと。大まかなホストの情報（OS、CPU アーキテクチャ、C ライブラリの系統と glibc のマイナーバージョン、Orca がそれで動く場合はホストの Node.js のメジャーバージョン）、拒否のカテゴリ（Windows でセキュリティソフトがランタイムをブロックした場合を含む）、ランタイムがアップロードされたか、大まかな所要時間のバケット。ホスト名、ユーザー名、パス、生のエラーテキストは決して含みません。
+- **プラグイン** — Orca の公式またはコミュニティのカタログから、プラグインをインストールまたは更新したとき。プラグインの公開名（`publisher.id`）、バージョン、その 2 つのカタログのどちらから来たか、初回のインストール、更新、再インストールのどれか、カタログ、インストールリンク、自動更新のどれから開始したかを記録します。これらのイベントは、プラグインディレクトリの公開インストール数を支えるので、その数に含まれるのは、利用データを共有するユーザーだけです。自分で追加したカタログ、Git の URL、ローカルまたは開発用のフォルダからのプラグインは、決して報告されません。
 
-Fields include fixed enum values, version strings, numeric counts, calendar dates, and random local IDs. Plugin names are the public identifiers their catalog lists. No free-form strings from any UI input ever leave your machine.
+フィールドは、固定の enum の値、バージョン文字列、数値のカウント、カレンダーの日付、ランダムなローカル ID で構成されます。プラグイン名は、そのカタログが一覧する公開の識別子です。UI の入力による自由形式の文字列が、お使いのマシンから出ることはありません。
 
-## Delivery and accuracy
+## 配信と正確さ [#delivery-and-accuracy]
 
-Remote structured-chat agent-start events are delivered on a best-effort basis to the originating desktop while it is connected. Events are not retained or replayed after reconnect. This can undercount remote usage; these events do not provide a complete record of agent starts.
+リモートの構造化チャットのエージェント開始イベントは、接続している間、発信元のデスクトップに、ベストエフォートで配信されます。イベントは、再接続の後に保持も再送もされません。そのため、リモートの利用が過小にカウントされることがあり、これらのイベントは、エージェントの開始の完全な記録にはなりません。
 
-## What we never send
+## 送信しないもの [#what-we-never-send]
 
-- No file paths, repo names, branch names, URLs, commit messages, or current working directory.
-- No agent prompts, responses, or terminal contents.
-- No raw error messages or stack frames. Per-incident error context stays in a local diagnostic trace file on your machine and only reaches us if you explicitly share a diagnostic bundle.
-- No user account information (Orca has no account system).
-- No IP address and no precise geoip; country is the only geographic signal derived from the request.
-- No vendor-side user profile tied to your anonymous ID.
+- ファイルパス、リポジトリ名、ブランチ名、URL、コミットメッセージ、カレントワーキングディレクトリは送りません。
+- エージェントのプロンプト、応答、ターミナルの内容は送りません。
+- 生のエラーメッセージやスタックフレームは送りません。個々のインシデントのエラーコンテキストは、お使いのマシンのローカルな診断トレースファイルにとどまり、診断バンドルを明示的に共有した場合にだけ届きます。
+- ユーザーのアカウント情報は送りません（Orca にはアカウントのシステムがありません）。
+- IP アドレスも、精密なジオ IP も送りません。リクエストから得られる地理的なシグナルは、国だけです。
+- 匿名 ID に結びつく、ベンダー側のユーザープロファイルはありません。
 
-## How to opt out
+## オプトアウトの方法 [#how-to-opt-out]
 
-You can disable telemetry in three ways. Any one of them is sufficient; they compose.
+テレメトリーは、3 つの方法で無効にできます。どれかひとつで十分で、組み合わせても動作します。
 
-1. **In the app.** Settings → Privacy → toggle "Share anonymous usage data" off. The change is immediate and persistent.
+1. **アプリで。** Settings → Privacy → 「Share anonymous usage data」をオフにします。変更は即座に反映され、保持されます。
 
 <ImagePlaceholder
   src="/docs/privacy-toggle.png"
-  caption="Settings → Privacy — toggle 'Share anonymous usage data' off to disable telemetry."
+  caption="Settings → Privacy — 'Share anonymous usage data' をオフにすると、テレメトリーが無効になります。"
 />
-2. **`DO_NOT_TRACK=1`** — community-standard environment variable. Disables transmission for that
-launch. Unsetting it restores your stored preference on the next launch. 3.
-**`ORCA_TELEMETRY_DISABLED=1`** — Orca-specific kill switch with the same semantics as
-`DO_NOT_TRACK`.
+2. **`DO_NOT_TRACK=1`** — コミュニティの標準的な環境変数です。その起動の間、送信を無効にします。設定を解除すると、次の起動で、保存された設定に戻ります。 3.
+**`ORCA_TELEMETRY_DISABLED=1`** — Orca 固有のキルスイッチで、`DO_NOT_TRACK` と同じ意味を持ちます。
 
-## Where the data goes
+## データの送り先 [#where-the-data-goes]
 
-- **Vendor:** PostHog Cloud, **United States** region.
-- **Retention:** PostHog Cloud's plan-level default per their pricing page. We do not set a custom retention window.
-- **Access:** project membership is restricted to a small number of Orca maintainers.
+- **ベンダー:** PostHog Cloud、**米国** リージョン。
+- **保持:** PostHog Cloud の料金ページにある、プランごとのデフォルト。独自の保持期間は設定していません。
+- **アクセス:** プロジェクトのメンバーは、少数の Orca のメンテナーに限られます。

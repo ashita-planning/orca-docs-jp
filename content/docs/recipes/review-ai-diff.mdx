@@ -1,15 +1,15 @@
 ---
-title: Review an AI diff line-by-line
+title: AI の diff を 1 行ずつレビューする
 ---
 
-Reviewing an AI diff well is the difference between shipping fast and shipping bugs. Here's the loop.
+AI の diff をきちんとレビューできるかどうかが、速く出荷するか、バグを出荷するかの分かれ目です。そのループを紹介します。
 
-## Steps
+## 手順 [#steps]
 
-1. Open the worktree's diff view.
-1. Review each changed file. For each hunk, ask: is the change necessary? is it minimal? does it match the rest of the file?
-1. Use **Annotate AI Diff** to leave comments on anything you want changed — full sentences work best.
-1. When you've been through the whole diff, click **Send to agent**. Orca batches all comments into one prompt.
-1. Watch the agent revise. The state dot will go yellow (waiting for more input) or green (working).
-1. When it's idle, re-open the diff. Your comments are pinned; resolve the ones that are fixed and leave follow-ups on the rest.
-1. Repeat until clean, then commit.
+1. ワークツリーの diff ビューを開きます。
+1. 変更された各ファイルをレビューします。ハンクごとに、次を確認します。この変更は必要か、最小限か、ファイルのほかの部分と合っているか。
+1. 変えたい箇所には、**Annotate AI Diff** でコメントを残します。完全な文で書くのが最適です。
+1. diff 全体を見終えたら、**Send to agent** をクリックします。Orca は、すべてのコメントを 1 つのプロンプトにまとめます。
+1. エージェントが修正するのを見守ります。状態ドットは、黄色（さらなる入力を待っている）か、緑（作業中）になります。
+1. アイドルになったら、diff を開き直します。コメントはピン留めされています。直ったものは解決済みにし、残りにはフォローアップを残します。
+1. きれいになるまで繰り返してから、コミットします。
