@@ -76,7 +76,7 @@ def ja_date(s):
 def translate(item):
     glossary = GLOSSARY.read_text() if GLOSSARY.exists() else ""
     prompt = f"""次の Orca の更新履歴の項目を日本語に翻訳してください。
-規則: です・ます調。UI 文字列、コマンド、設定キー、製品名、ファイル名は英語のまま。説明の追加や省略はしない。箇条書きの数と順序を変えない。
+規則: です・ます調。UI 文字列、コマンド、設定キー、製品名、ファイル名は英語のまま。説明の追加や省略はしない。箇条書きの数と順序を変えない。箇条書きの文末に句点「。」は付けない（原文にもない）。「Bot item」は「Bot 項目」、「worktree」は「ワークツリー」、「workspace」は「ワークスペース」と訳す。
 用語集:
 {glossary}
 
