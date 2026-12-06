@@ -36,11 +36,11 @@
 | `editing/monaco` | 翻訳済み |
 | `editing/viewers` | 翻訳済み |
 | `first-session` | 翻訳済み |
-| `github-errors` | 未翻訳 |
+| `github-errors` | 翻訳済み |
 | `index` | 翻訳済み |
 | `install` | 翻訳済み |
 | `managed-configuration` | 翻訳済み |
-| `mobile` | 未翻訳 |
+| `mobile` | 翻訳済み |
 | `model/agents-sessions` | 翻訳済み |
 | `model/multi-repo-projects` | 翻訳済み |
 | `model/orca-yaml` | 翻訳済み |
@@ -64,7 +64,7 @@
 | `review/jira` | 翻訳済み |
 | `review/linear` | 翻訳済み |
 | `settings` | 未翻訳 |
-| `ssh` | 未翻訳 |
+| `ssh` | 翻訳済み |
 | `telemetry` | 翻訳済み |
 | `terminal` | 未翻訳 |
 | `troubleshooting` | 翻訳済み |

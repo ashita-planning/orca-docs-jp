@@ -1,194 +1,193 @@
 ---
-title: SSH worktrees
+title: SSH ワークツリー
 ---
 
 import { Callout } from '@/components/docs/prose'
 
-Orca can drive agents on remote machines over SSH — useful for long-running builds, GPU boxes, or any environment where your laptop isn't the right place to run the work.
+Orca は、SSH でリモートのマシン上のエージェントを動かせます。長時間のビルド、GPU マシン、ノート PC が作業を実行するのに適さないあらゆる環境に便利です。
 
-<Callout title="One of four run modes">
-  SSH is one way to put agents on remote compute. For local, self-hosted servers, and ephemeral VMs,
-  see [Ways to run Orca](/docs/ways-to-run).
+<Callout title="4 つの実行モードのひとつ">
+  SSH は、リモートの計算資源にエージェントを置く方法のひとつです。ローカル、セルフホストのサーバー、一時的な VM については、[Orca の実行方法](/docs/ways-to-run)を参照してください。
 </Callout>
 
-## Add an SSH target
+## SSH ターゲットを追加する [#add-an-ssh-target]
 
-1. Open [Settings → SSH](/docs/settings).
-1. Click **Add Target**. The host form opens in a modal (not inline under the list), so Host, Advanced, and Save stay reachable even with a long host list. Edit uses the same dialog and shows the target label plus `user@host:port`.
-1. Fill in host, user, port, and optional identity file — or open the **OpenSSH config** picker in the same dialog to search `~/.ssh/config` (including `Include`d files), pick one host, and prefill the form. Hosts already saved in Orca show an **In Orca** badge. You can still import hosts in bulk from config when that flow is available.
-1. If the key is passphrase-protected, Orca will prompt the first time.
-1. Click **Test** to verify connectivity, then **Save**.
+1. [Settings → SSH](/docs/settings) を開きます。
+1. **Add Target** をクリックします。ホストのフォームは、（一覧の下にインラインではなく）モーダルで開くので、ホストの一覧が長くても、Host、Advanced、Save に届きます。編集も同じダイアログを使い、ターゲットのラベルと `user@host:port` を表示します。
+1. ホスト、ユーザー、ポート、任意で identity ファイルを入力します。あるいは、同じダイアログの **OpenSSH config** ピッカーを開いて、`~/.ssh/config`（`Include` されたファイルを含む）を検索し、ホストをひとつ選んで、フォームに入力します。Orca にすでに保存されているホストには、**In Orca** のバッジが付きます。そのフローが利用できる場合は、設定から、ホストを一括でインポートすることもできます。
+1. 鍵がパスフレーズで保護されている場合、Orca は初回に尋ねます。
+1. **Test** をクリックして接続を確認し、**Save** をクリックします。
 
-Dirty add/edit forms ignore outside clicks so an accidental click away does not discard your fields; use Escape, Cancel, or × to discard.
+未保存の変更がある追加 / 編集のフォームは、外側のクリックを無視するので、うっかりクリックしても、入力が破棄されません。破棄するには、Escape、Cancel、× を使います。
 
-Orca won't add a second target for a machine already in Orca. When it imports `~/.ssh/config` (on launch, from **Add all**, or from Settings), it asks OpenSSH (`ssh -G`) where each new alias connects: host, port, user, and jump host or proxy command. It skips an alias that resolves to the same place as a saved target, and the picker shows that alias as **In Orca**. A different port, user, `ProxyJump`, or `ProxyCommand` stays a separate target. Hostnames are compared case-insensitively; SSH usernames keep their case. An alias without `HostName` connects to its own name, so it matches an IP target only if you set `HostName` to that IP. Orca doesn't look names up in DNS. If `ssh -G` isn't available, aliases are matched by name only.
+Orca は、すでに Orca にあるマシンに、2 つ目のターゲットを追加しません。`~/.ssh/config` をインポートするとき（起動時、**Add all**、または Settings から）、Orca は OpenSSH（`ssh -G`）に、新しいエイリアスごとの接続先（ホスト、ポート、ユーザー、ジャンプホストやプロキシコマンド）を尋ねます。保存済みのターゲットと同じ場所に解決されるエイリアスはスキップされ、ピッカーはそのエイリアスを **In Orca** と表示します。ポート、ユーザー、`ProxyJump`、`ProxyCommand` が異なれば、別のターゲットのままです。ホスト名は、大文字と小文字を区別せずに比較され、SSH のユーザー名は大文字と小文字が保たれます。`HostName` のないエイリアスは、自分の名前に接続するので、IP のターゲットと一致するのは、`HostName` にその IP を設定した場合だけです。Orca は DNS で名前を引きません。`ssh -G` が使えない場合、エイリアスは名前だけで照合されます。
 
-The import reads `Host` blocks only. It adds each concrete alias of a `Host` line and skips patterns with `*`, `?`, or `!`. A `Match` block adds no target: a `Match` line ends the `Host` block above it, and the import ignores its lines until the next `Host` line. A tool that writes its own SSH config blocks can use `Match originalhost <name>` instead of `Host <name>` to keep a machine out of the import. Orca expands `Include` files in place before it parses, so a `Host` block in an included file is imported even when the `Include` line is inside a `Match` block.
+インポートが読むのは、`Host` ブロックだけです。`Host` 行の具体的なエイリアスをそれぞれ追加し、`*`、`?`、`!` を含むパターンはスキップします。`Match` ブロックはターゲットを追加しません。`Match` 行は、その上の `Host` ブロックを終わらせ、インポートは次の `Host` 行までその行を無視します。独自の SSH 設定ブロックを書くツールは、`Host <name>` の代わりに `Match originalhost <name>` を使って、マシンをインポートから外せます。Orca は、解析の前に `Include` ファイルをその場で展開するので、`Include` の行が `Match` ブロックの中にあっても、インクルードされたファイルの `Host` ブロックはインポートされます。
 
-When you remove a target that came from `~/.ssh/config` (in Settings, or with `orca host rm`), the passive import (on launch, **Sync ~/.ssh/config**, or **Add all**) does not add its alias back. **Restore removed hosts…** in Settings → SSH brings it back.
+`~/.ssh/config` 由来のターゲットを削除すると（Settings で、または `orca host rm` で）、受け身のインポート（起動時、**Sync ~/.ssh/config**、**Add all**）は、そのエイリアスを再び追加しません。Settings → SSH の **Restore removed hosts…** で戻せます。
 
-## Host key verification
+## ホスト鍵の検証 [#host-key-verification]
 
-Orca checks built-in SSH connections against your effective OpenSSH `known_hosts` files and keys it previously saved. Existing matches connect silently. With the default policy, Orca accepts and remembers a host on first contact and shows its fingerprint; `StrictHostKeyChecking yes` rejects unknown hosts, while `no` / `off` accepts without saving a trust record.
+Orca は、組み込みの SSH 接続を、有効な OpenSSH の `known_hosts` ファイルと、以前に保存した鍵に照らして確認します。既存の一致は、黙って接続されます。デフォルトのポリシーでは、Orca は、初回の接続でホストを受け入れて記憶し、そのフィンガープリントを表示します。`StrictHostKeyChecking yes` は、未知のホストを拒否し、`no` / `off` は、信頼の記録を保存せずに受け入れます。
 
-A changed, revoked, or unexpectedly different key type is rejected before Orca asks for a password or key passphrase. If you intentionally rebuilt or reprovisioned the host, verify its new fingerprint first, then follow the recovery path in the error. For a `known_hosts` mismatch, Orca provides the appropriate `ssh-keygen -R` command (including the bracketed host and port when needed).
+変更された、失効した、または予期せず鍵の種類が異なる鍵は、Orca がパスワードや鍵のパスフレーズを尋ねる前に拒否されます。ホストを意図的に再構築または再プロビジョニングした場合は、まず新しいフィンガープリントを確認し、それからエラーが示す復旧の手順に従います。`known_hosts` の不一致では、Orca が適切な `ssh-keygen -R` コマンドを示します（必要に応じて、角括弧つきのホストとポートを含みます）。
 
-## Use a target
+## ターゲットを使う [#use-a-target]
 
-When creating a worktree, choose an SSH target instead of Local. Orca will:
+ワークツリーを作るとき、Local の代わりに、SSH ターゲットを選びます。Orca は次のことをします。
 
-- Create the git worktree on the remote host.
-- Run agents remotely through the SSH connection.
-- Sync file events so the editor, diff, and browser still feel local.
+- リモートのホストで、git のワークツリーを作成します。
+- SSH 接続を通して、エージェントをリモートで実行します。
+- ファイルのイベントを同期するので、エディタ、diff、ブラウザは、ローカルのように感じられます。
 
-On the first connect, Orca installs itself on the host over your own SSH connection; Settings lists these under **Orca on your SSH hosts**. Your code and files stay where they are. Only Orca's list of projects, tabs and terminals moves to the host.
+初回の接続で、Orca は、あなた自身の SSH 接続を通して、ホストに自分をインストールします。Settings では、これらが **Orca on your SSH hosts** に一覧されます。コードとファイルは、そのままの場所に残ります。ホストに移るのは、Orca のプロジェクト、タブ、ターミナルの一覧だけです。
 
-## Advanced connection options
+## 接続の詳細オプション [#advanced-connection-options]
 
-Open **Settings → SSH**, edit a target, and expand **Advanced Connection** when the host needs a proxy, jump host, or SSH multiplexing override. Orca enables **Reuse SSH connection for faster setup** by default, which uses OpenSSH connection reuse on macOS and Linux so setup commands do not each pay a fresh SSH handshake. Turn it off only for hosts whose SSH policy rejects multiplexed sessions.
+**Settings → SSH** を開き、ターゲットを編集して、ホストがプロキシ、ジャンプホスト、SSH の多重化の上書きを必要とするときは、**Advanced Connection** を展開します。Orca は、**Reuse SSH connection for faster setup** をデフォルトで有効にします。これは、macOS と Linux で OpenSSH の接続の再利用を使い、セットアップのコマンドが、それぞれ新しい SSH のハンドシェイクを払わなくて済むようにします。SSH のポリシーが多重化されたセッションを拒否するホストでだけ、オフにしてください。
 
-**Reconnect on launch** is on by default: hosts that were connected when you quit reconnect when Orca starts. Turn it off for a host you only want on demand, such as a machine that is often asleep or off the network. Orca then leaves it, and any Orca server reached through it, disconnected at launch, and its workspaces show **Connect** until you connect it. Scheduled automations on that host are skipped until then.
+**Reconnect on launch** はデフォルトでオンです。終了したときに接続されていたホストは、Orca の起動時に再接続します。必要なときだけ使いたいホスト（よくスリープしている、またはネットワークから外れているマシンなど）では、オフにします。すると Orca は、そのホストと、それを経由して届く Orca サーバーを、起動時に切断したままにし、ワークスペースには、接続するまで **Connect** が表示されます。そのホストでスケジュールされた自動化は、それまでスキップされます。
 
-## Passphrases
+## パスフレーズ [#passphrases]
 
-Passphrases are held in memory for the life of the Orca session. Closing Orca clears them. You can opt into a longer TTL under SSH settings.
+パスフレーズは、Orca のセッションの間、メモリに保持されます。Orca を閉じると消去されます。SSH の設定で、より長い TTL にオプトインできます。
 
-## Status
+## ステータス [#status]
 
-Remote worktrees show a chip with live SSH status — green connected, yellow reconnecting, red disconnected. While an SSH host is still connecting, Orca can list workspaces from **persisted local metadata** so the sidebar is not empty until the live provider comes up; those rows refresh to authoritative remote state once the connection settles. Disconnects don't kill running agents; Orca reconnects and re-attaches, replaying scrolling output and restoring full-screen app panes from their rendered frame instead of returning them blank or fragmented. When a host drops, the affected workspace card can show an inline **Connect** / reconnect control so you can recover without opening a terminal overlay or hunting the status bar. If an SSH relay drops with a "Multiplexer disposed" style failure, Orca recovers automatically instead of leaving the pane stuck until you restart. Agent status (working / idle / blocked) propagates over SSH the same way it does locally, so the sidebar and [Agents feed](/docs/activity) reflect remote agents in real time.
+リモートのワークツリーには、SSH のライブのステータスを示すチップが表示されます。緑は接続済み、黄色は再接続中、赤は切断です。SSH ホストがまだ接続中のとき、Orca は、ライブのプロバイダーが立ち上がるまでサイドバーが空にならないよう、**保存されたローカルのメタデータ** からワークスペースを一覧できます。それらの行は、接続が落ち着くと、信頼できるリモートの状態に更新されます。切断されても、実行中のエージェントは終了しません。Orca は再接続して再アタッチし、スクロールの出力を再生し、全画面のアプリのペインを、空白や断片のまま返すのではなく、描画されたフレームから復元します。ホストが落ちたとき、影響を受けるワークスペースのカードに、インラインの **Connect** / 再接続のコントロールが表示されることがあり、ターミナルのオーバーレイを開いたり、ステータスバーを探したりせずに復旧できます。SSH のリレーが、"Multiplexer disposed" のような失敗で落ちた場合、Orca は、再起動するまでペインが詰まったままにするのではなく、自動的に復旧します。エージェントのステータス（working / idle / blocked）は、ローカルと同じように SSH を通して伝わるので、サイドバーと [Agents フィード](/docs/activity)に、リモートのエージェントがリアルタイムで反映されます。
 
-## Sessions across app close
+## アプリを閉じてもセッションが続く [#sessions-across-app-close]
 
-Closing the desktop app no longer kills your remote PTY sessions. Remote terminal sessions are leased through the relay running on the remote host, so they survive Orca closing on your laptop. When you reopen the app and reconnect to the target, leased PTYs are restored to their tabs in the **attached** state, with their scrollback intact. By default there is no countdown at all: **Keep terminals alive until reset** is on for every target, so detached sessions keep running until you end them explicitly — **End Remote Terminals**, **Reset Relay**, removing the target, or closing the tab. Turn that switch off under **Advanced Connection** to set a bounded **Timeout after disconnect** for that target instead; the form starts at 24 hours and accepts 60 seconds to 7 days, after which the relay tears down detached sessions. Losing contact with a host is not evidence that its work stopped, so a remote session you cannot currently reach should not be assumed dead — check the host before starting a second agent on the same worktree.
+デスクトップのアプリを閉じても、リモートの PTY セッションは終了しなくなりました。リモートのターミナルセッションは、リモートのホストで動くリレーを通してリースされるので、ノート PC で Orca を閉じても、残ります。アプリを開き直してターゲットに再接続すると、リースされた PTY は、スクロールバックを保ったまま、**attached** の状態で、それぞれのタブに復元されます。デフォルトでは、カウントダウンはまったくありません。**Keep terminals alive until reset** は、すべてのターゲットでオンなので、切り離されたセッションは、明示的に終了するまで動き続けます。**End Remote Terminals**、**Reset Relay**、ターゲットの削除、タブを閉じる、のいずれかです。そのスイッチを **Advanced Connection** でオフにすると、代わりに、そのターゲットに期限つきの **Timeout after disconnect** を設定できます。フォームは 24 時間から始まり、60 秒から 7 日まで受け付け、その後、リレーは、切り離されたセッションを破棄します。ホストとの連絡が途絶えたことは、その作業が止まった証拠ではないので、現在届かないリモートのセッションが死んでいると決めつけないでください。同じワークツリーで 2 つ目のエージェントを始める前に、ホストを確認してください。
 
-## Downloading remote files and folders
+## リモートのファイルとフォルダをダウンロードする [#downloading-remote-files-and-folders]
 
-Right-click in the SSH worktree file explorer:
+SSH ワークツリーのファイルエクスプローラーで、右クリックします。
 
-- **File** → **Download** — native save dialog; copies the file to your laptop.
-- **Folder** → **Download Folder** — recursive download into a folder you choose (desktop only).
+- **File** → **Download** — ネイティブの保存ダイアログで、ファイルをノート PC にコピーします。
+- **Folder** → **Download Folder** — 選んだフォルダに、再帰的にダウンロードします（デスクトップのみ）。
 
-Orca uses the same SSH transfer path as the connection. Folder download appears only when the connection advertises recursive folder transfer (typically full SFTP). Connections that stay on system OpenSSH-only transfer may still download **files** but not show **Download Folder**.
+Orca は、接続と同じ SSH の転送経路を使います。フォルダのダウンロードが表示されるのは、接続が再帰的なフォルダ転送を通知するとき（通常は、完全な SFTP）だけです。システムの OpenSSH だけの転送にとどまる接続では、**ファイル** はダウンロードできても、**Download Folder** は表示されないことがあります。
 
-This is a desktop-only action — the web client doesn't expose Download because it relies on Electron's save dialog.
+これはデスクトップ専用の操作です。Web クライアントは、Electron の保存ダイアログに依存するので、Download を提供しません。
 
-## Open a remote workspace in VS Code, Cursor, or Zed
+## リモートのワークスペースを VS Code、Cursor、Zed で開く [#open-a-remote-workspace-in-vs-code-cursor-or-zed]
 
-For SSH worktrees, the worktree menu's **Open in** list can hand the remote path to an editor that opens SSH hosts itself, when your configured app is VS Code, VS Code Insiders, Cursor, or Zed (`code` / `code-insiders` / `cursor` / `zed`, or a direct path to those launchers).
+SSH ワークツリーでは、設定したアプリが VS Code、VS Code Insiders、Cursor、Zed（`code` / `code-insiders` / `cursor` / `zed`、またはそれらのランチャーへの直接のパス）のとき、ワークツリーのメニューの **Open in** の一覧から、SSH ホストを自分で開くエディタに、リモートのパスを渡せます。
 
-1. Configure **Settings → General → Open in menu** so the editor is listed (preset or custom command).
-1. Right-click the SSH worktree (or use the worktree overflow menu) → **Open in** → the editor.
-1. Orca launches the editor against that host and the worktree path. The menu entry may show a **Remote SSH** badge.
-   - VS Code and Cursor use Remote-SSH: `--remote ssh-remote+<host> <path>`. A host on a port other than 22 needs an alias in your local SSH config.
-   - Zed uses its SSH URL: `zed ssh://[user@]host[:port]/<path>`, so custom ports work without an alias. A manual host with an identity file, jump host, or proxy command still needs an alias, because the URL can't carry those.
+1. **Settings → General → Open in menu** で、エディタが一覧に表示されるよう設定します（プリセットまたはカスタムコマンド）。
+1. SSH ワークツリーを右クリック（またはワークツリーのオーバーフローメニューを使用）→ **Open in** → エディタを選びます。
+1. Orca は、そのホストとワークツリーのパスに対して、エディタを起動します。メニューの項目に、**Remote SSH** のバッジが表示されることがあります。
+   - VS Code と Cursor は、Remote-SSH を使います: `--remote ssh-remote+<host> <path>`。22 以外のポートのホストには、ローカルの SSH 設定のエイリアスが必要です。
+   - Zed は、SSH の URL を使います: `zed ssh://[user@]host[:port]/<path>`。そのため、カスタムポートも、エイリアスなしで動作します。identity ファイル、ジャンプホスト、プロキシコマンドのある手動のホストには、URL がそれらを運べないので、引き続きエイリアスが必要です。
 
-**Not supported for this remote path:** other editors, compound shell commands, or opening via a **Remote Orca Server** active runtime (those stay **Local only**). Use the Finder/Explorer item only for local paths.
+**このリモートのパスでは未対応:** ほかのエディタ、複合のシェルコマンド、**リモート Orca サーバー** のアクティブなランタイム経由で開くこと（これらは **Local only** のままです）。Finder / Explorer の項目は、ローカルのパスにだけ使ってください。
 
-## Kerberos / GSSAPI
+## Kerberos / GSSAPI [#kerberos--gssapi]
 
-If a host in OpenSSH config sets `GSSAPIAuthentication yes`, Orca prefers the **system OpenSSH** transport for that target (the built-in ssh2 client does not speak GSSAPI). Keep a valid Kerberos ticket (`kinit` / your org's SSO) before connecting. Manual targets can also enable GSSAPI when configured for system SSH.
+OpenSSH の設定のホストが `GSSAPIAuthentication yes` を設定している場合、Orca は、そのターゲットに **システムの OpenSSH** のトランスポートを優先します（組み込みの ssh2 クライアントは GSSAPI を話しません）。接続する前に、有効な Kerberos のチケット（`kinit` / 組織の SSO）を保持してください。手動のターゲットも、システムの SSH 用に構成すれば、GSSAPI を有効にできます。
 
-You do not flip a separate “Kerberos mode” switch for config-imported hosts — import/`ssh -G` carries the flag through.
+設定からインポートしたホストでは、別の「Kerberos モード」のスイッチを切り替える必要はありません。インポート / `ssh -G` が、そのフラグを引き継ぎます。
 
-## FIDO2 / security keys
+## FIDO2 / セキュリティキー [#fido2--security-keys]
 
-Hardware-backed OpenSSH identities (`ed25519-sk`, `ecdsa-sk`, including agent-backed security keys) also use **system OpenSSH** rather than the built-in ssh2 client. Orca detects the key type from your identity files and hands the connection to the OS OpenSSH binary so the touch / PIN prompt works as usual. Regular Ed25519, ECDSA, and RSA keys stay on the built-in transport. If OpenSSH is not available on the machine, those FIDO2 targets cannot authenticate until it is installed and on `PATH` (or in the usual Windows/macOS/Linux locations).
+ハードウェアベースの OpenSSH のアイデンティティ（`ed25519-sk`、`ecdsa-sk`。エージェント経由のセキュリティキーを含む）も、組み込みの ssh2 クライアントではなく、**システムの OpenSSH** を使います。Orca は、identity ファイルから鍵の種類を検出し、タッチ / PIN のプロンプトがいつもどおり動作するよう、接続を OS の OpenSSH のバイナリに渡します。通常の Ed25519、ECDSA、RSA の鍵は、組み込みのトランスポートのままです。マシンに OpenSSH がない場合、それらの FIDO2 のターゲットは、インストールして `PATH`（または、Windows / macOS / Linux の通常の場所）に置くまで、認証できません。
 
-## Linux hosts without a C/C++ toolchain
+## C/C++ のツールチェーンがない Linux ホスト [#linux-hosts-without-a-cc-toolchain]
 
-On first connect, Orca installs a small relay on the remote. Remote terminals need a native `node-pty` module. Linux packages often compile on the host; macOS/Windows relays use prebuilds.
+初回の接続で、Orca は、リモートに小さなリレーをインストールします。リモートのターミナルには、ネイティブの `node-pty` モジュールが必要です。Linux のパッケージは、多くの場合、ホストでコンパイルされ、macOS / Windows のリレーはプリビルドを使います。
 
-If the remote is missing **make**, a **C++ compiler**, and **python3**, Orca still finishes connect for **files, git, and the editor**, but **remote terminals will not work** until build tools are installed. Example install hints Orca may surface:
+リモートに **make**、**C++ コンパイラ**、**python3** がない場合、Orca は、**ファイル、git、エディタ** については接続を完了しますが、ビルドツールをインストールするまで、**リモートのターミナルは動作しません**。Orca が表示するインストールのヒントの例:
 
 - Debian/Ubuntu: `sudo apt-get install -y build-essential python3`
 - Fedora/RHEL: `sudo dnf install -y make gcc gcc-c++ python3`
 - Alpine: `sudo apk add build-base python3`
 - Arch: `sudo pacman -S --needed base-devel python`
 
-Install the tools, then reconnect so the relay can install native modules.
+ツールをインストールしてから、リレーがネイティブモジュールをインストールできるよう、再接続してください。
 
-## Windows hosts
+## Windows のホスト [#windows-hosts]
 
-Orca can use a Windows PC as an SSH host. OpenSSH Server needs Windows 10 build 1809 or later, or Windows Server 2019 or later. If that PC already runs the Orca desktop app, a [Remote Orca Server](/docs/remote-servers) is usually simpler, because it needs no OpenSSH Server setup. To use SSH instead, prepare the PC once. Microsoft's [Get started with OpenSSH for Windows](https://learn.microsoft.com/windows-server/administration/openssh/openssh_install_firstuse) covers each step in more detail.
+Orca は、Windows の PC を SSH のホストとして使えます。OpenSSH Server には、Windows 10 のビルド 1809 以降、または Windows Server 2019 以降が必要です。その PC がすでに Orca のデスクトップアプリを動かしているなら、通常は、[リモート Orca サーバー](/docs/remote-servers)のほうが簡単です。OpenSSH Server のセットアップが不要だからです。代わりに SSH を使うには、その PC を一度準備します。各ステップの詳細は、Microsoft の [Get started with OpenSSH for Windows](https://learn.microsoft.com/windows-server/administration/openssh/openssh_install_firstuse) にあります。
 
-### 1. Install OpenSSH Server
+### 1. OpenSSH Server をインストールする [#1-install-openssh-server]
 
-Install **OpenSSH Server** from **Optional features** in Settings (search Settings for "Optional features", because its location varies by Windows version), or run this in PowerShell as an administrator:
+設定の **Optional features** から **OpenSSH Server** をインストールするか（Windows のバージョンによって場所が異なるので、設定で「Optional features」を検索してください）、管理者として PowerShell で次を実行します。
 
 ```powershell
 Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
 ```
 
-### 2. Start the sshd service
+### 2. sshd サービスを開始する [#2-start-the-sshd-service]
 
-Whichever way you installed it, start the service and make it start with Windows. In PowerShell as an administrator:
+どの方法でインストールしても、サービスを開始し、Windows と一緒に起動するようにします。管理者として PowerShell で:
 
 ```powershell
 Start-Service sshd
 Set-Service -Name sshd -StartupType Automatic
 ```
 
-If Orca says nothing accepted the connection, the `sshd` service is usually not running.
+Orca が、何も接続を受け付けなかったと表示する場合、通常は、`sshd` サービスが動いていません。
 
-### 3. Check the firewall rule
+### 3. ファイアウォールのルールを確認する [#3-check-the-firewall-rule]
 
-Installing OpenSSH Server creates and enables an inbound firewall rule named `OpenSSH-Server-In-TCP` for port 22. Check it:
+OpenSSH Server をインストールすると、ポート 22 用の、`OpenSSH-Server-In-TCP` という名前の受信ファイアウォールのルールが作成され、有効になります。確認します。
 
 ```powershell
 Get-NetFirewallRule -Name OpenSSH-Server-In-TCP | Select-Object Name, Enabled, Profile
 ```
 
-- If `Enabled` is `False` and `Profile` lists only the network types you want SSH on, turn it on with `Enable-NetFirewallRule -Name OpenSSH-Server-In-TCP`.
-- If no rule is found, create one that allows SSH only on networks Windows treats as private:
+- `Enabled` が `False` で、`Profile` に SSH を使いたいネットワークの種類だけが一覧されているなら、`Enable-NetFirewallRule -Name OpenSSH-Server-In-TCP` でオンにします。
+- ルールが見つからない場合は、Windows がプライベートとして扱うネットワークでだけ SSH を許可するルールを作成します。
 
   ```powershell
   New-NetFirewallRule -Name OpenSSH-Server-In-TCP -DisplayName 'OpenSSH Server (sshd)' -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22 -Profile Private
   ```
 
-For other setups, such as a different port or network profile, see Microsoft's [Windows Firewall overview](https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/).
+別のポートやネットワークプロファイルなど、ほかのセットアップについては、Microsoft の [Windows Firewall overview](https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/) を参照してください。
 
-Your laptop still needs a network path to the PC, such as a home network you trust or Tailscale. Don't forward port 22 to the public internet.
+ノート PC には、その PC へのネットワーク経路（信頼できる自宅のネットワークや Tailscale など）が、引き続き必要です。ポート 22 を、公開インターネットに転送しないでください。
 
-### 4. Sign in
+### 4. サインインする [#4-sign-in]
 
-You don't need a separate Windows user. The account you already use can sign in over SSH once one of the methods below works for it. A separate standard account is optional, for example to limit what agents on that PC can reach.
+別の Windows ユーザーは要りません。すでに使っているアカウントが、以下の方法のどれかが動けば、SSH でサインインできます。別の標準アカウントは任意で、たとえば、その PC のエージェントが届く範囲を制限するために使います。
 
-- **User name:** run `whoami` on the PC. It prints `computer\name` for a local account and `domain\name` for a domain account. For a local account, use the part after the backslash. For a domain account, use the full `domain\name` form.
-- **Password:** password sign-in uses the account's Windows password. If you sign in to Windows with a Microsoft account, that is the Microsoft account password, not your Windows Hello PIN. Some accounts, such as passwordless Microsoft accounts, have no password SSH can use.
-- **Key:** Microsoft supports key sign-in for local and Active Directory accounts. Where the public key goes depends on the account:
-  - **Standard account:** `.ssh\authorized_keys` in the profile folder of the account you sign in as, usually `C:\Users\<name>\.ssh\authorized_keys`.
-  - **Administrator account:** `sshd` ignores the profile file and reads `C:\ProgramData\ssh\administrators_authorized_keys` instead. By default every administrator account on the PC shares this one file, so a key added there can sign in as any of them. Only SYSTEM and the Administrators group may have access to that file, each with full control. In PowerShell as an administrator:
+- **ユーザー名:** その PC で `whoami` を実行します。ローカルアカウントでは `computer\name`、ドメインアカウントでは `domain\name` と表示されます。ローカルアカウントでは、バックスラッシュの後の部分を使います。ドメインアカウントでは、完全な `domain\name` の形を使います。
+- **パスワード:** パスワードでのサインインは、アカウントの Windows のパスワードを使います。Microsoft アカウントで Windows にサインインしている場合、それは、Windows Hello の PIN ではなく、Microsoft アカウントのパスワードです。パスワードなしの Microsoft アカウントなど、SSH が使えるパスワードがないアカウントもあります。
+- **鍵:** Microsoft は、ローカルアカウントと Active Directory アカウントで、鍵でのサインインをサポートしています。公開鍵を置く場所は、アカウントによって異なります。
+  - **標準アカウント:** サインインするアカウントのプロファイルフォルダの `.ssh\authorized_keys`。通常は `C:\Users\<name>\.ssh\authorized_keys` です。
+  - **管理者アカウント:** `sshd` は、プロファイルのファイルを無視し、代わりに `C:\ProgramData\ssh\administrators_authorized_keys` を読みます。デフォルトでは、その PC のすべての管理者アカウントが、この 1 つのファイルを共有するので、そこに追加した鍵は、そのどれとしてもサインインできます。そのファイルにアクセスできるのは、SYSTEM と Administrators グループだけで、それぞれにフルコントロールを与えます。管理者として PowerShell で:
 
     ```powershell
     Add-Content -Force -Path "$env:ProgramData\ssh\administrators_authorized_keys" -Value '<your public key>'
     icacls.exe "$env:ProgramData\ssh\administrators_authorized_keys" /inheritance:r /grant "*S-1-5-32-544:F" /grant "*S-1-5-18:F"
     ```
 
-    `/inheritance:r` removes inherited entries but keeps entries set directly on the file. Run `icacls.exe "$env:ProgramData\ssh\administrators_authorized_keys"` afterwards and remove any entry other than SYSTEM and Administrators.
+    `/inheritance:r` は、継承されたエントリを取り除きますが、ファイルに直接設定されたエントリは残します。その後、`icacls.exe "$env:ProgramData\ssh\administrators_authorized_keys"` を実行して、SYSTEM と Administrators 以外のエントリを取り除いてください。
 
-Windows OpenSSH does not support signing in with a Microsoft Entra ID account, by password or by key. Use a local or Active Directory account on that PC instead.
+Windows の OpenSSH は、Microsoft Entra ID アカウントでの、パスワードでも鍵でもサインインをサポートしていません。代わりに、その PC のローカルアカウントか Active Directory アカウントを使ってください。
 
-Microsoft's [key-based authentication guide](https://learn.microsoft.com/windows-server/administration/openssh/openssh_keymanagement) has more detail.
+詳細は、Microsoft の[鍵ベースの認証のガイド](https://learn.microsoft.com/windows-server/administration/openssh/openssh_keymanagement)にあります。
 
-### 5. Tools and file transfer
+### 5. ツールとファイル転送 [#5-tools-and-file-transfer]
 
-Install Git and the agent CLIs you use on the PC, and sign in to them there. Orca installs its own server over SSH on first connect. Keep the default `Subsystem sftp sftp-server.exe` line in `C:\ProgramData\ssh\sshd_config`: without SFTP, Orca can only write files reliably when PowerShell 7 is installed on the PC.
+その PC に、Git と使うエージェントの CLI をインストールし、そこでサインインします。Orca は、初回の接続で、SSH を通して、自分のサーバーをインストールします。`C:\ProgramData\ssh\sshd_config` の、デフォルトの `Subsystem sftp sftp-server.exe` の行を残してください。SFTP がないと、Orca がファイルを確実に書き込めるのは、その PC に PowerShell 7 がインストールされている場合だけです。
 
-## Port forwarding
+## ポート転送 [#port-forwarding]
 
-For remote worktrees, the right sidebar shows a **Ports** tab (toggle with `Cmd+Shift+I`). Orca scans `/proc/net/tcp` on the remote and lists listening ports under **Detected** — one click forwards them to your laptop. You can also add forwards manually, edit them, or remove them. Forwards persist across app restarts and SSH reconnects, and privileged remote ports auto-remap locally (e.g. remote 80 → local 10080).
+リモートのワークツリーでは、右サイドバーに **Ports** タブが表示されます（`Cmd+Shift+I` で切り替え）。Orca は、リモートの `/proc/net/tcp` をスキャンし、リッスン中のポートを **Detected** の下に一覧します。ワンクリックで、ノート PC に転送されます。手動で転送を追加、編集、削除することもできます。転送は、アプリの再起動や SSH の再接続をまたいで保持され、特権ポートは、ローカルで自動的に再マップされます（例: リモートの 80 → ローカルの 10080）。
 
-## macOS hosts: local network access
+## macOS のホスト: ローカルネットワークへのアクセス [#macos-hosts-local-network-access]
 
-On macOS 15 and later, a terminal on an SSH host can lose access to devices on the host's local network (for example `kubectl`, Homebrew `node` or `python`, or `.local` names fail with `no route to host`). macOS credits network access to the SSH session that started Orca's server on the host, and when that session ends, programs started from the server's terminals are blocked. Apple's own tools such as `/usr/bin/curl` keep working, and loopback connections are unaffected. Full Disk Access granted through **Allow full disk access for remote users** may stop working the same way.
+macOS 15 以降では、SSH ホストのターミナルが、ホストのローカルネットワーク上のデバイスにアクセスできなくなることがあります（たとえば、`kubectl`、Homebrew の `node` や `python`、`.local` の名前が、`no route to host` で失敗します）。macOS は、ネットワークアクセスを、ホストで Orca のサーバーを起動した SSH セッションに帰属させ、そのセッションが終了すると、サーバーのターミナルから起動されたプログラムがブロックされます。`/usr/bin/curl` などの Apple 自身のツールは動作し続け、ループバックの接続は影響を受けません。**Allow full disk access for remote users** で付与したフルディスクアクセスも、同じように動作しなくなることがあります。
 
-When Orca sees that this happened, the host's status in **Settings → SSH** says so and offers **Restart Orca’s server…**, which starts the server again from your current connection. Orca restarts it only when no terminals are running on the host, because terminals that are still open keep the lost access. Close them first.
+Orca はこれが起きたことを検知すると、**Settings → SSH** のホストのステータスでそれを伝え、現在の接続からサーバーを再び起動する **Restart Orca’s server…** を提案します。Orca が再起動するのは、ホストでターミナルが動いていないときだけです。まだ開いているターミナルは、失われたアクセスを保持するからです。先に閉じてください。
 
-To avoid the problem altogether, an administrator on the host can exempt local address ranges from the Local Network check (macOS 15.5 and later; see Apple's [TN3179](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy)). The exemption applies to every app on that Mac for the listed ranges:
+この問題をまったく避けるには、ホストの管理者が、ローカルのアドレス範囲を、Local Network のチェックから除外できます（macOS 15.5 以降。Apple の [TN3179](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy) を参照）。この除外は、一覧した範囲について、その Mac のすべてのアプリに適用されます。
 
 ```sh
 sudo defaults write com.apple.network.local-network AllowedEthernetLocalNetworkAddresses -array "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16"
 sudo defaults write com.apple.network.local-network AllowedWiFiLocalNetworkAddresses -array "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16"
 ```
 
-Restart the Mac for the change to take effect. To undo it, run `sudo defaults delete com.apple.network.local-network AllowedEthernetLocalNetworkAddresses` (and the same for the Wi-Fi key), then restart.
+変更を有効にするには、Mac を再起動します。元に戻すには、`sudo defaults delete com.apple.network.local-network AllowedEthernetLocalNetworkAddresses`（と、Wi-Fi のキーについても同様）を実行して、再起動します。

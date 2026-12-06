@@ -1,50 +1,50 @@
 ---
-title: Troubleshooting GitHub errors
-description: Diagnose rate limits, auth failures, and other GitHub CLI errors in Orca PR checks, Tasks, and Source Control.
+title: GitHub エラーのトラブルシューティング
+description: Orca の PR チェック、Tasks、Source Control における、レート制限、認証の失敗、そのほかの GitHub CLI のエラーを診断します。
 ---
 
-Orca talks to GitHub through the **GitHub CLI (`gh`)** on your machine (or remote Orca host). When PR status, checks, issues, or Tasks fail to refresh, the cause is almost always GitHub auth, permissions, or API rate limits — not a broken PR panel by itself.
+Orca は、お使いのマシン（またはリモートの Orca ホスト）の **GitHub CLI（`gh`）** を通して、GitHub と通信します。PR のステータス、チェック、Issue、Tasks が更新されないとき、原因はほとんどの場合、GitHub の認証、権限、API のレート制限であり、PR パネル自体の故障ではありません。
 
-This page covers the errors you’ll see most often and how to fix them.
+このページでは、よく見るエラーと、その直し方を説明します。
 
-## Quick triage
+## 手早い切り分け [#quick-triage]
 
-| What you see                                                                     | Likely cause                                                | First thing to try                                                                                               |
+| 表示されるもの                                                                   | 考えられる原因                                              | まず試すこと                                                                                                     |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| “GitHub is rate-limiting requests” / “rate limit exceeded (core)” or “(graphql)” | GitHub REST (core) or GraphQL quota exhausted for your user | Wait for reset; stop extra `gh` / agent / Orca usage; check [Settings → Git → GitHub API Budget](/docs/settings) |
-| “GitHub authentication is unavailable” / `gh auth` prompts                       | `gh` not logged in, expired token, or bad `GITHUB_TOKEN`    | `gh auth status`, then `gh auth login`                                                                           |
-| “GitHub did not allow access” / HTTP 403 (not rate limit)                        | Missing scopes or no access to the repo                     | Re-auth with `repo` (and needed org SSO); confirm you can open the PR in the browser                             |
-| “repository is unavailable” / HTTP 404                                           | Wrong remote, private repo without access, or renamed repo  | Check `git remote -v` and browser access                                                                         |
-| “GitHub is unreachable” / timeouts                                               | Network, proxy, VPN, or GitHub outage                       | Check [githubstatus.com](https://www.githubstatus.com/); retry off VPN                                           |
-| “GitHub CLI is unavailable”                                                      | `gh` missing from PATH Orca uses                            | Install `gh` and restart Orca                                                                                    |
+| “GitHub is rate-limiting requests” / “rate limit exceeded (core)” または “(graphql)” | お使いのユーザーの GitHub REST（core）または GraphQL のクォータが尽きた | リセットを待つ。余分な `gh` / エージェント / Orca の利用を止める。[Settings → Git → GitHub API Budget](/docs/settings) を確認する |
+| “GitHub authentication is unavailable” / `gh auth` のプロンプト                  | `gh` にログインしていない、トークンの期限切れ、不正な `GITHUB_TOKEN` | `gh auth status`、続いて `gh auth login`                                                                         |
+| “GitHub did not allow access” / HTTP 403（レート制限ではない）                   | スコープの不足、またはリポジトリへのアクセスがない          | `repo`（と必要な組織の SSO）で再認証する。ブラウザで PR を開けるか確認する                                       |
+| “repository is unavailable” / HTTP 404                                           | リモートの誤り、アクセス権のないプライベートリポジトリ、リポジトリ名の変更 | `git remote -v` とブラウザでのアクセスを確認する                                                                 |
+| “GitHub is unreachable” / タイムアウト                                           | ネットワーク、プロキシ、VPN、または GitHub の障害           | [githubstatus.com](https://www.githubstatus.com/) を確認する。VPN を外して再試行する                             |
+| “GitHub CLI is unavailable”                                                      | Orca が使う PATH に `gh` がない                             | `gh` をインストールして、Orca を再起動する                                                                       |
 
-## Rate limits (most common)
+## レート制限（最も多い） [#rate-limits-most-common]
 
-GitHub gives each **authenticated user** a shared hourly budget. **Every tool on that account shares it**: Orca, `gh` in terminals, Claude/Codex/Grok agents that call `gh`, CI scripts, browser extensions, and other apps.
+GitHub は、**認証されたユーザー** ごとに、共有の 1 時間あたりの予算を与えます。**そのアカウントのすべてのツールが、それを共有します**。Orca、ターミナルの `gh`、`gh` を呼び出す Claude / Codex / Grok のエージェント、CI のスクリプト、ブラウザの拡張機能、そのほかのアプリです。
 
-### Buckets Orca cares about
+### Orca が気にするバケット [#buckets-orca-cares-about]
 
-| Bucket          | What it covers                                                                                                            | Typical limit (authenticated) |
+| バケット        | 対象                                                                                                                      | 一般的な上限（認証済み）      |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| **REST (core)** | `gh api` REST endpoints: PR lookup for a branch, check runs, PR files, issue comments, labels                             | 5,000 / hour                  |
-| **GraphQL**     | `gh pr view` / `list` / `checks` / `merge` / `edit`, `gh issue view` / `close` / `reopen` / `edit`, Project/Tasks queries | 5,000 points / hour           |
-| **Search**      | Search-driven lists                                                                                                       | 30 / minute                   |
+| **REST (core)** | `gh api` の REST エンドポイント: ブランチの PR の検索、チェックラン、PR のファイル、Issue のコメント、ラベル              | 5,000 / 時間                  |
+| **GraphQL**     | `gh pr view` / `list` / `checks` / `merge` / `edit`、`gh issue view` / `close` / `reopen` / `edit`、Project / Tasks のクエリ | 5,000 ポイント / 時間         |
+| **Search**      | 検索による一覧                                                                                                            | 30 / 分                       |
 
-When a primary bucket is exhausted, REST calls fail with HTTP **403** and `API rate limit exceeded`, and GraphQL calls fail with `API rate limit already exceeded`. Orca classifies either as rate-limited, keeps the last known PR status when it can, and **stops spawning more `gh` calls** for a short window so a single limit doesn’t turn into a storm of failures.
+プライマリのバケットが尽きると、REST の呼び出しは HTTP **403** と `API rate limit exceeded` で失敗し、GraphQL の呼び出しは `API rate limit already exceeded` で失敗します。Orca は、どちらもレート制限として分類し、可能なら最後に分かっている PR のステータスを保持し、短い間、**それ以上の `gh` の呼び出しを起動しません**。1 つの制限が、失敗の嵐にならないようにするためです。
 
-### Why Settings can look “OK” while the PR panel is blocked
+### Settings は「OK」に見えるのに、PR パネルがブロックされる理由 [#why-settings-can-look-ok-while-the-pr-panel-is-blocked]
 
-**Settings → Git → GitHub API Budget** reads GitHub’s special `rate_limit` endpoint. That probe is **exempt** from rate-limit accounting and sometimes still reports remaining quota while real REST calls for the same user already return `remaining: 0`.
+**Settings → Git → GitHub API Budget** は、GitHub の特別な `rate_limit` エンドポイントを読みます。このプローブは、レート制限の集計の **対象外** で、同じユーザーの実際の REST 呼び出しがすでに `remaining: 0` を返しているのに、残りのクォータを報告することがあります。
 
-Trust this order when they disagree:
+両者が食い違うときは、次の順に信頼してください。
 
-1. The **error on the PR / Checks panel** (live request failed)
-2. A real CLI check (below)
-3. The Settings budget numbers (useful, but probe-only)
+1. **PR / Checks パネルのエラー**（実際のリクエストが失敗している）
+2. 実際の CLI での確認（下記）
+3. Settings の予算の数字（役には立ちますが、プローブだけ）
 
-Also don’t confuse **GitHub API Budget** with **Claude / Codex / Grok usage** under Accounts — those are AI provider limits, not GitHub’s REST quota.
+また、**GitHub API Budget** を、Accounts の **Claude / Codex / Grok の利用状況** と混同しないでください。それらは AI プロバイダーの制限で、GitHub の REST クォータではありません。
 
-### Confirm a rate limit from a terminal
+### ターミナルでレート制限を確認する [#confirm-a-rate-limit-from-a-terminal]
 
 ```bash
 # Probe (does not consume quota; can look healthier than reality)
@@ -57,40 +57,40 @@ gh api user -i 2>&1 | head -40
 gh api graphql -f query='{ viewer { login } }'
 ```
 
-If `gh api user` returns **403** with `API rate limit exceeded` and `X-Ratelimit-Remaining: 0`, the account is blocked for REST until `X-Ratelimit-Reset` (Unix epoch seconds). If the GraphQL call fails with `API rate limit already exceeded`, the GraphQL bucket is the one exhausted.
+`gh api user` が **403** と `API rate limit exceeded`、`X-Ratelimit-Remaining: 0` を返すなら、そのアカウントは、`X-Ratelimit-Reset`（Unix エポック秒）まで REST がブロックされています。GraphQL の呼び出しが `API rate limit already exceeded` で失敗するなら、尽きているのは GraphQL のバケットです。
 
-### What usually burns the quota
+### クォータを使い果たしがちなもの [#what-usually-burns-the-quota]
 
-- Many Orca windows or electron-dev builds open at once (each may refresh PRs / Tasks)
-- Agents automating `gh` (assign PRs/issues, poll checks, bulk GraphQL)
-- Heavy Tasks / multi-repo fan-out while also refreshing PR panels
-- Other apps using the same GitHub user token
+- 多くの Orca のウィンドウや electron-dev のビルドが同時に開いている（それぞれが PR / Tasks を更新することがあります）
+- `gh` を自動化するエージェント（PR / Issue の割り当て、チェックのポーリング、GraphQL の一括処理）
+- PR パネルを更新しながら行う、重い Tasks や複数リポジトリへの展開
+- 同じ GitHub のユーザートークンを使うほかのアプリ
 
-### What to do
+### 対処 [#what-to-do]
 
-1. **Wait** for the hourly reset shown in the error or in `X-Ratelimit-Reset`.
-2. **Reduce concurrent GitHub clients** — quit extra Orca instances and pause bulk `gh` automations.
-3. Avoid hammering refresh on the PR panel while limited; Orca is already backing off.
-4. Prefer batching GraphQL in scripts; don’t loop REST one-PR-at-a-time across large sets on a personal account.
-5. After reset, if PR refresh still fails, re-check auth (next section).
+1. エラー、または `X-Ratelimit-Reset` に表示される、1 時間ごとのリセットを **待ちます**。
+2. **同時に動く GitHub のクライアントを減らします**。余分な Orca のインスタンスを終了し、`gh` の一括の自動化を一時停止します。
+3. 制限されている間は、PR パネルの更新を連打しないでください。Orca はすでにバックオフしています。
+4. スクリプトでは、GraphQL をまとめて呼び出すのを優先してください。個人のアカウントで、大きな集合に対して、REST を 1 つの PR ずつループしないでください。
+5. リセット後も PR の更新が失敗する場合は、認証をもう一度確認します（次のセクション）。
 
-## Authentication problems
+## 認証の問題 [#authentication-problems]
 
-Orca inherits whatever `gh` uses on that host.
+Orca は、そのホストで `gh` が使うものを、そのまま引き継ぎます。
 
-### Check status
+### 状態を確認する [#check-status]
 
 ```bash
 gh auth status -h github.com
 gh api user --jq '{login, id}'
 ```
 
-Healthy output: logged in, token valid, `gh api user` returns your login.
+正常な出力: ログインしていて、トークンが有効で、`gh api user` が自分のログイン名を返す。
 
-### Common footguns
+### よくある落とし穴 [#common-footguns]
 
-**`GITHUB_TOKEN` / `GH_TOKEN` in your shell profile**<br />
-If these are exported (for example `export GITHUB_TOKEN=$(gh auth token)` in `~/.bash_profile` or `~/.zshrc`), `gh` prefers them over the keyring. A stale or wrong env token produces confusing auth or rate-limit behavior. Unset them and re-login:
+**シェルのプロファイルにある `GITHUB_TOKEN` / `GH_TOKEN`**<br />
+これらがエクスポートされていると（たとえば `~/.bash_profile` や `~/.zshrc` の `export GITHUB_TOKEN=$(gh auth token)`）、`gh` はキーリングよりそれを優先します。古い、または誤った環境変数のトークンは、分かりにくい認証やレート制限の挙動を引き起こします。設定を解除して、ログインし直してください。
 
 ```bash
 unset GITHUB_TOKEN GH_TOKEN
@@ -98,72 +98,72 @@ gh auth logout -h github.com
 gh auth login -h github.com
 ```
 
-**Expired or revoked token**<br />
-`gh auth status` may show the token as invalid. Run `gh auth login` (or `gh auth refresh`) and restart Orca so it picks up the new credentials.
+**期限切れ、または失効したトークン**<br />
+`gh auth status` が、トークンを無効と表示することがあります。`gh auth login`（または `gh auth refresh`）を実行して、Orca を再起動し、新しい認証情報を拾わせます。
 
-**Org SAML SSO**<br />
-Private org repos may need SSO authorization for the token. Open the org’s SSO authorize link from the GitHub token settings, then retry.
+**組織の SAML SSO**<br />
+組織のプライベートリポジトリでは、トークンに SSO の認可が必要なことがあります。GitHub のトークンの設定から、組織の SSO 認可のリンクを開いて、再試行してください。
 
-**Remote / SSH worktrees**<br />
-GitHub auth is **per host**. Logging in on your laptop does not log in `gh` on a remote machine. SSH into the host and run `gh auth login` there, or use Orca’s remote-server GitHub budget view for that environment.
+**リモート / SSH のワークツリー**<br />
+GitHub の認証は、**ホストごと** です。ノート PC でログインしても、リモートのマシンの `gh` はログインしません。そのホストに SSH で入って、そこで `gh auth login` を実行するか、その環境について、Orca のリモートサーバーの GitHub 予算のビューを使ってください。
 
-## Permission and repository errors
+## 権限とリポジトリのエラー [#permission-and-repository-errors]
 
-| Symptom                                        | Meaning                                                     |
+| 症状                                           | 意味                                                        |
 | ---------------------------------------------- | ----------------------------------------------------------- |
-| HTTP 403 without “rate limit”                  | Token lacks scope or you’re not allowed to see the resource |
-| HTTP 404 / “could not resolve to a Repository” | Repo missing, renamed, or invisible to this token           |
-| “resource not accessible by integration”       | App/token type can’t perform that action                    |
+| “rate limit” のない HTTP 403                   | トークンにスコープがない、またはそのリソースを見る権限がない |
+| HTTP 404 / “could not resolve to a Repository” | リポジトリがない、名前が変わった、またはこのトークンから見えない |
+| “resource not accessible by integration”       | アプリ / トークンの種類では、そのアクションを実行できない   |
 
-Fixes:
+対処:
 
-- Confirm the PR/repo opens in the browser while logged in as the same user as `gh api user`
-- Re-auth with classic scopes that include `repo` (and `read:org` / `project` if you use those features)
-- For GitHub Enterprise, ensure `gh` is authenticated to that hostname (`gh auth login --hostname …`)
+- `gh api user` と同じユーザーとしてログインしたブラウザで、PR / リポジトリが開けることを確認する
+- `repo`（そして、それらの機能を使うなら `read:org` / `project`）を含む、クラシックのスコープで再認証する
+- GitHub Enterprise では、`gh` がそのホスト名で認証されていることを確認する（`gh auth login --hostname …`）
 
-## Network and GitHub outages
+## ネットワークと GitHub の障害 [#network-and-github-outages]
 
-Messages about timeouts, “could not resolve host”, or “GitHub is unreachable” are connectivity issues:
+タイムアウト、“could not resolve host”、“GitHub is unreachable” というメッセージは、接続の問題です。
 
-- Check [GitHub Status](https://www.githubstatus.com/)
-- Try without VPN / corporate proxy
-- On remote hosts, confirm outbound HTTPS to `api.github.com` works
+- [GitHub Status](https://www.githubstatus.com/) を確認する
+- VPN や社内プロキシなしで試す
+- リモートのホストでは、`api.github.com` への外向きの HTTPS が動くことを確認する
 
-## GitHub CLI missing
+## GitHub CLI がない [#github-cli-missing]
 
-If Orca reports the GitHub CLI is unavailable:
+Orca が、GitHub CLI が使えないと報告する場合:
 
-1. Install [`gh`](https://cli.github.com/)
-2. Confirm `which gh` works in a normal terminal
-3. Fully quit and reopen Orca (so PATH matches)
-4. On Windows, install for the same environment Orca launches (WSL vs native)
+1. [`gh`](https://cli.github.com/) をインストールする
+2. 通常のターミナルで、`which gh` が動くことを確認する
+3. PATH が合うよう、Orca を完全に終了して開き直す
+4. Windows では、Orca が起動するのと同じ環境（WSL かネイティブか）にインストールする
 
-## How Orca behaves when GitHub fails
+## GitHub が失敗したときの Orca の挙動 [#how-orca-behaves-when-github-fails]
 
-- **Rate limit / outage**: PR and Checks panels prefer **last known status** plus a short banner instead of wiping the UI.
-- **Hard auth / permission failures**: You’ll get clear empty-state or banner copy telling you to fix login or access.
-- **Circuit breaker**: After a primary rate-limit 403, Orca briefly refuses new `gh` spawns for that bucket (`core`, `search`, or `graphql`) so the app stays responsive and doesn’t dig a deeper hole.
+- **レート制限 / 障害**: PR と Checks のパネルは、UI を消す代わりに、**最後に分かっているステータス** と短いバナーを優先して表示します。
+- **認証 / 権限の致命的な失敗**: ログインやアクセスを直すよう伝える、分かりやすい空の状態やバナーの文言が表示されます。
+- **サーキットブレーカー**: プライマリのレート制限の 403 の後、Orca は、そのバケット（`core`、`search`、`graphql`）について、新しい `gh` の起動を短い間拒否し、アプリの応答性を保って、状況を悪化させないようにします。
 
-## Check GitHub API Budget in Orca
+## Orca で GitHub API Budget を確認する [#check-github-api-budget-in-orca]
 
-Open **[Settings → Git](/docs/settings)** and find **GitHub API Budget**:
+**[Settings → Git](/docs/settings)** を開いて、**GitHub API Budget** を探します。
 
-- **REST / Search / GraphQL** remaining counts from GitHub’s probe
-- Refresh after waiting out a limit
-- On remote Orca servers, use the remote advanced budget view for the **server-owned** `gh` identity (local Settings only shows the desktop client)
+- GitHub のプローブによる、**REST / Search / GraphQL** の残りの数
+- 制限が解けるのを待った後は、更新する
+- リモートの Orca サーバーでは、**サーバーが所有する** `gh` のアイデンティティについて、リモートの詳細な予算ビューを使います（ローカルの Settings には、デスクトップのクライアントだけが表示されます）
 
-## Still stuck?
+## それでも解決しない場合 [#still-stuck]
 
-1. Reproduce once in a terminal with `gh pr view` or `gh api user` from the same machine/user Orca uses.
-2. Copy the classified error text from Orca and the redacted `gh auth status` output, and collect [Orca's logs](/docs/troubleshooting#logs).
-3. File an issue with these and say whether terminal `gh` fails the same way.
+1. Orca が使うのと同じマシン / ユーザーのターミナルで、`gh pr view` や `gh api user` を使って、一度再現させる。
+2. Orca の分類されたエラーテキストと、伏せ字にした `gh auth status` の出力をコピーし、[Orca のログ](/docs/troubleshooting#logs)を集める。
+3. これらを添えて Issue を立て、ターミナルの `gh` でも同じように失敗するかを書く。
 
 - [GitHub Issues](https://github.com/stablyai/orca/issues)
 - [Discord](https://discord.gg/fzjDKHxv8Q)
 
-## Related
+## 関連 [#related]
 
-- [Hosted reviews, issues & Actions](/docs/review/github) — PR and Checks features that depend on GitHub
-- [Settings reference](/docs/settings) — Integrations and Git panes
-- [Usage & rate-limit tracking](/docs/agents/usage-tracking) — AI provider limits (Claude/Codex), not GitHub API
-- [Troubleshooting & FAQ](/docs/troubleshooting) — general Orca issues
+- [ホスト型のレビュー、Issue、Actions](/docs/review/github) — GitHub に依存する PR と Checks の機能
+- [設定リファレンス](/docs/settings) — Integrations と Git のペイン
+- [利用状況とレート制限の追跡](/docs/agents/usage-tracking) — AI プロバイダーの制限（Claude / Codex）で、GitHub API ではありません
+- [トラブルシューティングと FAQ](/docs/troubleshooting) — Orca の一般的な問題
