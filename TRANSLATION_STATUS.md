@@ -55,7 +55,7 @@
 | `recipes/parallel-agents` | 翻訳済み |
 | `recipes/remote-worktrees` | 翻訳済み |
 | `recipes/review-ai-diff` | 翻訳済み |
-| `remote-servers` | 未翻訳 |
+| `remote-servers` | 翻訳済み |
 | `review/annotate-ai-diff` | 翻訳済み |
 | `review/attribution` | 翻訳済み |
 | `review/commit-push` | 翻訳済み |
@@ -63,9 +63,9 @@
 | `review/github` | 翻訳済み |
 | `review/jira` | 翻訳済み |
 | `review/linear` | 翻訳済み |
-| `settings` | 未翻訳 |
+| `settings` | 翻訳済み |
 | `ssh` | 翻訳済み |
 | `telemetry` | 翻訳済み |
-| `terminal` | 未翻訳 |
+| `terminal` | 翻訳済み |
 | `troubleshooting` | 翻訳済み |
 | `ways-to-run` | 翻訳済み |

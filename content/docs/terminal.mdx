@@ -1,176 +1,156 @@
 ---
-title: Terminal
+title: ターミナル
 ---
 
-Orca's terminal is the same xterm.js-based terminal VS Code uses, with a few additions tuned for AI-agent workflows.
+Orca のターミナルは、VS Code と同じ xterm.js ベースのターミナルで、AI エージェントのワークフローに合わせた、いくつかの追加機能があります。
 
-## Panes & tabs
+## ペインとタブ [#panes--tabs]
 
-Terminals are just tabs — see [Tabs, panes & split layouts](/docs/model/tabs-panes-splits). Splitting a terminal pane gives you two shells side by side.
+ターミナルは単なるタブです。[タブ、ペイン、分割レイアウト](/docs/model/tabs-panes-splits)を参照してください。ターミナルのペインを分割すると、2 つのシェルが並びます。
 
-Agent terminal tabs show the agent identity plus live state: working, waiting for input, completed, or completed-but-unread. For Claude and Codex, tab titles can also show the **AI Vault conversation name** (custom title / thread name) when Orca can map the pane to that session — manual renames still win.
+エージェントのターミナルのタブには、エージェントの識別情報と、ライブの状態（working、waiting for input、completed、completed-but-unread）が表示されます。Claude と Codex では、Orca がペインをそのセッションに対応づけられるとき、タブのタイトルに **AI Vault の会話名**（カスタムタイトル / スレッド名）も表示できます。手動での名前の変更が優先されます。
 
-Desktop Orca can keep inline images in up to two mounted hidden panes per window while their output stays continuous. A pane needs at least one placed image when you switch away to qualify. A Kitty image that is still decoding or has only been uploaded can be lost, and recovery after a delivery gap or a cold reopen can restore text without graphics.
+デスクトップの Orca は、出力が途切れない間、ウィンドウごとに最大 2 つの、マウントされた非表示のペインで、インライン画像を保持できます。切り替えて離れるとき、対象になるには、ペインに配置済みの画像が少なくとも 1 つ必要です。デコード中、またはアップロードされただけの Kitty の画像は、失われることがあり、配信の途切れの後や、コールドな再オープンの後の復旧では、テキストは復元されても、画像は復元されないことがあります。
 
-## Resource Manager terminals
+## Resource Manager のターミナル [#resource-manager-terminals]
 
-The **Resources** view works in both the desktop app and the paired web client while its page is visible. The separate **PTYs** view manages local desktop terminals; a web client cannot end those terminals.
+**Resources** ビューは、そのページが表示されている間、デスクトップのアプリと、ペアリングした Web クライアントの両方で動作します。別の **PTYs** ビューは、ローカルのデスクトップのターミナルを管理し、Web クライアントはそれらのターミナルを終了できません。
 
-**Refresh** discovers terminals created since the previous observation. **End** requires a host that can check the selected terminal's identity, agent ownership, and attachments before stopping it. An older host, ambiguous ownership, or lost contact cannot establish a safe End result.
+**Refresh** は、前回の観測以降に作られたターミナルを検出します。**End** には、選んだターミナルの識別情報、エージェントの所有、アタッチメントを、停止する前に確認できるホストが必要です。古いホスト、所有者が曖昧な場合、連絡が途絶えた場合は、安全な End の結果を確立できません。
 
-If **End** is unavailable because the terminal host lacks support, end the terminal manually from its terminal tab or on its host.
+ターミナルのホストが対応していないために **End** が使えない場合は、ターミナルのタブから、またはそのホストで、手動でターミナルを終了してください。
 
-A confirmed **End** removes saved terminal history just like **Close**. If a newer terminal replaces the selected one while cleanup is pending, that newer terminal remains in the inventory and keeps its history.
+確認された **End** は、**Close** と同じように、保存されたターミナルの履歴を取り除きます。クリーンアップが保留されている間に、より新しいターミナルが選んだものを置き換えた場合、その新しいターミナルはインベントリに残り、履歴も保持されます。
 
-## TUI clipboard (OSC 52)
+## TUI のクリップボード（OSC 52） [#tui-clipboard-osc-52]
 
-Many terminal UIs (Zellij, tmux, Neovim, fzf, Grok) copy via **OSC 52** instead of OS clipboard APIs. Orca allows those writes **by default** so copy-from-remote/TUI works over SSH the same way as locally.
+多くのターミナル UI（Zellij、tmux、Neovim、fzf、Grok）は、OS のクリップボード API ではなく、**OSC 52** でコピーします。Orca は、リモート / TUI からのコピーが、ローカルと同じように SSH 越しにも動作するよう、これらの書き込みを **デフォルトで** 許可します。
 
-Toggle: [Settings → Terminal → Allow TUI Clipboard Writes (OSC 52)](/docs/settings).
+切り替え: [Settings → Terminal → Allow TUI Clipboard Writes (OSC 52)](/docs/settings)。
 
-## Search
+## 検索 [#search]
 
-`Cmd-F` opens find-in-scrollback. Match highlighting, case, regex, and match navigation are all supported.
+`Cmd-F` で、スクロールバック内の検索が開きます。一致のハイライト、大文字小文字、正規表現、一致の間の移動に対応しています。
 
-## Link actions
+## リンクのアクション [#link-actions]
 
-A plain click on a terminal link (HTTP/OSC 8 URL, file path, workspace, terminal, or task handle) opens a compact action popover instead of navigating immediately. Local web links and links owned by a capability-verified paired runtime offer **Orca Browser** and **System Browser**; links from older runtimes stay system-only. SSH links whose host is routed follow [link routing](/docs/browser/overview#link-routing). When the host's SSH browsing is set to **This device**, they open in an Orca tab that browses from this device only while links open in Orca; otherwise they stay system-browser only. Web links also get **Copy link**, which copies the resolved URL (including hidden OSC 8 destinations) without closing the popover — file and workspace destinations stay unchanged. `Cmd`-click (macOS) / `Ctrl`-click (Windows / Linux) still opens directly, and `Shift+Cmd` / `Shift+Ctrl`-click still uses the [link-routing](/docs/browser/overview#link-routing) alternate.
+ターミナルのリンク（HTTP / OSC 8 の URL、ファイルパス、ワークスペース、ターミナル、タスクのハンドル）を普通にクリックすると、すぐに移動する代わりに、コンパクトなアクションのポップオーバーが開きます。ローカルの Web リンクと、機能が確認されたペアリング済みのランタイムが所有するリンクには、**Orca Browser** と **System Browser** が表示されます。古いランタイムからのリンクは、システムのブラウザのみです。ホストがルーティングされる SSH のリンクは、[リンクのルーティング](/docs/browser/overview#link-routing)に従います。ホストの SSH のブラウジングが **This device** に設定されているときは、リンクが Orca で開く間だけ、このデバイスからだけブラウズする Orca のタブで開き、そうでなければ、システムのブラウザのみです。Web リンクには、**Copy link** もあり、ポップオーバーを閉じずに、解決された URL（非表示の OSC 8 の宛先を含む）をコピーします。ファイルとワークスペースの宛先は変わりません。`Cmd`-クリック（macOS）/ `Ctrl`-クリック（Windows / Linux）は、引き続き直接開き、`Shift+Cmd` / `Shift+Ctrl`-クリックは、引き続き[リンクのルーティング](/docs/browser/overview#link-routing)の代替を使います。
 
-Previewable HTML file links can open in Orca from local, SSH, and paired-runtime workspaces; remote file rows also offer **Download & open with default app**. If a linked file is already open in a sibling workspace tab, Orca activates that tab instead of opening a duplicate. See [HTML viewers](/docs/editing/viewers#html).
+プレビューできる HTML のファイルへのリンクは、ローカル、SSH、ペアリング済みのランタイムのワークスペースから、Orca で開けます。リモートのファイルの行には、**Download & open with default app** も表示されます。リンクされたファイルがすでに兄弟のワークスペースのタブで開いている場合、Orca は、重複して開く代わりに、そのタブをアクティブにします。[HTML ビューアー](/docs/editing/viewers#html)を参照してください。
 
-Turn the popover off under [Settings → Browser → Show terminal link actions](/docs/settings). With it off, opening a link requires the modifier-click.
+ポップオーバーは、[Settings → Browser → Show terminal link actions](/docs/settings) でオフにできます。オフにすると、リンクを開くには、修飾キーつきのクリックが必要です。
 
-## Copy terminal context
+## ターミナルのコンテキストをコピーする [#copy-terminal-context]
 
-Right-click a terminal and choose **Copy Context** to copy a bounded transcript from that pane. Use it when you want to paste recent agent output into another tool without starting an Orca fork.
+ターミナルを右クリックして、**Copy Context** を選ぶと、そのペインの、範囲を限ったトランスクリプトをコピーします。Orca のフォークを始めずに、最近のエージェントの出力を、別のツールに貼り付けたいときに使います。
 
-## Pasted and dropped images
+## 貼り付けたり、ドロップしたりした画像 [#pasted-and-dropped-images]
 
-When you paste or drop a local image into a terminal, Orca shows it in the pane header. Hover over an image chip to see its thumbnail and path, or click to open the file in Orca. Each mounted pane keeps its four most recent images. Scroll the chip strip horizontally to reach older images in a narrow pane. Turn the chips off in **Settings → Terminal → Pasted and dropped image previews**.
+ローカルの画像をターミナルに貼り付けたり、ドロップしたりすると、Orca はそれをペインのヘッダーに表示します。画像のチップにカーソルを合わせると、サムネイルとパスが表示され、クリックすると、ファイルが Orca で開きます。マウントされた各ペインは、最新の 4 枚の画像を保持します。狭いペインで古い画像に届くには、チップの帯を横にスクロールします。チップは、**Settings → Terminal → Pasted and dropped image previews** でオフにできます。
 
-## Themes
+## テーマ [#themes]
 
-Terminal color themes are configurable under [Settings → Terminal](/docs/settings). Orca ships a library of popular themes and lets you customize any of them.
+ターミナルのカラーテーマは、[Settings → Terminal](/docs/settings) で設定できます。Orca には、人気のテーマのライブラリが付属し、どれもカスタマイズできます。
 
-## Ghostty import
+## Ghostty のインポート [#ghostty-import]
 
-If you use Ghostty, Orca can import its theme, font, and cursor config on first launch. You can re-run the import later from [Settings → Terminal → Import from Ghostty](/docs/settings).
+Ghostty を使っている場合、Orca は、初回の起動時に、そのテーマ、フォント、カーソルの設定をインポートできます。後から、[Settings → Terminal → Import from Ghostty](/docs/settings) で、インポートを再実行できます。
 
-## Warp theme import
+## Warp のテーマのインポート [#warp-theme-import]
 
-If you've collected themes in Warp, click **Import themes from Warp** in the terminal-theme picker under [Settings → Terminal](/docs/settings) to bring them in as Orca terminal themes. Orca scans Warp's theme directory for the current OS (`~/.warp/themes` on macOS, `$XDG_DATA_HOME/warp-terminal/themes` on Linux, `%APPDATA%\warp\Warp\data\themes` on Windows) and lets you pick which YAML themes to import. The button next to it, **Import from YAML**, takes the same picker and points it at any folder of Warp-format `.yaml`/`.yml` files — useful when you store themes outside the default location.
+Warp でテーマを集めている場合は、[Settings → Terminal](/docs/settings) のターミナルテーマのピッカーで、**Import themes from Warp** をクリックして、Orca のターミナルテーマとして取り込みます。Orca は、現在の OS の Warp のテーマディレクトリ（macOS では `~/.warp/themes`、Linux では `$XDG_DATA_HOME/warp-terminal/themes`、Windows では `%APPDATA%\warp\Warp\data\themes`）をスキャンし、インポートする YAML のテーマを選べます。その隣の **Import from YAML** ボタンは、同じピッカーを、Warp 形式の `.yaml` / `.yml` ファイルのある任意のフォルダに向けます。デフォルトの場所の外にテーマを保存しているときに便利です。
 
-Imported themes appear alongside Orca's built-ins in the theme dropdown.
+インポートしたテーマは、テーマのドロップダウンに、Orca の組み込みのテーマと並んで表示されます。
 
-## Terminal capabilities for tools
+## ツール向けのターミナルの機能 [#terminal-capabilities-for-tools]
 
-Orca desktop terminals render 24-bit color, OSC 8 hyperlinks, and inline raster images. The terminal's image renderer supports Kitty graphics, Sixel, and iTerm2 inline pictures when **Settings → Terminal → Inline Images** is enabled.
+Orca のデスクトップのターミナルは、24 ビットカラー、OSC 8 のハイパーリンク、インラインのラスター画像を描画します。ターミナルの画像レンダラーは、**Settings → Terminal → Inline Images** が有効なとき、Kitty graphics、Sixel、iTerm2 のインライン画像に対応します。
 
-| Signal                      | Meaning                                                                                                                                       |
+| シグナル                    | 意味                                                                                                                                          |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TERM_PROGRAM=Orca`         | Identity of the direct Orca terminal. Preserve it when launching tools.                                                                       |
-| `COLORTERM=truecolor`       | Programs can emit 24-bit color.                                                                                                               |
-| `FORCE_HYPERLINK=1`         | Orca can open OSC 8 hyperlinks. Tools that honor this environment variable can emit them.                                                     |
-| `ORCA_IMAGE_PROTOCOL=kitty` | Startup hint for newly opened terminals with inline images enabled and a supporting viewer. Kitty is the preferred encoder for raster images. |
+| `TERM_PROGRAM=Orca`         | Orca のターミナルを直接使っていることを示す識別情報です。ツールを起動するときは、保持してください。                                           |
+| `COLORTERM=truecolor`       | プログラムが 24 ビットカラーを出力できます。                                                                                                  |
+| `FORCE_HYPERLINK=1`         | Orca は、OSC 8 のハイパーリンクを開けます。この環境変数を尊重するツールは、それを出力できます。                                               |
+| `ORCA_IMAGE_PROTOCOL=kitty` | インライン画像が有効で、対応するビューアーがあるときに、新しく開くターミナルへの起動時のヒントです。ラスター画像には、Kitty が推奨のエンコーダーです。 |
 
-Prefer a Kitty graphics query for live image detection. Send the direct `a=q` query before a primary-device-attributes query, and wait for the graphics reply within a bounded deadline. Orca advertises Sixel in its primary device attributes when the renderer is ready. Terminal settings and the viewer can change after launch.
+ライブの画像の検出には、Kitty graphics のクエリを優先してください。primary-device-attributes のクエリの前に、直接の `a=q` クエリを送り、限られた期限内に graphics の応答を待ちます。Orca は、レンダラーの準備ができているとき、primary device attributes で Sixel を通知します。ターミナルの設定とビューアーは、起動後に変わることがあります。
 
-A local CLI launch on a headless Orca host starts without the image hint. Attaching a desktop later enables rendering in that viewer according to its settings, but the running shell keeps its startup environment.
+ヘッドレスの Orca ホストでの、ローカルの CLI の起動は、画像のヒントなしで始まります。後からデスクトップをアタッチすると、そのビューアーの設定に従って、そのビューアーでの描画が有効になりますが、実行中のシェルは、起動時の環境を保ちます。
 
-In tmux, use the multiplexer’s capability information. `TERM_PROGRAM` inside a pane describes tmux, and environment variables inherited from an Orca client can outlive that attachment. For OSC 8, use a version of tmux with hyperlink support and set the `hyperlinks` terminal feature for any matching outer terminal type that supports it. `tmux display-message -p '#{client_termname} #{client_termfeatures}'` shows the attached client’s terminal type and features. Kitty graphics support inside tmux depends on the multiplexer and its attached viewer.
+tmux では、マルチプレクサの機能の情報を使ってください。ペインの中の `TERM_PROGRAM` は tmux を表し、Orca のクライアントから継承された環境変数は、そのアタッチメントより長く残ることがあります。OSC 8 には、ハイパーリンクに対応したバージョンの tmux を使い、対応する、一致する外側のターミナルの種類に、`hyperlinks` のターミナル機能を設定します。`tmux display-message -p '#{client_termname} #{client_termfeatures}'` は、アタッチしているクライアントのターミナルの種類と機能を表示します。tmux 内での Kitty graphics のサポートは、マルチプレクサと、アタッチしているビューアーに依存します。
 
-## macOS and Linux shell
+## macOS と Linux のシェル [#macos-and-linux-shell]
 
-By default, local terminal panes on macOS and Linux open your system shell (`$SHELL`) as a **login shell** (`-l`). With the default arguments:
+デフォルトでは、macOS と Linux のローカルのターミナルペインは、システムのシェル（`$SHELL`）を **ログインシェル**（`-l`）として開きます。デフォルトの引数では:
 
-- **zsh** reads `.zshenv`, `.zprofile`, `.zshrc`, and `.zlogin` in order from `$ZDOTDIR`, or your home directory (`~`) if unset. Each user file follows its system counterpart (`zshenv`, `zprofile`, `zshrc`, `zlogin`), usually under `/etc` or `/etc/zsh`.
-- **bash** reads `/etc/profile`, then the first of `~/.bash_profile`, `~/.bash_login`, or `~/.profile` that exists. It does **not** read `~/.bashrc` on its own. If your `PATH` or version-manager setup (nvm, asdf, mise) lives in `~/.bashrc`, source it from that login file, as many distributions' default `~/.profile` or `~/.bash_profile` already do:
+- **zsh** は、`$ZDOTDIR`（未設定ならホームディレクトリ `~`）から、`.zshenv`、`.zprofile`、`.zshrc`、`.zlogin` を順に読みます。各ユーザーファイルは、システム側の対応するファイル（`zshenv`、`zprofile`、`zshrc`、`zlogin`。通常は `/etc` または `/etc/zsh` の下）の後に続きます。
+- **bash** は、`/etc/profile` を読み、次に、存在する最初の `~/.bash_profile`、`~/.bash_login`、`~/.profile` を読みます。`~/.bashrc` は、それ単独では読み **ません**。`PATH` やバージョンマネージャーのセットアップ（nvm、asdf、mise）が `~/.bashrc` にある場合は、多くのディストリビューションのデフォルトの `~/.profile` や `~/.bash_profile` がすでにそうしているように、そのログインファイルから source してください。
 
   ```bash
   [ -n "${BASH_VERSION:-}" ] && [ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
   ```
 
-  The guard keeps non-bash shells that also read `~/.profile` from loading bash-only setup, even with `set -u` enabled. Add it only if the login file bash reads does not already source `~/.bashrc`.
+  このガードは、`~/.profile` も読む bash 以外のシェルが、`set -u` が有効なときでも、bash 専用のセットアップを読み込まないようにします。bash が読むログインファイルが、すでに `~/.bashrc` を source していない場合にだけ追加してください。
 
-When Orca uses its bash integration wrapper, it starts bash with `--rcfile` instead of `-l`. The wrapper sources the same login files without separately sourcing `~/.bashrc`; bash itself is not in login mode.
+Orca が bash の統合ラッパーを使うときは、`-l` の代わりに、`--rcfile` で bash を起動します。ラッパーは、`~/.bashrc` を別に source せずに、同じログインファイルを source します。bash 自体は、ログインモードではありません。
 
-To open a different shell, choose **Custom shell** under [Settings → Terminal → Terminal shell](/docs/settings). Under **Advanced → Custom args**, enter one argument per line to replace the default `-l` for ordinary local panes. An empty list requests no arguments: unwrapped interactive bash then reads `~/.bashrc` instead of the login files. When the terminal daemon is unavailable, Orca's bash or zsh integration can override custom arguments and retain login startup. Agent launches, startup commands, and one-off shell choices do not use this argument setting.
+別のシェルを開くには、[Settings → Terminal → Terminal shell](/docs/settings) で **Custom shell** を選びます。**Advanced → Custom args** で、1 行に 1 つの引数を入力すると、通常のローカルのペインで、デフォルトの `-l` が置き換えられます。空の一覧は、引数なしを要求します。ラップされていない対話的な bash は、ログインファイルの代わりに `~/.bashrc` を読みます。ターミナルのデーモンが使えないとき、Orca の bash や zsh の統合は、カスタム引数を上書きして、ログインでの起動を維持することがあります。エージェントの起動、起動時のコマンド、1 回限りのシェルの選択は、この引数の設定を使いません。
 
-## Windows shell
+## Windows のシェル [#windows-shell]
 
-The default shell on Windows is configurable between PowerShell, Command Prompt, and WSL under [Settings → Terminal](/docs/settings). WSL is offered automatically when `wsl.exe --status` succeeds. The **+** dropdown on the tab bar also shows a submenu so you can open a one-off tab in any shell without changing your default.
+Windows のデフォルトのシェルは、[Settings → Terminal](/docs/settings) で、PowerShell、Command Prompt、WSL から選べます。WSL は、`wsl.exe --status` が成功すると、自動的に提供されます。タブバーの **+** ドロップダウンにも、サブメニューが表示され、デフォルトを変えずに、任意のシェルで 1 回限りのタブを開けます。
 
-For repos on a WSL filesystem (`\\wsl.localhost\...`), Orca launches through `wsl.exe -d <distro>`. For Windows-path repos opened in WSL, Orca translates the cwd to `/mnt/<drive>/...` and drops you into a login bash.
+WSL のファイルシステム（`\\wsl.localhost\...`）上のリポジトリでは、Orca は `wsl.exe -d <distro>` を通して起動します。WSL で開いた Windows のパスのリポジトリでは、Orca は、cwd を `/mnt/<drive>/...` に変換し、ログインの bash に入ります。
 
-## Windows administrator mode
+## Windows の管理者モード [#windows-administrator-mode]
 
-Open **Settings → Terminal → Administrator mode** to see whether the Orca app
-is running as **Administrator** or **Standard user**. **Unable to determine**
-means Orca could not read its Windows elevation status. Existing terminals can
-have different permissions from the app.
+**Settings → Terminal → Administrator mode** を開くと、Orca のアプリが、**Administrator** と **Standard user** のどちらで動いているかが分かります。**Unable to determine** は、Orca が Windows の昇格の状態を読めなかったことを意味します。既存のターミナルは、アプリとは異なる権限を持つことがあります。
 
-In the installed Windows app, choose **Restart as administrator**, review the
-confirmation, then approve Windows’ prompt using your usual account. After
-approval, Orca replaces its current local terminal host. This ends that host’s
-terminals and running agents; restored terminal tabs open new administrator
-shells. SSH and WSL permissions remain controlled on their hosts. Terminals on
-retained older hosts keep their original permissions.
+インストールされた Windows のアプリで、**Restart as administrator** を選び、確認の内容を確かめてから、普段のアカウントで Windows のプロンプトを承認します。承認後、Orca は、現在のローカルのターミナルホストを置き換えます。そのホストのターミナルと実行中のエージェントは終了し、復元されたターミナルのタブは、新しい管理者のシェルを開きます。SSH と WSL の権限は、それぞれのホストで管理されたままです。保持された古いホストのターミナルは、元の権限を保ちます。
 
-If you cancel Windows’ prompt or elevation fails, Orca reopens with its previous
-permissions and retains its terminal sessions.
+Windows のプロンプトをキャンセルした場合や、昇格に失敗した場合、Orca は、以前の権限で開き直し、ターミナルのセッションを保持します。
 
-For a manual launch, finish your local terminal work and exit Orca. Find Orca in
-the Windows Start menu, right-click it, and choose **Run as administrator**.
-If new terminals still have ordinary permissions, use **Settings → Terminal →
-Manage Sessions → Restart daemon**. This ends terminals on the current local
-host; newly opened local shells inherit the administrator app’s permissions.
-The setting’s manual instructions include a direct link to Manage Sessions.
+手動で起動するには、ローカルのターミナルでの作業を終えて、Orca を終了します。Windows のスタートメニューで Orca を見つけ、右クリックして、**Run as administrator** を選びます。新しいターミナルが、まだ通常の権限のままなら、**Settings → Terminal → Manage Sessions → Restart daemon** を使います。これは、現在のローカルのホストのターミナルを終了し、新しく開くローカルのシェルは、管理者のアプリの権限を継承します。この設定の手動の手順には、Manage Sessions への直接のリンクがあります。
 
-To check a PowerShell terminal’s own permissions, run:
+PowerShell のターミナル自身の権限を確認するには、次を実行します。
 
 ```powershell
 ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 ```
 
-`True` means that PowerShell process has administrator permissions.
+`True` は、その PowerShell のプロセスが管理者の権限を持つことを意味します。
 
-Administrator mode applies to the whole app. When running `orca` commands in an
-external PowerShell window, run that window with the same administrator mode as
-Orca.
+管理者モードは、アプリ全体に適用されます。外部の PowerShell のウィンドウで `orca` コマンドを実行するときは、そのウィンドウを、Orca と同じ管理者モードで実行してください。
 
-To return to ordinary permissions, finish and close all local terminal sessions,
-exit Orca, and launch it normally. Closing the sessions lets the retained
-terminal host retire after Orca disconnects; leaving sessions running can retain
-an administrator host even after the app exits. The Administrator status offers
-**Standard mode guide** with these steps.
+通常の権限に戻すには、すべてのローカルのターミナルセッションを終了して閉じ、Orca を終了して、通常どおり起動します。セッションを閉じると、Orca が切断された後に、保持されたターミナルホストが退役できます。セッションを動かしたままにすると、アプリが終了した後も、管理者のホストが残ることがあります。Administrator の状態には、これらの手順の **Standard mode guide** があります。
 
-## Shortcuts
+## ショートカット [#shortcuts]
 
-- `Cmd-T` — new terminal tab in the current worktree.
-- `Cmd-Alt-T` (macOS) — new agent tab using your default agent. On Linux and Windows this chord ships unbound; assign one under [Settings → Shortcuts](/docs/settings) (search for "New agent tab"). Each supported agent also has its own per-agent "New agent tab" action — bind a chord to launch a specific CLI directly without going through the default.
-- `Cmd-W` — close the current tab.
-- `Cmd-\` — split right.
-- `Cmd-Shift-\` — split down.
+- `Cmd-T` — 現在のワークツリーで、新しいターミナルのタブ。
+- `Cmd-Alt-T`（macOS） — デフォルトのエージェントを使う、新しいエージェントのタブ。Linux と Windows では、このキーの組み合わせは割り当てなしで出荷されます。[Settings → Shortcuts](/docs/settings) で割り当ててください（「New agent tab」を検索）。対応する各エージェントにも、それぞれの "New agent tab" のアクションがあり、デフォルトを経由せずに、特定の CLI を直接起動するキーの組み合わせを割り当てられます。
+- `Cmd-W` — 現在のタブを閉じる。
+- `Cmd-\` — 右に分割。
+- `Cmd-Shift-\` — 下に分割。
 
-## Native key bindings
+## ネイティブのキーバインド [#native-key-bindings]
 
-Orca advertises the kitty keyboard protocol, so terminal apps see real `Shift+Enter`, `Ctrl+Enter`, and other modifier-aware keystrokes — the bindings work the same in Orca as they do in Ghostty, WezTerm, or your native terminal.
+Orca は kitty のキーボードプロトコルを通知するので、ターミナルのアプリは、本物の `Shift+Enter`、`Ctrl+Enter`、そのほかの修飾キーに対応したキー入力を受け取ります。キーバインドは、Ghostty、WezTerm、ネイティブのターミナルと同じように、Orca でも動作します。
 
-For Japanese JIS keyboards on macOS, enable **Settings → Terminal → JIS Yen (¥) to Backslash (\\)** if you want the physical Yen key to send a backslash in terminal sessions.
+macOS の日本語 JIS キーボードで、物理的な円記号（¥）キーが、ターミナルのセッションでバックスラッシュを送るようにしたい場合は、**Settings → Terminal → JIS Yen (¥) to Backslash (\\)** を有効にしてください。
 
-## Floating terminal
+## フローティングターミナル [#floating-terminal]
 
-The floating terminal is a global shell surface that's always one chord away, regardless of which worktree or tab you're on. It's on by default for new installs.
+フローティングターミナルは、どのワークツリーやタブにいても、キー 1 つで開ける、グローバルなシェルのサーフェスです。新規インストールでは、デフォルトでオンです。
 
-- Toggle it with `Cmd+Option+A` (macOS) / `Ctrl+Alt+A` (Linux/Windows). The same chord focuses the panel if it's already open and dismisses it if it's already focused.
-- Click the floating button on the edge of the window, or move the trigger to the status bar under [Settings → Terminal → Floating terminal](/docs/settings).
-- Set the starting working directory under the same setting (`~` by default) so new floating tabs land where you expect.
-- The floating panel hosts its own tabs and supports orchestration setup — kick off background runs without claiming a worktree pane.
+- `Cmd+Option+A`（macOS）/ `Ctrl+Alt+A`（Linux / Windows）で切り替えます。同じキーの組み合わせは、パネルがすでに開いているときはフォーカスし、すでにフォーカスされているときは閉じます。
+- ウィンドウの端のフローティングボタンをクリックするか、[Settings → Terminal → Floating terminal](/docs/settings) で、トリガーをステータスバーに移します。
+- 同じ設定で、開始時のワーキングディレクトリを設定します（デフォルトは `~`）。新しいフローティングのタブが、期待する場所で始まります。
+- フローティングパネルは、独自のタブを持ち、オーケストレーションのセットアップに対応しています。ワークツリーのペインを占有せずに、バックグラウンドの実行を開始できます。
 
-## Quick Commands
+## Quick Commands [#quick-commands]
 
-Quick Commands save terminal commands you run often, such as `npm run dev`, `pnpm test`, or a project-specific setup script. They can also save reusable agent prompts for launch-time prompt agents such as Claude and Codex. Create them from **Settings → Quick Commands** or the tab bar's **Add command** button, then run them from the Quick Commands split-button in a worktree tab bar or from the terminal context menu.
+Quick Commands は、`npm run dev`、`pnpm test`、プロジェクト固有のセットアップのスクリプトなど、よく実行するターミナルのコマンドを保存します。Claude や Codex のような、起動時にプロンプトを渡すエージェント向けに、再利用できるエージェントのプロンプトも保存できます。**Settings → Quick Commands** か、タブバーの **Add command** ボタンから作成し、ワークツリーのタブバーの Quick Commands のスプリットボタン、またはターミナルのコンテキストメニューから実行します。
 
-Each command has a label, command text, and scope. Use **Global** for commands that apply everywhere, or **Project** to show the command only in worktrees for a specific repo. The tab-bar button opens a fresh terminal tab and runs the command; the terminal context menu can insert commands into the current terminal. Use the copy control on a command row (Settings list, tab-bar menu, or [mobile Quick Commands](/docs/mobile#quick-commands)) to put the command body on the clipboard.
+各コマンドには、ラベル、コマンドのテキスト、スコープがあります。どこでも適用したいコマンドには **Global** を、特定のリポジトリのワークツリーにだけ表示するには **Project** を使います。タブバーのボタンは、新しいターミナルのタブを開いて、コマンドを実行します。ターミナルのコンテキストメニューは、現在のターミナルにコマンドを挿入できます。コマンドの行（Settings の一覧、タブバーのメニュー、または[モバイルの Quick Commands](/docs/mobile#quick-commands)）のコピーコントロールで、コマンドの本文をクリップボードに入れます。
 
-When you work with a paired [Remote Orca Server](/docs/remote-servers) (or another execution host), the picker can show **local and remote** collections side by side, labeled by host (for example _Local Mac_ and _Orca Server_). **Saved on** is where the command is stored; running a command still executes in the terminal or workspace where you invoke it — so a client-owned command can run inside a remote worktree. Older servers that do not advertise multi-host Quick Commands fall back to the local-only list.
+ペアリングした[リモート Orca サーバー](/docs/remote-servers)（またはほかの実行ホスト）で作業するときは、ピッカーに、**ローカルとリモート** のコレクションが、ホストのラベル（たとえば _Local Mac_ と _Orca Server_）つきで並んで表示されます。**Saved on** は、コマンドが保存されている場所です。コマンドの実行は、引き続き、呼び出したターミナルやワークスペースで行われるので、クライアントが所有するコマンドを、リモートのワークツリーの中で実行できます。複数ホストの Quick Commands を通知しない古いサーバーは、ローカルのみの一覧にフォールバックします。

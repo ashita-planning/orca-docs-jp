@@ -1,189 +1,189 @@
 ---
-title: Settings reference
+title: 設定リファレンス
 ---
 
-Settings are grouped into panes. Everything here is searchable with `Cmd-,` then typing a keyword. Feature pages in these docs link directly to the relevant pane.
+設定は、ペインごとにグループ化されています。ここにあるものはすべて、`Cmd-,` を押してキーワードを入力すれば検索できます。このドキュメントの機能のページは、関連するペインに直接リンクしています。
 
-## General
+## General [#general]
 
-- **Orca CLI** — register the bundled command-line tool for shells and agents.
-- **Updates** — check for and install updates. Modifier clicks on **Check for Updates**:
+- **Orca CLI** — シェルとエージェント向けに、同梱のコマンドラインツールを登録します。
+- **Updates** — アップデートの確認とインストール。**Check for Updates** の修飾キーつきクリック:
 
-| Modifier                                               | Effect                                                                                                                                         |
+| 修飾キー                                               | 効果                                                                                                                                           |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Shift+click**                                        | Include the latest **RC** prerelease                                                                                                           |
-| **Cmd+click** (macOS) / **Ctrl+click** (Windows/Linux) | Latest **perf**-tagged prerelease                                                                                                              |
-| **Option+click** (macOS only)                          | Pick a **validated local macOS build** (compatibility-checked). Failures surface as “Could Not Use Local Build” with **Choose Another Build**. |
+| **Shift+click**                                        | 最新の **RC** のプレリリースを含める                                                                                                           |
+| **Cmd+click**（macOS）/ **Ctrl+click**（Windows/Linux） | 最新の **perf** タグつきのプレリリース                                                                                                         |
+| **Option+click**（macOS のみ）                         | **検証済みのローカルの macOS ビルド**（互換性を確認済み）を選びます。失敗すると、“Could Not Use Local Build” と **Choose Another Build** が表示されます。 |
 
-- **Open in menu** — choose apps on the worktree **Open in** menu. VS Code / Insiders enable **Remote SSH** open for SSH worktrees; other editors remain local-path only.
-- **UI zoom** — per-install UI scale.
-- **Default new-worktree name** — custom prefix or marine creatures.
-- **Editor Word Wrap** — default wrap for file editors (on by default). Toggle from a file tab's **⋯** menu or `Alt+Z`. Separate from **Diff Word Wrap**.
-- **Insert Final Newline** — add a missing line break when saving a non-empty file from the code editor; off by default.
-- **End of Line** — line ending for new files and files with no line breaks yet: Auto (follows the system that runs the file's workspace: LF for Linux, macOS, and WSL, CRLF for Windows), LF, or CRLF. Files with line breaks keep theirs.
+- **Open in menu** — ワークツリーの **Open in** メニューに表示するアプリを選びます。VS Code / Insiders では、SSH ワークツリーで **Remote SSH** での起動が有効になります。ほかのエディタは、ローカルのパスのみのままです。
+- **UI zoom** — インストールごとの UI のスケール。
+- **Default new-worktree name** — カスタムのプレフィックス、または海の生き物。
+- **Editor Word Wrap** — ファイルエディタのデフォルトの折り返し（デフォルトでオン）。ファイルタブの **⋯** メニューまたは `Alt+Z` で切り替えます。**Diff Word Wrap** とは別です。
+- **Insert Final Newline** — コードエディタから、空でないファイルを保存するとき、欠けている改行を追加します。デフォルトはオフです。
+- **End of Line** — 新しいファイル、およびまだ改行のないファイルの改行コード: Auto（ファイルのワークスペースを実行するシステムに従い、Linux、macOS、WSL は LF、Windows は CRLF）、LF、または CRLF。すでに改行のあるファイルは、そのまま保たれます。
 
-## Appearance
+## Appearance [#appearance]
 
-- Theme, accent color, density.
-- Font family for UI; editor font is opt-in (empty = follow terminal font; set a value to override file editors and diffs only).
-- Editor minimap toggle.
-- Status bar toggles, including **Resource Manager** (CPU/memory/sessions, daemon controls, workspace disk scans).
-- **Usage percentages** — show provider limits as **% used** or **% remaining** on the status-bar roster.
-- App Icon — cycle between Classic, Watercolor, and Blue for the icon shown in the Dock and window switcher.
-- **Language** — primary Interface control. Switch between System (follows the OS), English, 中文（简体）, 繁體中文（台灣）, 한국어, 日本語, Español, Français, Português (Brasil), Русский, Türkçe, or Deutsch. Settings search also matches native words for “language” (语言 / 語言 / 언어 / 言語 / Idioma / Langue / Язык / Dil / Sprache) so you can find Language while the UI is still in English.
+- テーマ、アクセントカラー、密度。
+- UI のフォントファミリー。エディタのフォントはオプトインです（空 = ターミナルのフォントに従う。値を設定すると、ファイルエディタと diff だけを上書きします）。
+- エディタのミニマップの切り替え。
+- ステータスバーの切り替え。**Resource Manager**（CPU / メモリ / セッション、デーモンの制御、ワークスペースのディスクのスキャン）を含みます。
+- **Usage percentages** — プロバイダーの制限を、ステータスバーの一覧に、**% used** または **% remaining** で表示します。
+- App Icon — Dock とウィンドウスイッチャーに表示されるアイコンを、Classic、Watercolor、Blue の間で切り替えます。
+- **Language** — Interface の主要なコントロール。System（OS に従う）、English、中文（简体）、繁體中文（台灣）、한국어、日本語、Español、Français、Português (Brasil)、Русский、Türkçe、Deutsch から切り替えます。設定の検索は、「language」のネイティブの言葉（语言 / 語言 / 언어 / 言語 / Idioma / Langue / Язык / Dil / Sprache）にも一致するので、UI がまだ英語のままでも、Language を見つけられます。
 
-## Git
+## Git [#git]
 
-- Default base ref resolver.
-- Commit signing options.
-- Editor for external git tools.
-- Auto-Rename Branch From Work — rename Orca-generated creature branches after an agent starts work.
-- **GitHub API Budget** — remaining REST (core), Search, and GraphQL quota from the local `gh` CLI. Useful when PR checks or Tasks stop refreshing; see [Troubleshooting GitHub errors](/docs/github-errors) if the numbers look fine but GitHub still rate-limits live calls.
+- デフォルトのベース ref のリゾルバー。
+- コミットの署名のオプション。
+- 外部の git ツールのためのエディタ。
+- Auto-Rename Branch From Work — エージェントが作業を始めた後、Orca が生成した生き物の名前のブランチをリネームします。
+- **GitHub API Budget** — ローカルの `gh` CLI から見た、REST（core）、Search、GraphQL のクォータの残り。PR のチェックや Tasks が更新されなくなったときに役立ちます。数字が問題なさそうなのに、GitHub がライブの呼び出しをレート制限する場合は、[GitHub エラーのトラブルシューティング](/docs/github-errors)を参照してください。
 
-## Terminal
+## Terminal [#terminal]
 
-- Font, theme, cursor style, padding.
-- Ghostty import.
-- Warp theme import — bring in your Warp YAML themes with **Import themes from Warp** (auto-discovers Warp's themes folder per OS) or **Import from YAML** for any folder of Warp-format theme files.
-- JIS Yen (¥) to Backslash (\\) for macOS Japanese keyboards.
-- **Terminal shell** (local macOS / Linux) — system shell or a custom executable, with login startup by default. **Custom shell → Advanced → Custom args** requests replacement arguments for ordinary local panes. See [startup files and argument limits](/docs/terminal#macos-and-linux-shell).
-- Windows default shell (PowerShell or CMD).
-- **Allow TUI Clipboard Writes (OSC 52)** — **on by default**. Lets Zellij, tmux, Neovim, fzf, Grok (and similar) write the system clipboard over the PTY, including over SSH. Turn off if you prefer the older lockdown.
+- フォント、テーマ、カーソルのスタイル、パディング。
+- Ghostty のインポート。
+- Warp のテーマのインポート — **Import themes from Warp**（OS ごとに Warp のテーマフォルダを自動検出）または、Warp 形式のテーマファイルのある任意のフォルダ向けの **Import from YAML** で、Warp の YAML テーマを取り込みます。
+- macOS の日本語キーボード向けの、JIS Yen (¥) to Backslash (\\)。
+- **Terminal shell**（ローカルの macOS / Linux） — システムのシェル、またはカスタムの実行ファイル。デフォルトはログインでの起動です。**Custom shell → Advanced → Custom args** は、通常のローカルのペインに、置き換えの引数を要求します。[起動ファイルと引数の制限](/docs/terminal#macos-and-linux-shell)を参照してください。
+- Windows のデフォルトのシェル（PowerShell または CMD）。
+- **Allow TUI Clipboard Writes (OSC 52)** — **デフォルトでオン**。Zellij、tmux、Neovim、fzf、Grok（および同様のもの）が、SSH 越しも含めて、PTY 経由でシステムのクリップボードに書き込めるようにします。以前の制限を好む場合は、オフにします。
 
-## Quick Commands
+## Quick Commands [#quick-commands]
 
-- Saved terminal commands and agent-prompt presets, scoped globally or to a project. Each row has a copy control for the command body.
-- Scope filters for reviewing and editing the command list. The same list syncs to the [mobile companion](/docs/mobile).
-- With remote or multi-host setups, commands are grouped by the Orca host that owns them (**Saved on**). Host ownership is separate from Global/Project scope and from where the command runs — see [Terminal → Quick Commands](/docs/terminal#quick-commands).
+- 保存されたターミナルのコマンドとエージェントのプロンプトのプリセット。全体、またはプロジェクトにスコープできます。各行には、コマンドの本文のコピーコントロールがあります。
+- コマンドの一覧を確認、編集するための、スコープのフィルター。同じ一覧が、[モバイルコンパニオン](/docs/mobile)と同期します。
+- リモートや複数ホストのセットアップでは、コマンドは、それを所有する Orca のホストごとにグループ化されます（**Saved on**）。ホストの所有は、Global / Project のスコープとも、コマンドが実行される場所とも別です。[ターミナル → Quick Commands](/docs/terminal#quick-commands) を参照してください。
 
-## Agents
+## Agents [#agents]
 
-- Installed agents — detected CLIs you can enable or disable.
-- Enable or disable detected agents so launch menus only show the CLIs you want to use.
-- Agent Permissions — choose **Yolo** for fewer CLI permission prompts, or **Manual** to keep each agent's own approval flow for agents you haven't customized.
-- Startup hooks per agent.
-- **Agent status hooks** — show working / waiting / done states in Orca. Toggle takes effect without restarting the app (including the Windows WSL hook relay). CLI: `orca agent hooks on|off|status`.
-- **Keep computer awake** — **On** (stay awake continuously), **Agent** (stay awake while an agent is working), or **Off**. The same control lives on the desktop status bar as **Caffeinate** (coffee icon). Hidden on paired web clients.
-- **Skill freshness** — the Agents pane and skill cards still show full status. Sidebar navigation only badges skills that need action (**Update available**, **Needs attention** / review); healthy, loading, and optional not-installed rows stay quiet. Use **Update** in the dialog to refresh global skills in the background (no terminal). Progress appears on the status bar; closing the dialog does not cancel the run. See [Orca skills](/docs/cli/skills#keep-skills-up-to-date).
+- Installed agents — 検出された、有効 / 無効にできる CLI。
+- 検出されたエージェントを有効 / 無効にして、起動メニューに、使いたい CLI だけが表示されるようにします。
+- Agent Permissions — CLI の権限のプロンプトを減らすには **Yolo** を、カスタマイズしていないエージェントについて、各エージェント自身の承認フローを保つには **Manual** を選びます。
+- エージェントごとの起動時のフック。
+- **Agent status hooks** — Orca に、working / waiting / done の状態を表示します。切り替えは、アプリを再起動せずに反映されます（Windows の WSL のフックのリレーも含みます）。CLI: `orca agent hooks on|off|status`。
+- **Keep computer awake** — **On**（常にスリープさせない）、**Agent**（エージェントが作業している間、スリープさせない）、**Off**。同じコントロールは、デスクトップのステータスバーに **Caffeinate**（コーヒーのアイコン）としてあります。ペアリングした Web クライアントでは、非表示です。
+- **Skill freshness** — Agents ペインとスキルのカードには、引き続き完全なステータスが表示されます。サイドバーのナビゲーションは、対応が必要なスキル（**Update available**、**Needs attention** / レビュー）にだけバッジを付けます。正常なもの、読み込み中のもの、任意のインストールされていない行は、静かなままです。ダイアログの **Update** で、グローバルなスキルを、バックグラウンドで（ターミナルなしに）更新します。進捗はステータスバーに表示され、ダイアログを閉じても、実行はキャンセルされません。[Orca のスキル](/docs/cli/skills#keep-skills-up-to-date)を参照してください。
 
-## MCP servers
+## MCP servers [#mcp-servers]
 
-- One list of MCP servers per host: add a server once, sign in once, and choose which agents and workspaces get it. Changes apply to new sessions. See [MCP servers](/docs/agents/mcp-servers).
+- ホストごとに 1 つの MCP サーバーの一覧: サーバーを一度追加し、一度サインインして、どのエージェントとワークスペースに渡すかを選びます。変更は、新しいセッションに適用されます。[MCP サーバー](/docs/agents/mcp-servers)を参照してください。
 
-## AI Provider Accounts
+## AI Provider Accounts [#ai-provider-accounts]
 
-- Optional saved accounts per provider. Without any, Orca uses your existing logins.
-- **Claude** and **Codex** — **Add Account** signs in a separate, isolated account; switching applies to new sessions. See [Hot-swap Codex accounts](/docs/agents/codex-hot-swap).
-- **Antigravity** — **Save current account** remembers the current `agy` login and **Select** switches the machine's shared `agy` login back to it. This is switching, not parallel accounts. Antigravity chats use their own sign-in. See [Antigravity accounts](/docs/agents/antigravity-accounts).
+- プロバイダーごとの、任意の保存済みアカウント。ない場合、Orca は、既存のログインを使います。
+- **Claude** と **Codex** — **Add Account** は、別の、分離されたアカウントでサインインします。切り替えは、新しいセッションに適用されます。[Codex アカウントのホットスワップ](/docs/agents/codex-hot-swap)を参照してください。
+- **Antigravity** — **Save current account** は、現在の `agy` のログインを記憶し、**Select** は、マシンで共有される `agy` のログインを、それに戻します。これは切り替えであり、並列のアカウントではありません。Antigravity のチャットは、独自のサインインを使います。[Antigravity のアカウント](/docs/agents/antigravity-accounts)を参照してください。
 
-## Chat
+## Chat [#chat]
 
-- Choose whether agents open as chats in **Settings → Agents** for this computer (a [Remote Orca Server](/docs/remote-servers)'s settings page doesn't offer it). **Open agents as** sets the default to **Chat** or **Terminal**; fresh installs default to Terminal. Each supported agent's row in the **Installed** list has its own **Chat | CLI** choice. Agents without their own choice follow the default.
-- Existing users keep their previous launch choices. Existing conversations keep their form. See [Chat UI](/docs/agents/native-chat) for continuing conversations in chat or the terminal.
+- エージェントをチャットとして開くかどうかは、このコンピュータの **Settings → Agents** で選びます（[リモート Orca サーバー](/docs/remote-servers)の設定ページには、ありません）。**Open agents as** は、デフォルトを **Chat** か **Terminal** に設定します。新規インストールのデフォルトは Terminal です。**Installed** の一覧の、対応する各エージェントの行には、それぞれの **Chat | CLI** の選択があります。独自の選択のないエージェントは、デフォルトに従います。
+- 既存のユーザーは、以前の起動の選択を保ちます。既存の会話は、その形式を保ちます。会話をチャットまたはターミナルで続けるには、[Chat UI](/docs/agents/native-chat) を参照してください。
 
-## Browser
+## Browser [#browser]
 
-- Profiles (see [Browser-use profiles](/docs/browser/profiles)).
-- Default Zoom — zoom level applied to newly opened browser tabs (per-tab adjustments via Cmd-wheel are remembered separately).
-- Design Mode defaults.
-- Devtools opt-in.
-- **Remote server workspaces** — choose **This device** to render new paired-runtime browser pages on this desktop, or **Server (streamed)** to render them on the server. Traffic always goes through the remote server, and the choice applies to new pages only. See [Per-worktree browser → Remote workspaces](/docs/browser/overview#remote-workspaces).
-- **Browse through SSH workspace hosts** — send browser traffic and DNS through each workspace's SSH host. Turn it off to browse from this device instead.
-- **Link Routing** — open http(s) links from the terminal, markdown, and editor in Orca's browser or the system browser. Nested **Hold Shift…** inverts that default for one click (`⇧⌘-click` / `Shift+Ctrl+click`). See [Per-worktree browser](/docs/browser/overview#link-routing).
-- **Show terminal link actions** — **on by default**. A plain click on a terminal link opens a compact action popover. Turn off to require `⌘`-click / `Ctrl`-click. See [Terminal → Link actions](/docs/terminal#link-actions).
-- **Default Search Engine** — used when you type non-URL text in the browser address bar or the [new-tab omnibox](/docs/model/quick-open#new-tab-omnibox).
+- プロファイル（[Browser-use プロファイル](/docs/browser/profiles)を参照）。
+- Default Zoom — 新しく開くブラウザのタブに適用されるズームレベル（Cmd + ホイールによるタブごとの調整は、別に記憶されます）。
+- Design Mode のデフォルト。
+- Devtools のオプトイン。
+- **Remote server workspaces** — ペアリングしたランタイムの新しいブラウザページを、このデスクトップで描画するには **This device** を、サーバーで描画するには **Server (streamed)** を選びます。トラフィックは、常にリモートサーバーを通り、選択は新しいページにだけ適用されます。[ワークツリーごとのブラウザ → リモートのワークスペース](/docs/browser/overview#remote-workspaces)を参照してください。
+- **Browse through SSH workspace hosts** — ブラウザのトラフィックと DNS を、各ワークスペースの SSH ホスト経由にします。オフにすると、このデバイスからブラウズします。
+- **Link Routing** — ターミナル、Markdown、エディタの http(s) リンクを、Orca のブラウザかシステムのブラウザで開きます。ネストした **Hold Shift…** は、1 回のクリックについて、そのデフォルトを反転します（`⇧⌘-click` / `Shift+Ctrl+click`）。[ワークツリーごとのブラウザ](/docs/browser/overview#link-routing)を参照してください。
+- **Show terminal link actions** — **デフォルトでオン**。ターミナルのリンクを普通にクリックすると、コンパクトなアクションのポップオーバーが開きます。オフにすると、`⌘`-クリック / `Ctrl`-クリックが必要になります。[ターミナル → リンクのアクション](/docs/terminal#link-actions)を参照してください。
+- **Default Search Engine** — ブラウザのアドレスバーや、[新しいタブのオムニボックス](/docs/model/quick-open#new-tab-omnibox)に、URL ではないテキストを入力したときに使われます。
 
-## Artifacts
+## Artifacts [#artifacts]
 
-- **Orca account** — sign in (same account family as Orca Relay) to publish and manage shared files.
-- **Allow publishing public artifact links** — **on by default for new profiles**; profiles created before this default keep their previous setting. Device-wide gate: when on, you, agents, and the `orca` CLI on this machine can upload HTML/Markdown and mint public view links. Turning it off does not delete existing links.
-- **Show Artifacts** / sidebar shortcut — open the Artifacts list to search, preview, copy, or delete account-owned links.
-- **Ask Before Deleting Artifacts** — optional confirmation before breaking a public link.
-- Share from an open local HTML page or Markdown editor with **Share as artifact**, or via `orca artifacts …`. See [CLI reference → Artifacts](/docs/cli/reference#artifacts).
+- **Orca account** — 共有ファイルを公開、管理するためにサインインします（Orca Relay と同じアカウントの系統です）。
+- **Allow publishing public artifact links** — **新しいプロファイルではデフォルトでオン**。このデフォルトより前に作られたプロファイルは、以前の設定を保ちます。デバイス全体のゲートで、オンのとき、あなた、エージェント、このマシンの `orca` CLI が、HTML / Markdown をアップロードして、公開の閲覧リンクを発行できます。オフにしても、既存のリンクは削除されません。
+- **Show Artifacts** / サイドバーのショートカット — Artifacts の一覧を開いて、アカウントが所有するリンクを、検索、プレビュー、コピー、削除します。
+- **Ask Before Deleting Artifacts** — 公開リンクを壊す前の、任意の確認。
+- 開いているローカルの HTML ページや Markdown エディタから **Share as artifact** で、または `orca artifacts …` で共有します。[CLI リファレンス → アーティファクト](/docs/cli/reference#artifacts)を参照してください。
 
-## Integrations
+## Integrations [#integrations]
 
-- GitHub — uses the `gh` CLI login on the machine running Orca (on a [Remote Orca Server](/docs/remote-servers), run `gh auth login` on the server); there is no Orca OAuth app to approve or revoke. Expects the `repo`, `read:org`, and `project` scopes. See [Troubleshooting GitHub errors](/docs/github-errors).
-- Linear API token.
-- Jira — Cloud (email + API token) or self-hosted Server/Data Center (PAT or username/password). See [Jira items drawer](/docs/review/jira).
-- Bitbucket Cloud — **Connect** with **Email & API token** (default) or an **Access token**. Orca verifies the credential before saving. `ORCA_BITBUCKET_*` environment variables take precedence and hide Connect / Disconnect. Saved credentials stay on this machine — on a [Remote Orca Server](/docs/remote-servers), set the env vars on the server instead. See [Hosted reviews](/docs/review/github).
-- MiniMax — paste a MiniMax session cookie (from `platform.minimax.io/console/usage`) to enable local usage and rate-limit tracking for the MiniMax CLI. Optional group ID and usage models fields override the defaults picked from the cookie.
+- GitHub — Orca を実行しているマシンの `gh` CLI のログインを使います（[リモート Orca サーバー](/docs/remote-servers)では、サーバーで `gh auth login` を実行します）。承認または取り消す Orca の OAuth アプリはありません。`repo`、`read:org`、`project` のスコープが必要です。[GitHub エラーのトラブルシューティング](/docs/github-errors)を参照してください。
+- Linear の API トークン。
+- Jira — Cloud（メール + API トークン）、またはセルフホストの Server / Data Center（PAT またはユーザー名 / パスワード）。[Jira のアイテムドロワー](/docs/review/jira)を参照してください。
+- Bitbucket Cloud — **Email & API token**（デフォルト）または **Access token** で **Connect** します。Orca は、保存する前に認証情報を検証します。`ORCA_BITBUCKET_*` の環境変数が優先され、Connect / Disconnect は非表示になります。保存された認証情報は、このマシンにとどまります。[リモート Orca サーバー](/docs/remote-servers)では、代わりにサーバーで環境変数を設定してください。[ホスト型のレビュー](/docs/review/github)を参照してください。
+- MiniMax — MiniMax のセッション Cookie（`platform.minimax.io/console/usage` から）を貼り付けて、MiniMax CLI のローカルの利用状況とレート制限の追跡を有効にします。任意のグループ ID と利用モデルのフィールドで、Cookie から選ばれるデフォルトを上書きします。
 
-## Notifications
+## Notifications [#notifications]
 
-- Agent-finished: system, sound, chip.
-- Custom desktop notification sound per category.
-- PR check failures.
-- Update available.
+- エージェントの終了: システム、サウンド、チップ。
+- カテゴリごとの、カスタムのデスクトップ通知のサウンド。
+- PR のチェックの失敗。
+- アップデートの通知。
 
-## Voice
+## Voice [#voice]
 
-- **Enable Voice Dictation** — requires microphone permission (macOS may open Privacy & Security).
-- **Microphone** — pick which input device dictation uses. Defaults to the system mic; choose a specific device (for example a headset) when you do not want the OS default. If the chosen mic is unplugged or missing, Orca falls back to the system default and shows a non-blocking notice.
-- **Dictation mode** — **Toggle** (press shortcut to start/stop) or **Hold** (hold shortcut to talk).
-- **Speech Model** — download/select an on-device model, or use cloud OpenAI models after pasting an API key:
-  - **Parakeet TDT v3** (recommended) — multilingual European languages, offline.
-  - **Parakeet TDT v2** — English, faster.
-  - **Zipformer** family — bilingual ZH+EN streaming; streaming EN/ZH; **Zipformer Streaming KO** (Korean).
-  - **Paraformer Bilingual** — Chinese dialects + English.
-  - **Parakeet TDT-CTC JA** — Japanese.
-  - **SenseVoice** — ZH / EN / JA / KO / Cantonese with auto language detection.
-  - **Whisper Tiny** — 90+ languages, lower accuracy.
-  - **GPT Transcribe** — cloud; needs OpenAI key under the same pane. A saved GPT-4o mini or GPT-4o Transcribe choice moves to it, since OpenAI shuts those down on 2027-02-26.
-- While listening, a **Listening…** pill shows a **Stop** control; in toggle mode the tooltip also shows the dictation shortcut.
+- **Enable Voice Dictation** — マイクの権限が必要です（macOS が Privacy & Security を開くことがあります）。
+- **Microphone** — 音声入力が使う入力デバイスを選びます。デフォルトはシステムのマイクです。OS のデフォルトを使いたくないときは、特定のデバイス（たとえばヘッドセット）を選びます。選んだマイクが外された、または見つからない場合、Orca はシステムのデフォルトにフォールバックし、操作を妨げない通知を表示します。
+- **Dictation mode** — **Toggle**（ショートカットで開始 / 停止）または **Hold**（ショートカットを押している間、話す）。
+- **Speech Model** — オンデバイスのモデルをダウンロード / 選択するか、API キーを貼り付けて、クラウドの OpenAI のモデルを使います。
+  - **Parakeet TDT v3**（推奨） — 多言語（ヨーロッパの言語）、オフライン。
+  - **Parakeet TDT v2** — 英語、より高速。
+  - **Zipformer** ファミリー — 中国語 + 英語のバイリンガルのストリーミング、英語 / 中国語のストリーミング、**Zipformer Streaming KO**（韓国語）。
+  - **Paraformer Bilingual** — 中国語の方言 + 英語。
+  - **Parakeet TDT-CTC JA** — 日本語。
+  - **SenseVoice** — 中国語 / 英語 / 日本語 / 韓国語 / 広東語。言語の自動検出つき。
+  - **Whisper Tiny** — 90 以上の言語、精度は低め。
+  - **GPT Transcribe** — クラウド。同じペインに OpenAI のキーが必要です。保存済みの GPT-4o mini または GPT-4o Transcribe の選択は、これに移行します。OpenAI が 2027-02-26 にそれらを終了するためです。
+- 聞き取り中は、**Listening…** のピルに **Stop** のコントロールが表示されます。トグルモードでは、ツールチップに、音声入力のショートカットも表示されます。
 
-## SSH
+## SSH [#ssh]
 
-- SSH worktrees, targets, passphrases, default identity file.
-- Advanced: proxy / jump host; **Reuse SSH connection for faster setup** (system OpenSSH multiplexing; default on).
-- Kerberos hosts: `GSSAPIAuthentication` from OpenSSH config drives system OpenSSH auth (see [SSH worktrees](/docs/ssh)).
+- SSH ワークツリー、ターゲット、パスフレーズ、デフォルトの identity ファイル。
+- 詳細: プロキシ / ジャンプホスト、**Reuse SSH connection for faster setup**（システムの OpenSSH の多重化。デフォルトでオン）。
+- Kerberos のホスト: OpenSSH の設定の `GSSAPIAuthentication` が、システムの OpenSSH での認証を決めます（[SSH ワークツリー](/docs/ssh)を参照）。
 
-## Remote Orca Servers
+## Remote Orca Servers [#remote-orca-servers]
 
-- Pair and connect to remote Orca runtimes.
-- Advertise this desktop app as a server and create revocable access links.
-- Advanced default runtime selection for server-routed projects, terminals, and provider checks.
+- リモートの Orca ランタイムにペアリングして接続します。
+- このデスクトップアプリをサーバーとして通知し、取り消せるアクセスリンクを作成します。
+- サーバー経由のプロジェクト、ターミナル、プロバイダーの確認のための、詳細なデフォルトのランタイムの選択。
 
-## Shortcuts
+## Shortcuts [#shortcuts]
 
-- Full keymap — every binding remappable.
-- Toggle Sleeping Workspaces ships unbound; assign it here if you want a direct shortcut for the sidebar sleeping-worktree filter.
-- **Toggle Child Workspaces** ships unbound; assign it here to show or hide a parent worktree's nested children, the same as clicking its **N children** chip. It targets the hovered worktree, or the active one when nothing is hovered.
-- **Toggle Workspace Board** ships unbound; assign it here to open or close the Workspace Board with one shortcut. Existing bindings for `workspace.openBoard` continue to work.
-- Close all editor tabs defaults to `Cmd+Option+W` on macOS and `Ctrl+Alt+W` on Windows / Linux.
-- **Tab navigation defaults (new installs):** next/previous tab **across all types** is `Cmd+Shift+]` / `Cmd+Shift+[` (Ctrl on Linux/Windows). Same-type next/previous is `Cmd+Option+]` / `Cmd+Option+[`. Previous recent tab is `Ctrl+Tab`. Existing installs keep customized overrides under `~/.orca/keybindings.json`.
-- **Switch between Chat UI and terminal** defaults to `Cmd+Shift+J` on macOS and `Ctrl+Shift+F11` on Windows / Linux in a supported agent tab. Remap it or remove its binding here. Existing custom shortcuts keep their chords. On Windows / Linux, `Ctrl+Shift+J` also switches when **Search everything** doesn't use it, or from terminal input under the terminal-first policy.
-- **Add Review Note** defaults to `Cmd+Shift+A` (macOS) / `Ctrl+Shift+A` (Windows / Linux); remappable.
-- **Send Review Notes to Agent** ships unbound; assign it here to open the send-notes menu for the active worktree's diff notes without using the mouse.
-- **Delete workspace** defaults to `Cmd+Shift+Backspace` on macOS and `Ctrl+Shift+Backspace` on Windows / Linux. Hover the sidebar workspace you mean to delete; Orca still asks for confirmation.
+- 完全なキーマップ — すべてのバインドを再割り当てできます。
+- Toggle Sleeping Workspaces は、割り当てなしで出荷されます。サイドバーのスリープ中のワークツリーのフィルターに、直接のショートカットが欲しいなら、ここで割り当ててください。
+- **Toggle Child Workspaces** は、割り当てなしで出荷されます。親のワークツリーのネストした子を、その **N children** チップをクリックするのと同じように、表示 / 非表示するには、ここで割り当ててください。カーソルを合わせているワークツリー、何も合わせていなければアクティブなワークツリーが対象です。
+- **Toggle Workspace Board** は、割り当てなしで出荷されます。1 つのショートカットで、Workspace Board を開閉するには、ここで割り当ててください。`workspace.openBoard` の既存のバインドは、引き続き動作します。
+- すべてのエディタのタブを閉じるのデフォルトは、macOS では `Cmd+Option+W`、Windows / Linux では `Ctrl+Alt+W` です。
+- **タブのナビゲーションのデフォルト（新規インストール）:** **すべての種類をまたぐ** 次 / 前のタブは、`Cmd+Shift+]` / `Cmd+Shift+[`（Linux / Windows では Ctrl）です。同じ種類の次 / 前は、`Cmd+Option+]` / `Cmd+Option+[` です。直前に使ったタブは `Ctrl+Tab` です。既存のインストールは、`~/.orca/keybindings.json` のカスタムの上書きを保ちます。
+- **Switch between Chat UI and terminal** のデフォルトは、対応するエージェントのタブで、macOS では `Cmd+Shift+J`、Windows / Linux では `Ctrl+Shift+F11` です。再割り当てするか、ここでバインドを外します。既存のカスタムのショートカットは、そのキーの組み合わせを保ちます。Windows / Linux では、**Search everything** が使っていないとき、またはターミナル優先のポリシーでのターミナル入力からも、`Ctrl+Shift+J` で切り替わります。
+- **Add Review Note** のデフォルトは、`Cmd+Shift+A`（macOS）/ `Ctrl+Shift+A`（Windows / Linux）です。再割り当てできます。
+- **Send Review Notes to Agent** は、割り当てなしで出荷されます。マウスを使わずに、アクティブなワークツリーの diff のノートの送信メニューを開くには、ここで割り当ててください。
+- **Delete workspace** のデフォルトは、macOS では `Cmd+Shift+Backspace`、Windows / Linux では `Ctrl+Shift+Backspace` です。削除したいサイドバーのワークスペースにカーソルを合わせてください。Orca は、引き続き確認を求めます。
 
-## Repository
+## Repository [#repository]
 
-- Per-repo base ref and hooks.
-- Auto-run commands on worktree create.
-- Repo icons for the sidebar: choose an icon, full searchable emoji picker, uploaded image, website favicon, or GitHub avatar, then pick a preset or custom hex badge color.
-- Source Control AI overrides for commit messages, pull request details, and branch names.
-- **MCP servers** — turn each of the host's servers on or off for this repo, and see the servers the repo's own `.mcp.json` defines. See [MCP servers](/docs/agents/mcp-servers#in-a-repository-and-for-bots).
-- **Worktree Shared Paths** — gitignored paths to materialize from the primary checkout into each new worktree (APFS clone-copy on macOS when possible, otherwise symlink). Complements repo-checked-in `worktree.sharedDirectories` in `orca.yaml` and `.worktreeinclude` (see [Worktrees](/docs/model/worktrees)).
+- リポジトリごとのベース ref とフック。
+- ワークツリーの作成時に、コマンドを自動実行。
+- サイドバーのリポジトリのアイコン: アイコン、検索できる完全な絵文字ピッカー、アップロードした画像、Web サイトの favicon、GitHub のアバターから選び、プリセットかカスタムの 16 進数のバッジの色を選びます。
+- コミットメッセージ、プルリクエストの詳細、ブランチ名についての、Source Control の AI の上書き。
+- **MCP servers** — ホストの各サーバーを、このリポジトリについてオン / オフにし、リポジトリ自身の `.mcp.json` が定義するサーバーを確認します。[MCP サーバー](/docs/agents/mcp-servers#in-a-repository-and-for-bots)を参照してください。
+- **Worktree Shared Paths** — プライマリのチェックアウトから、新しい各ワークツリーに具体化する、gitignore されたパス（macOS では、可能なら APFS のクローンコピー、そうでなければシンボリックリンク）。`orca.yaml` のリポジトリにチェックインされた `worktree.sharedDirectories` と `.worktreeinclude` を補完します（[ワークツリー](/docs/model/worktrees)を参照）。
 
-## Floating Workspace
+## Floating Workspace [#floating-workspace]
 
-- **Enable Floating Workspace** — global surface for terminal, browser, and markdown tabs that are **not** tied to a repo worktree.
-- **Terminal Directory** — start directory for new floating terminal tabs (`~` = home).
-- **Toggle Button Location** — where the floating-workspace toggle appears; the keyboard shortcut works regardless of button placement.
+- **Enable Floating Workspace** — リポジトリのワークツリーに結びついて **いない** ターミナル、ブラウザ、Markdown のタブのための、グローバルなサーフェス。
+- **Terminal Directory** — 新しいフローティングのターミナルのタブの開始ディレクトリ（`~` = ホーム）。
+- **Toggle Button Location** — フローティングワークスペースの切り替えボタンが表示される場所。キーボードショートカットは、ボタンの配置にかかわらず動作します。
 
-## Plugins (Alpha)
+## Plugins (Alpha) [#plugins-alpha]
 
-- **Plugin system** — Settings → Plugins. Turn the system on, then review and enable each plugin individually. Nothing runs until you consent.
-- **Marketplaces** — add a git marketplace source, browse plugins, preview capabilities (panels, commands, language packs, VM recipes), install, update, or roll back.
-- Plugin workers always run on this computer; SSH workspace actions still route through Orca.
-- Capability and API shapes may change; treat third-party plugins as untrusted software.
+- **Plugin system** — Settings → Plugins。システムをオンにしてから、各プラグインを個別に確認して有効にします。同意するまで、何も実行されません。
+- **Marketplaces** — git のマーケットプレイスのソースを追加し、プラグインを閲覧し、機能（パネル、コマンド、言語パック、VM のレシピ）をプレビューして、インストール、更新、またはロールバックします。
+- プラグインのワーカーは、常にこのコンピュータで動きます。SSH ワークスペースの操作は、引き続き Orca を通してルーティングされます。
+- 機能と API の形は、変わることがあります。サードパーティのプラグインは、信頼できないソフトウェアとして扱ってください。
 
-## Experimental
+## Experimental [#experimental]
 
-- [Activity Page](/docs/activity) — Slack-style worktree feed for agent events.
-- Compact worktree cards — hide redundant second lines in the sidebar while the layout is still experimental.
-- [Agent hibernation](/docs/agents/hibernation) — pause idle background agents and auto-resume them on reopen.
-- **Agent Dashboard** — no longer offered to new users; the switch appears here only if you already turned it on. Kanban of Needs You / Working / Done agents (optional Idle), with search and project/workspace/PR filters; open in-window or as a pop-out. **Show idle agents** lives on the dashboard board settings control, not here. See [Agents & sessions](/docs/model/agents-sessions#agent-dashboard).
-- **Cloud VM** — show setup controls and workspace **Run on** targets for repo-owned, on-demand environments (cloud sandboxes, VMs, or local Docker). Setup guide and recipe install live under this experimental toggle. See [Ways to run Orca](/docs/ways-to-run#4-cloud-vms-per-workspace-environments).
-- Features not yet stable — behavior may change.
+- [Activity Page](/docs/activity) — エージェントのイベントの、Slack 風のワークツリーのフィード。
+- Compact worktree cards — レイアウトがまだ実験的な間、サイドバーの冗長な 2 行目を非表示にします。
+- [Agent hibernation](/docs/agents/hibernation) — アイドルのバックグラウンドのエージェントを一時停止し、開き直したときに自動で再開します。
+- **Agent Dashboard** — 新しいユーザーには提供されなくなりました。すでにオンにしている場合にだけ、ここにスイッチが表示されます。Needs You / Working / Done のエージェント（任意で Idle）のカンバンで、検索と、プロジェクト / ワークスペース / PR のフィルターがあります。ウィンドウ内か、ポップアウトで開きます。**Show idle agents** は、ここではなく、ダッシュボードのボードの設定のコントロールにあります。[エージェントとセッション](/docs/model/agents-sessions#agent-dashboard)を参照してください。
+- **Cloud VM** — リポジトリが所有するオンデマンドの環境（クラウドのサンドボックス、VM、ローカルの Docker）の、セットアップのコントロールと、ワークスペースの **Run on** のターゲットを表示します。セットアップのガイドとレシピのインストールは、この実験的な切り替えの下にあります。[Orca の実行方法](/docs/ways-to-run#4-cloud-vms-per-workspace-environments)を参照してください。
+- まだ安定していない機能 — 挙動が変わることがあります。

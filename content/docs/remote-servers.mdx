@@ -1,20 +1,19 @@
 ---
-title: Remote Orca Servers
-description: Keep Orca running on another computer and connect from your laptop.
+title: リモート Orca サーバー
+description: 別のコンピュータで Orca を動かし続け、ノート PC から接続します。
 ---
 
 import { Callout, ImagePlaceholder } from '@/components/docs/prose'
 
-A Remote Orca Server lets one computer do the work while another computer provides the UI. The server keeps the projects, worktrees, terminals, tabs, provider accounts, and agent sessions. Your laptop connects to that running Orca instance.
+リモート Orca サーバーを使うと、1 台のコンピュータが作業を行い、別のコンピュータが UI を提供できます。サーバーは、プロジェクト、ワークツリー、ターミナル、タブ、プロバイダーのアカウント、エージェントのセッションを保持します。ノート PC は、その動いている Orca のインスタンスに接続します。
 
-The easiest setup is the Orca desktop app on both computers, connected through [Tailscale](https://tailscale.com/). You do not need to run `orca serve` for this path.
+最も簡単なセットアップは、両方のコンピュータで Orca のデスクトップアプリを使い、[Tailscale](https://tailscale.com/) で接続する方法です。この方法では、`orca serve` を実行する必要はありません。
 
-<Callout title="Beta">
-  Remote Orca Servers are beta. Keep the server and client on a private network path you control,
-  such as the same Tailscale tailnet or LAN.
+<Callout title="ベータ">
+  リモート Orca サーバーはベータ版です。サーバーとクライアントは、同じ Tailscale の tailnet や LAN のように、自分で管理できるプライベートなネットワーク経路に置いてください。
 </Callout>
 
-## What runs where
+## 何がどこで動くか [#what-runs-where]
 
 ```text
 Client computer · Orca client
@@ -27,9 +26,9 @@ Server computer · Orca server
   Runs terminals and agents
 ```
 
-Install and authenticate Codex, Claude Code, OpenCode, `git`, and any provider CLIs on the **server computer**. A login on your laptop does not automatically carry over to the server.
+Codex、Claude Code、OpenCode、`git`、およびプロバイダーの CLI は、**サーバーのコンピュータ** にインストールして、認証してください。ノート PC でのログインは、自動的にはサーバーに引き継がれません。
 
-On a headless `orca serve` host, register managed Claude/Codex accounts from the server shell (the remote client disables **Add account**):
+ヘッドレスの `orca serve` ホストでは、サーバーのシェルから、管理対象の Claude / Codex のアカウントを登録します（リモートのクライアントでは、**Add account** が無効です）。
 
 ```bash
 orca account add --agent claude
@@ -37,111 +36,106 @@ orca account add --agent codex
 orca account list
 ```
 
-Install or refresh agent skills without a Settings UI:
+Settings の UI なしで、エージェントのスキルをインストールまたは更新します。
 
 ```bash
 orca skills install --skill orca-cli --skill orchestration
 orca skills update --all
 ```
 
-Bots that run on the server reach Slack, GitHub, Linear and webhooks through the server's own sign-in to Orca Cloud, which a sign-in on your laptop does not carry over to. Sign the server in from its shell, where `orca auth login` prints a link and a code to approve in any browser, or from the bot's Connectors tab in the desktop app, where the button reads **Sign in on** and the server's name:
+サーバーで動くボットは、サーバー自身の Orca Cloud へのサインインを通して、Slack、GitHub、Linear、Webhook に届きます。ノート PC でのサインインは、それに引き継がれません。サーバーのシェルからサインインします。`orca auth login` が、任意のブラウザで承認するリンクとコードを表示します。または、デスクトップアプリのボットの Connectors タブからです。そこでは、ボタンに **Sign in on** とサーバーの名前が表示されます。
 
 ```bash
 orca auth login
 orca auth status
 ```
 
-## Recommended: desktop app + Tailscale
+## 推奨: デスクトップアプリ + Tailscale [#recommended-desktop-app--tailscale]
 
-You need:
+必要なもの:
 
-- Orca installed and updated on both computers
-- Tailscale installed on both computers
-- Both computers signed in to the same tailnet
-- The server computer awake, online, and running Orca
+- 両方のコンピュータに、Orca がインストールされ、更新されている
+- 両方のコンピュータに、Tailscale がインストールされている
+- 両方のコンピュータが、同じ tailnet にサインインしている
+- サーバーのコンピュータが、起動していて、オンラインで、Orca を実行している
 
-Tailscale gives the server a private address that usually starts with `100.`. Orca puts that address first in its connection-address picker.
+Tailscale は、サーバーに、通常 `100.` で始まるプライベートなアドレスを与えます。Orca は、そのアドレスを、接続アドレスのピッカーの先頭に表示します。
 
-### 1. Create an access link on the server
+### 1. サーバーでアクセスリンクを作成する [#1-create-an-access-link-on-the-server]
 
-On the computer that should keep the sessions running:
+セッションを動かし続けたいコンピュータで:
 
-1. Open the Orca desktop app.
-1. Open **Settings → Remote Orca Servers**.
-1. Under **This computer**, click **Share** beside **Share this computer**. Once links exist, the button reads **Manage**.
-1. Under **Who will open the link**, choose **Another device**.
-1. For **Address**, select the Tailscale address. It usually looks like `100.x.y.z`.
-1. Click **Create link**.
-1. Copy the **Access link**.
+1. Orca のデスクトップアプリを開きます。
+1. **Settings → Remote Orca Servers** を開きます。
+1. **This computer** の下で、**Share this computer** の横の **Share** をクリックします。リンクがすでにある場合、ボタンは **Manage** になります。
+1. **Who will open the link** で、**Another device** を選びます。
+1. **Address** で、Tailscale のアドレスを選びます。通常、`100.x.y.z` のような形です。
+1. **Create link** をクリックします。
+1. **Access link** をコピーします。
 
-If the Tailscale address is missing, confirm Tailscale is connected and click the refresh button beside **Address**.
+Tailscale のアドレスが表示されない場合は、Tailscale が接続されていることを確認して、**Address** の横の更新ボタンをクリックします。
 
-<Callout title="Keep the access link private">
-  The pairing URL grants access to this Orca runtime. Treat it like a password and send it only to
-  the client you intend to pair.
+<Callout title="アクセスリンクは非公開にしてください">
+  ペアリングの URL は、この Orca ランタイムへのアクセスを許可します。パスワードのように扱い、ペアリングしたいクライアントにだけ送ってください。
 </Callout>
 
-### 2. Add the server on your laptop
+### 2. ノート PC でサーバーを追加する [#2-add-the-server-on-your-laptop]
 
-On the computer you want to use as the client:
+クライアントとして使いたいコンピュータで:
 
-1. Open **Settings → Remote Orca Servers**.
-1. Click **Add server**.
-1. Paste the access link from the server into **Access link**.
-1. Optionally enter a recognizable **Name**, such as `Remote Server`.
-1. Click **Add server**.
-1. If the saved server shows **Disconnected**, click **Connect**.
+1. **Settings → Remote Orca Servers** を開きます。
+1. **Add server** をクリックします。
+1. サーバーのアクセスリンクを、**Access link** に貼り付けます。
+1. 必要なら、`Remote Server` のように、分かりやすい **Name** を入力します。
+1. **Add server** をクリックします。
+1. 保存したサーバーが **Disconnected** と表示されている場合は、**Connect** をクリックします。
 
-You can also add it from the sidebar: in the add-project menu, open the project host picker and choose **Add remote host… → Add remote server**. That dialog requires a **Name in Orca**. Paste the same link into **Access link** and click **Save**.
+サイドバーからも追加できます。プロジェクトの追加メニューで、プロジェクトのホストのピッカーを開き、**Add remote host… → Add remote server** を選びます。そのダイアログには、**Name in Orca** が必要です。同じリンクを **Access link** に貼り付けて、**Save** をクリックします。
 
 <ImagePlaceholder
   src="/docs/remote-server-add-client.png"
-  caption="On the client: name the server, paste its access link, and add it. The pairing code is redacted in this example."
+  caption="クライアントで: サーバーに名前を付け、そのアクセスリンクを貼り付けて、追加します。この例では、ペアリングコードは伏せてあります。"
 />
 
 <ImagePlaceholder
   src="/docs/remote-server-share-desktop.png"
-  caption="Share an Orca desktop runtime with another client over a private network."
+  caption="Orca のデスクトップのランタイムを、プライベートなネットワーク越しに、別のクライアントと共有します。"
 />
 
-Adding a server saves it without forcing every new project onto it. Change **New projects open on** in **Settings → Remote Orca Servers** only when you want server-routed projects, terminals, provider checks, and browser or mobile handoff to use that server by default.
+サーバーを追加すると、新しいプロジェクトのすべてをそこに強制せずに、保存されます。サーバー経由のプロジェクト、ターミナル、プロバイダーの確認、ブラウザやモバイルへの引き継ぎで、デフォルトでそのサーバーを使いたいときだけ、**Settings → Remote Orca Servers** の **New projects open on** を変更してください。
 
-## Use the remote server
+## リモートサーバーを使う [#use-the-remote-server]
 
-Once the server shows **Connected**, select it or one of its projects and use Orca normally. Terminals, agent processes, files, worktrees, and session state live on the server computer.
+サーバーに **Connected** と表示されたら、それ、またはそのプロジェクトのひとつを選んで、普通に Orca を使います。ターミナル、エージェントのプロセス、ファイル、ワークツリー、セッションの状態は、サーバーのコンピュータにあります。
 
-When several paired clients share that server, the sidebar filter can offer **Hide other-client workspaces** so this device only lists workspaces it created. See [Worktrees → Sidebar layout](/docs/model/worktrees#sidebar-layout).
+複数のペアリングしたクライアントが、そのサーバーを共有しているとき、サイドバーのフィルターに **Hide other-client workspaces** が表示され、このデバイスが作成したワークスペースだけを一覧にできます。[ワークツリー → サイドバーのレイアウト](/docs/model/worktrees#sidebar-layout)を参照してください。
 
-That means:
+つまり:
 
-- agents keep running when the client laptop sleeps or disconnects;
-- the server needs the repository, tools, and credentials used by those agents;
-- the server must stay awake and connected to the tailnet;
-- reconnecting the client or reopening Orca returns you to the server-owned workspace, tab, and visible-pane state without duplicating paired tabs;
-- projects you delete on the server disappear from every paired client's sidebar (no permanent ghost rows).
+- クライアントのノート PC がスリープしたり切断されたりしても、エージェントは動き続けます。
+- サーバーには、それらのエージェントが使う、リポジトリ、ツール、認証情報が必要です。
+- サーバーは、スリープせず、tailnet に接続されたままである必要があります。
+- クライアントを再接続するか、Orca を開き直すと、ペアリングしたタブを重複させずに、サーバーが所有するワークスペース、タブ、表示中のペインの状態に戻ります。
+- サーバーで削除したプロジェクトは、ペアリングしたすべてのクライアントのサイドバーから消えます（永久に残る幽霊の行はありません）。
 
-## Access and security
+## アクセスとセキュリティ [#access-and-security]
 
-Orca creates a separate, revocable token for each paired client. On the server, open **Settings → Remote Orca Servers → Share this computer** to see them under **Active links**.
+Orca は、ペアリングしたクライアントごとに、別の、取り消せるトークンを作成します。サーバーで、**Settings → Remote Orca Servers → Share this computer** を開くと、**Active links** の下にそれらが表示されます。
 
-- Click **Revoke** beside a link to revoke it. Active clients using that link are disconnected immediately.
-- Creating another link replaces the previous **unused** link. Clients that already paired keep their own grants until you revoke them.
-- Keep Tailscale ACLs or grants as narrow as your setup allows.
-- Do not forward the Orca port directly to the public internet. Prefer Tailscale, WireGuard, a trusted LAN, SSH forwarding, or an authenticated tunnel.
-- Do not select `127.0.0.1` for another computer. That address only works on the server itself.
+- リンクの横の **Revoke** をクリックして、取り消します。そのリンクを使っているアクティブなクライアントは、即座に切断されます。
+- 別のリンクを作成すると、前の **未使用の** リンクが置き換えられます。すでにペアリングしたクライアントは、取り消すまで、自分の許可を保ちます。
+- Tailscale の ACL やグラントは、セットアップが許す限り狭くしてください。
+- Orca のポートを、公開インターネットに直接転送しないでください。Tailscale、WireGuard、信頼できる LAN、SSH の転送、認証されたトンネルを優先してください。
+- 別のコンピュータ向けに、`127.0.0.1` を選ばないでください。そのアドレスは、サーバー自身でしか機能しません。
 
-## Alternative: `orca serve`
+## 代替: `orca serve` [#alternative-orca-serve]
 
-Use `orca serve` when the host should run without the desktop window—for example, a headless Linux server or a service-managed VM. For a MacBook or desktop you can leave signed in, the in-app setup above is simpler.
+ホストをデスクトップのウィンドウなしで実行したいとき（たとえば、ヘッドレスの Linux サーバーや、サービスとして管理される VM）は、`orca serve` を使います。サインインしたままにできる MacBook やデスクトップなら、上のアプリ内のセットアップのほうが簡単です。
 
-Install Orca and its bundled CLI on the server, then run:
+サーバーに Orca と同梱の CLI をインストールして、次を実行します。
 
-<Callout title="On Linux, start it with orca-ide serve">
-  The Linux CLI is named `orca-ide`, because GNOME Orca's screen reader already owns
-  `/usr/bin/orca`. A packaged `orca serve` does write a bare `orca` into `~/.local/bin`, but only
-  while it is starting, so that shim can never be the command that starts the server. Read `orca
-  serve` as `orca-ide serve` throughout this page when the host is Linux. See [Install →
-  Linux](/docs/install#linux).
+<Callout title="Linux では、orca-ide serve で起動します">
+  GNOME Orca のスクリーンリーダーが、すでに `/usr/bin/orca` を使っているため、Linux の CLI は `orca-ide` という名前です。パッケージ版の `orca serve` は、素の `orca` を `~/.local/bin` に書き込みますが、それは起動している間だけなので、そのシムが、サーバーを起動するコマンドになることはありません。ホストが Linux のときは、このページ全体で、`orca serve` を `orca-ide serve` と読み替えてください。[インストール → Linux](/docs/install#linux)を参照してください。
 </Callout>
 
 ```bash
@@ -150,17 +144,13 @@ orca serve --pairing-address <server-tailscale-ip-or-hostname>
 orca-ide serve --pairing-address <server-tailscale-ip-or-hostname>
 ```
 
-Use `--bind <literal-ip>` to choose the interface that accepts runtime connections. For a
-server reached through an SSH tunnel or reverse proxy, bind locally; use a Tailscale or LAN IP
-when the client should connect directly. `--pairing-address` still controls only the address
-embedded in pairing links. `--mobile-pairing` needs all interfaces, so use it without `--bind` or with
-`--bind 0.0.0.0`.
+ランタイムの接続を受け付けるインターフェースを選ぶには、`--bind <literal-ip>` を使います。SSH のトンネルやリバースプロキシ経由で届くサーバーでは、ローカルにバインドします。クライアントが直接接続するときは、Tailscale や LAN の IP を使います。`--pairing-address` は、引き続き、ペアリングのリンクに埋め込まれるアドレスだけを制御します。`--mobile-pairing` にはすべてのインターフェースが必要なので、`--bind` なし、または `--bind 0.0.0.0` で使います。
 
 ```bash
 orca-ide serve --bind 127.0.0.1 --pairing-address 127.0.0.1
 ```
 
-For example:
+例:
 
 ```bash
 orca serve --pairing-address 100.64.1.20
@@ -168,26 +158,26 @@ orca serve --pairing-address 100.64.1.20
 orca-ide serve --pairing-address 100.64.1.20
 ```
 
-The command:
+このコマンドは次のことをします。
 
-- starts the Orca runtime without opening the desktop window;
-- on macOS, stays out of the Dock and the Cmd-Tab switcher until you open a desktop window from it;
-- runs in the foreground until you press `Ctrl-C`;
-- prints the bound endpoint and a runtime pairing URL;
-- uses `--pairing-address` only for the address clients should dial.
+- デスクトップのウィンドウを開かずに、Orca のランタイムを起動します。
+- macOS では、そこからデスクトップのウィンドウを開くまで、Dock と Cmd-Tab のスイッチャーに表示されません。
+- `Ctrl-C` を押すまで、フォアグラウンドで動きます。
+- バインドされたエンドポイントと、ランタイムのペアリングの URL を表示します。
+- `--pairing-address` は、クライアントが接続するアドレスにだけ使います。
 
-Paste the printed pairing URL into **Settings → Remote Orca Servers → Add Server** on the client.
+表示されたペアリングの URL を、クライアントの **Settings → Remote Orca Servers → Add Server** に貼り付けます。
 
-`orca serve` accepts clients from localhost, LAN and Tailscale addresses, including addresses on one of the server's own network prefixes (for example a same-network global IPv6 address). It refuses other public internet addresses unless:
+`orca serve` は、localhost、LAN、Tailscale のアドレスからのクライアントを受け付けます。サーバー自身のネットワークのプレフィックスのひとつにあるアドレス（たとえば、同じネットワークのグローバルな IPv6 アドレス）も含みます。次のいずれかでない限り、そのほかの公開インターネットのアドレスは拒否します。
 
-- you pass `--allow-public`;
-- `--pairing-address` is a hostname or a public IP;
-- a paired client has already connected from a public address; or
-- clients paired before this check was added are still paired.
+- `--allow-public` を渡した。
+- `--pairing-address` が、ホスト名または公開 IP である。
+- ペアリングしたクライアントが、すでに公開アドレスから接続したことがある。
+- このチェックが追加される前にペアリングしたクライアントが、まだペアリングされている。
 
-The startup log says which rule applies, and the first refused public address each hour is logged. Pass `--refuse-public` to refuse public addresses in every case, for example on a server whose older pairings would otherwise keep them accepted.
+起動時のログに、どのルールが適用されるかが書かれ、1 時間ごとに、最初に拒否された公開アドレスが記録されます。すべての場合に公開アドレスを拒否するには、`--refuse-public` を渡します。たとえば、古いペアリングが原因で、公開アドレスが受け付けられたままになるサーバーです。
 
-Add `--port 6768` when a firewall, tunnel, or service definition requires a fixed port:
+ファイアウォール、トンネル、サービスの定義が固定のポートを必要とするときは、`--port 6768` を追加します。
 
 ```bash
 orca serve --port 6768 --pairing-address 100.64.1.20
@@ -195,13 +185,13 @@ orca serve --port 6768 --pairing-address 100.64.1.20
 orca-ide serve --port 6768 --pairing-address 100.64.1.20
 ```
 
-Use only one host mode at a time. If the Orca desktop app is already sharing that computer, do not start a second `orca serve` process for the same setup.
+ホストのモードは、一度にひとつだけ使ってください。Orca のデスクトップアプリがすでにそのコンピュータを共有している場合は、同じセットアップのために、2 つ目の `orca serve` のプロセスを起動しないでください。
 
-`orca serve` runs on Orca's own Node server (orcad) by default. If orcad can't serve on this computer, it uses the desktop app's server instead and prints one line saying why. On a packaged macOS app it uses the desktop app's server, so paired clients can still update it, unless you set `ORCA_SERVE_RUNTIME=orcad` (see [A Mac reached only over SSH](#a-mac-reached-only-over-ssh)). To always use the desktop app's server, set `ORCA_SERVE_RUNTIME=electron`.
+`orca serve` は、デフォルトで、Orca 自身の Node サーバー（orcad）で動きます。orcad がこのコンピュータで動作できない場合は、代わりにデスクトップアプリのサーバーを使い、その理由を 1 行で表示します。パッケージ版の macOS アプリでは、ペアリングしたクライアントが更新できるよう、デスクトップアプリのサーバーを使います。ただし、`ORCA_SERVE_RUNTIME=orcad` を設定した場合は除きます（[SSH でしか届かない Mac](#a-mac-reached-only-over-ssh)を参照）。常にデスクトップアプリのサーバーを使うには、`ORCA_SERVE_RUNTIME=electron` を設定します。
 
-### Install only the server on Linux
+### Linux にサーバーだけをインストールする [#install-only-the-server-on-linux]
 
-Each release also publishes the server alone for Linux x64 and arm64: orcad, the Node runtime it runs on, and the `orca-ide` CLI. It needs no desktop packages (GTK, X11, Xvfb), so it suits your own headless Linux servers, VMs and containers. It is about 60 MB to download, against 190 MB for the `.deb`. Download it, check it, and unpack it:
+各リリースは、Linux x64 と arm64 向けに、サーバーだけも公開します。orcad、それが動く Node ランタイム、`orca-ide` CLI です。デスクトップのパッケージ（GTK、X11、Xvfb）は不要なので、自分のヘッドレスの Linux サーバー、VM、コンテナに向いています。ダウンロードは約 60 MB で、`.deb` の 190 MB と比べて小さくなります。ダウンロードして、確認し、展開します。
 
 ```bash
 arch=$(uname -m | sed 's/x86_64/x64/; s/aarch64/arm64/')
@@ -213,13 +203,13 @@ sudo tar -xzf "orca-server-linux-$arch.tar.gz" -C /opt/orca-server --strip-compo
 /opt/orca-server/bin/orca-ide serve --pairing-address <server-tailscale-ip-or-hostname>
 ```
 
-To pin a release, replace `latest/download` with `download/v<version>`, and keep that release's checksum in your script rather than downloading it next to the archive. The server needs glibc 2.28 or newer (Ubuntu 20.04, Debian 10, RHEL 8 and later).
+リリースを固定するには、`latest/download` を `download/v<version>` に置き換え、そのリリースのチェックサムは、アーカイブの隣でダウンロードせずに、スクリプトの中に保持してください。サーバーには、glibc 2.28 以降が必要です（Ubuntu 20.04、Debian 10、RHEL 8 以降）。
 
-`orca-ide serve` takes the same flags as above, including `--supervise` under a service manager and `--recipe-json`. To update, stop the server, replace `/opt/orca-server` with a newer release, and start it again; paired clients cannot update it for you. For `orca-ide serve service install`, pass `--command /opt/orca-server/bin/orca-ide` or put `/opt/orca-server/bin` on `PATH`. A server-only install has no browser panes, dictation or paired web client, because those come with the desktop app.
+`orca-ide serve` は、サービスマネージャーのもとでの `--supervise` や `--recipe-json` を含め、上と同じフラグを受け付けます。更新するには、サーバーを止め、`/opt/orca-server` を新しいリリースで置き換えて、再び起動します。ペアリングしたクライアントが、更新してくれることはありません。`orca-ide serve service install` では、`--command /opt/orca-server/bin/orca-ide` を渡すか、`/opt/orca-server/bin` を `PATH` に入れます。サーバーだけのインストールには、ブラウザペイン、音声入力、ペアリングした Web クライアントがありません。それらは、デスクトップアプリに付属するものだからです。
 
-### Limit terminal memory on a Linux server
+### Linux サーバーでターミナルのメモリを制限する [#limit-terminal-memory-on-a-linux-server]
 
-By default, nothing caps how much memory a terminal's processes use, so one runaway job can push the whole server into the kernel's out-of-memory killer. On Linux you can cap each terminal by setting these variables in the environment that starts `orca serve` (or in its service unit):
+デフォルトでは、ターミナルのプロセスが使うメモリに上限はなく、暴走したジョブがひとつあるだけで、サーバー全体がカーネルの OOM キラーに追い込まれることがあります。Linux では、`orca serve` を起動する環境（またはそのサービスユニット）に、次の変数を設定して、ターミナルごとに上限を設けられます。
 
 ```bash
 export ORCA_TERMINAL_MEMORY_MAX=16G      # memory per terminal, 256M or more
@@ -227,38 +217,38 @@ export ORCA_TERMINAL_MEMORY_SWAP_MAX=0   # swap per terminal; 0 means no swap
 orca-ide serve --pairing-address 100.64.1.20
 ```
 
-- Each terminal already runs in its own systemd user scope. The limits become that scope's `MemoryMax` and `MemorySwapMax`.
-- When a terminal goes over its limit, the kernel kills its largest process. Typically that is the job, and the shell keeps running. The server and every other terminal keep running.
-- The limits are off by default because Orca can't know what a sensible limit is for your workloads.
-- They need systemd with cgroup v2 and a user manager that outlives logout (`loginctl enable-linger <user>`). If the host can't enforce a limit, Orca skips it, logs `terminal-memory-limits` in the terminal host log, and starts terminals without it.
-- Orca reads them only when its terminal host process starts. That process keeps running when `orca serve` restarts, so terminals keep their old limits until it restarts too, for example after the server reboots.
-- They have no effect on macOS or Windows.
+- 各ターミナルは、すでに、自分専用の systemd のユーザースコープで動いています。制限は、そのスコープの `MemoryMax` と `MemorySwapMax` になります。
+- ターミナルが上限を超えると、カーネルは、その最大のプロセスを終了します。通常はそのジョブで、シェルは動き続けます。サーバーとほかのすべてのターミナルは、動き続けます。
+- Orca には、あなたのワークロードに適切な上限が分からないので、制限はデフォルトでオフです。
+- cgroup v2 の systemd と、ログアウト後も残るユーザーマネージャー（`loginctl enable-linger <user>`）が必要です。ホストが制限を強制できない場合、Orca はそれをスキップし、ターミナルホストのログに `terminal-memory-limits` を記録して、制限なしでターミナルを起動します。
+- Orca は、ターミナルホストのプロセスが起動するときにだけ、それらを読みます。そのプロセスは、`orca serve` が再起動しても動き続けるので、ターミナルは、それも再起動する（たとえば、サーバーの再起動後）まで、古い制限を保ちます。
+- macOS と Windows では、効果がありません。
 
-### Use the GPU on a Linux server
+### Linux サーバーで GPU を使う [#use-the-gpu-on-a-linux-server]
 
-On Linux, `orca serve` turns off hardware acceleration by default, because most headless hosts have no GPU and a failing GPU process can stop the server from starting. Browser panes then render in software. If the host gives the Orca process a GPU (for example a render node such as `/dev/dri/renderD128`), set `ORCA_SERVE_GPU=1` in the environment that starts `orca serve` (or in its service unit) to keep hardware acceleration on:
+Linux では、`orca serve` は、デフォルトでハードウェアアクセラレーションをオフにします。ほとんどのヘッドレスのホストには GPU がなく、GPU のプロセスが失敗すると、サーバーが起動できなくなることがあるからです。そのため、ブラウザペインは、ソフトウェアで描画されます。ホストが Orca のプロセスに GPU（たとえば `/dev/dri/renderD128` のようなレンダーノード）を与えているなら、`orca serve` を起動する環境（またはそのサービスユニット）に `ORCA_SERVE_GPU=1` を設定すると、ハードウェアアクセラレーションがオンのままになります。
 
 ```bash
 export ORCA_SERVE_GPU=1
 orca-ide serve --pairing-address 100.64.1.20
 ```
 
-This only stops Orca from turning the GPU off. Chromium may still render in software on Orca's own Xvfb, which has no GPU of its own; open `chrome://gpu` in a browser pane to check, and point `DISPLAY` at a GPU-backed X server if it reports software rendering. If you installed the server with `orca serve service install`, add the variable to the service unit yourself. If the server stops starting or browser panes crash with it set, unset it to go back to software rendering.
+これは、Orca が GPU をオフにするのをやめるだけです。GPU を持たない Orca 自身の Xvfb で、Chromium がソフトウェアで描画することもあります。ブラウザペインで `chrome://gpu` を開いて確認し、ソフトウェアでの描画と報告された場合は、`DISPLAY` を GPU のある X サーバーに向けてください。`orca serve service install` でサーバーをインストールした場合は、サービスユニットに、自分で変数を追加します。それを設定した状態で、サーバーが起動しなくなる、またはブラウザペインがクラッシュする場合は、設定を解除して、ソフトウェアでの描画に戻してください。
 
-### Copies of a machine image
+### マシンイメージのコピー [#copies-of-a-machine-image]
 
-Copies of a machine image share the server identity: the pairing key, the paired devices, and the installation id. Revoking a device on one copy leaves it working on the others, and the desktop app treats all copies as one server. Set `ORCA_INSTANCE_ID` per instance (for example the cloud-init instance id) in the environment that starts `orca serve`, or run `orca serve reset-identity` on each copy.
+マシンイメージのコピーは、サーバーの識別情報（ペアリングの鍵、ペアリング済みのデバイス、インストール ID）を共有します。あるコピーでデバイスを取り消しても、ほかのコピーでは、そのまま動き続け、デスクトップアプリは、すべてのコピーを 1 つのサーバーとして扱います。`orca serve` を起動する環境で、インスタンスごとに `ORCA_INSTANCE_ID`（たとえば cloud-init のインスタンス ID）を設定するか、各コピーで `orca serve reset-identity` を実行してください。
 
-- With `ORCA_INSTANCE_ID` set, Orca records the value with the server identity. If a later start sees a different value, Orca creates a new identity and removes all paired devices on that copy, so clients pair with it again.
-- The first value Orca sees on an existing server is only recorded, so setting the variable later keeps existing pairings. Use a value that stays the same across restarts of one instance; a value that changes on every boot forces a new pairing each time.
-- When `ORCA_INSTANCE_ID` is not set, Orca never changes the identity on its own.
-- If Orca cannot write the new identity (for example on a full or read-only disk), it keeps serving the current one unchanged, logs an error, and tries again on the next start.
-- `orca serve reset-identity` does the same reset on demand. Stop Orca on that machine first; the command asks for confirmation, or pass `--yes`.
-- Each reset moves the replaced files into a new folder under `orca-identity-backups` in the Orca data directory (the five most recent are kept). To undo an unwanted reset, stop Orca and copy the files from that folder back into the data directory.
+- `ORCA_INSTANCE_ID` が設定されていると、Orca はその値を、サーバーの識別情報と一緒に記録します。後の起動で異なる値を検出すると、Orca は新しい識別情報を作成し、そのコピーのペアリング済みのデバイスをすべて削除するので、クライアントは、それと再びペアリングします。
+- 既存のサーバーで Orca が最初に見た値は、記録されるだけなので、変数を後から設定しても、既存のペアリングは保たれます。1 つのインスタンスの再起動をまたいで、同じままの値を使ってください。起動のたびに変わる値は、毎回、新しいペアリングを強制します。
+- `ORCA_INSTANCE_ID` が設定されていないとき、Orca が識別情報を自分で変更することはありません。
+- Orca が新しい識別情報を書き込めない場合（たとえば、ディスクがいっぱい、または読み取り専用）、現在のものをそのまま提供し続け、エラーを記録して、次の起動でもう一度試みます。
+- `orca serve reset-identity` は、同じリセットを、必要なときに行います。先にそのマシンの Orca を止めてください。コマンドは確認を求めます。または `--yes` を渡します。
+- リセットのたびに、置き換えられたファイルは、Orca のデータディレクトリの `orca-identity-backups` の下の新しいフォルダに移されます（最新の 5 つが保持されます）。不要なリセットを取り消すには、Orca を止めて、そのフォルダのファイルを、データディレクトリにコピーして戻します。
 
-### Mobile from a headless server
+### ヘッドレスのサーバーからのモバイル [#mobile-from-a-headless-server]
 
-For the Orca mobile app, request a mobile-scoped QR code and link:
+Orca のモバイルアプリには、モバイル用のスコープの QR コードとリンクを要求します。
 
 ```bash
 orca serve --pairing-address 100.64.1.20 --mobile-pairing
@@ -266,11 +256,11 @@ orca serve --pairing-address 100.64.1.20 --mobile-pairing
 orca-ide serve --pairing-address 100.64.1.20 --mobile-pairing
 ```
 
-Keep the phone on the same tailnet, open Orca Mobile, choose **Pair**, and scan the terminal QR code or paste the printed link.
+スマートフォンを同じ tailnet に置き、Orca Mobile を開いて、**Pair** を選び、ターミナルの QR コードをスキャンするか、表示されたリンクを貼り付けます。
 
-### Pair without restarting the server
+### サーバーを再起動せずにペアリングする [#pair-without-restarting-the-server]
 
-`orca pair` asks the Orca already running on this machine for a new pairing, so you do not have to stop a service or restart `orca serve`. Run it on the server, as the user Orca runs as:
+`orca pair` は、このマシンですでに動いている Orca に、新しいペアリングを求めるので、サービスを止めたり、`orca serve` を再起動したりする必要がありません。サーバーで、Orca が動いているユーザーとして、実行します。
 
 ```bash
 orca pair --mobile --address 100.64.1.20   # QR code and link for Orca Mobile
@@ -279,87 +269,87 @@ orca pair --address 100.64.1.20            # access link for another Orca
 orca-ide pair --mobile --address 100.64.1.20
 ```
 
-It works the same against the desktop app, a foreground `orca serve`, or `orca serve service install`. Only the machine's own user can run it; paired clients and phones cannot create pairings.
+デスクトップアプリ、フォアグラウンドの `orca serve`、`orca serve service install` のどれに対しても、同じように動作します。実行できるのは、そのマシン自身のユーザーだけで、ペアリングしたクライアントやスマートフォンは、ペアリングを作成できません。
 
-A server bound to loopback, such as one Orca manages over SSH or `--bind 127.0.0.1`, stays on loopback. Pair a phone with it through Orca Relay: sign the server in with `orca auth login`, then run `orca pair --mobile --relay`. Or pass `--address` for a tunnel that forwards to it.
+ループバックにバインドされたサーバー（SSH 経由で Orca が管理するものや、`--bind 127.0.0.1` など）は、ループバックのままです。それにスマートフォンをペアリングするには、Orca Relay を使います。`orca auth login` でサーバーをサインインさせてから、`orca pair --mobile --relay` を実行します。または、それに転送するトンネルのために `--address` を渡します。
 
-### A Mac reached only over SSH
+### SSH でしか届かない Mac [#a-mac-reached-only-over-ssh]
 
-On a packaged macOS app, `orca serve` uses the desktop app's server, which needs a desktop login: started from an SSH session with nobody logged in, it aborts at startup. To serve such a Mac, ask for Orca's Node server instead. It has no in-app updater, so update the app yourself (for example with `brew upgrade --cask stablyai/orca/orca`) and restart the server:
+パッケージ版の macOS アプリでは、`orca serve` はデスクトップアプリのサーバーを使い、それにはデスクトップのログインが必要です。誰もログインしていない状態で SSH のセッションから起動すると、起動時に中断します。そのような Mac を提供するには、代わりに Orca の Node サーバーを指定してください。アプリ内のアップデーターがないので、自分でアプリを更新して（たとえば `brew upgrade --cask stablyai/orca/orca`）、サーバーを再起動します。
 
 ```bash
 ORCA_SERVE_RUNTIME=orcad orca serve --pairing-address 100.64.1.20
 ```
 
-## Desktop app or `orca serve`?
+## デスクトップアプリと `orca serve` のどちらか [#desktop-app-or-orca-serve]
 
-|               | Desktop app on the server             | `orca serve`                                       |
-| ------------- | ------------------------------------- | -------------------------------------------------- |
-| Best for      | An old laptop, Mac mini, or desktop   | A headless Linux box, VM, or managed service       |
-| Setup         | Settings and buttons                  | Terminal command and service configuration         |
-| Server window | Open                                  | None                                               |
-| Access link   | **Share this computer → Create link** | Printed in the terminal                            |
-| Lifetime      | While the desktop app is running      | While the foreground process or service is running |
+|                    | サーバーのデスクトップアプリ                | `orca serve`                                           |
+| ------------------ | ------------------------------------------- | ------------------------------------------------------ |
+| 向いている用途     | 古いノート PC、Mac mini、デスクトップ       | ヘッドレスの Linux マシン、VM、マネージドのサービス    |
+| セットアップ       | 設定とボタン                                | ターミナルのコマンドとサービスの設定                   |
+| サーバーのウィンドウ | あり                                      | なし                                                   |
+| アクセスリンク     | **Share this computer → Create link**       | ターミナルに表示される                                 |
+| 稼働期間           | デスクトップアプリが動いている間            | フォアグラウンドのプロセスまたはサービスが動いている間 |
 
-## Remote Orca Server or SSH?
+## リモート Orca サーバーと SSH のどちらか [#remote-orca-server-or-ssh]
 
-Use [SSH worktrees](/docs/ssh) when Orca on your laptop should own the runtime and use another machine only to run selected worktrees and terminals.
+ノート PC の Orca がランタイムを所有し、別のマシンを、選んだワークツリーとターミナルの実行にだけ使いたいときは、[SSH ワークツリー](/docs/ssh)を使います。
 
-Use a Remote Orca Server when the other machine should own the full Orca runtime and preserve shared sessions for desktop, browser, mobile, or automation clients.
+別のマシンが Orca のランタイム全体を所有し、デスクトップ、ブラウザ、モバイル、自動化のクライアントのために、共有のセッションを保持したいときは、リモート Orca サーバーを使います。
 
-If the other machine is a computer you already use with the Orca desktop app, such as a Windows PC or a Mac mini, a Remote Orca Server is usually the simpler choice. It runs as the user already signed in there, so it needs no SSH server and no extra user account. Both options still need a network path between the two computers, such as Tailscale or the same network.
+別のマシンが、Windows の PC や Mac mini のように、すでに Orca のデスクトップアプリで使っているコンピュータなら、通常は、リモート Orca サーバーのほうが簡単です。そこにすでにサインインしているユーザーとして動くので、SSH サーバーも、追加のユーザーアカウントも不要です。どちらの選択肢も、2 台のコンピュータの間に、Tailscale や同じネットワークのような、ネットワーク経路が必要です。
 
-See [Ways to run Orca](/docs/ways-to-run) for the full comparison.
+比較の全体は、[Orca の実行方法](/docs/ways-to-run)を参照してください。
 
-## Troubleshooting
+## トラブルシューティング [#troubleshooting]
 
-### The Tailscale address is not listed
+### Tailscale のアドレスが一覧にない [#the-tailscale-address-is-not-listed]
 
-On the server, confirm Tailscale is connected, then click the refresh button beside **Address**. Both computers must be signed in to the same tailnet. A Tailscale IPv4 address usually starts with `100.`.
+サーバーで、Tailscale が接続されていることを確認し、**Address** の横の更新ボタンをクリックします。両方のコンピュータが、同じ tailnet にサインインしている必要があります。Tailscale の IPv4 アドレスは、通常 `100.` で始まります。
 
-### The server is disconnected
+### サーバーが切断されている [#the-server-is-disconnected]
 
-Confirm the server computer is awake, Orca is still running, and Tailscale shows both devices online. Check your tailnet ACLs or grants if one device cannot reach the other.
+サーバーのコンピュータが起動していて、Orca がまだ動いていて、Tailscale が両方のデバイスをオンラインと表示していることを確認します。一方のデバイスがもう一方に届かない場合は、tailnet の ACL やグラントを確認します。
 
-Update Orca on both computers if the server row reports an incompatible protocol version.
+サーバーの行が、互換性のないプロトコルバージョンを報告している場合は、両方のコンピュータで Orca を更新してください。
 
-### A Windows server is not reachable
+### Windows のサーバーに届かない [#a-windows-server-is-not-reachable]
 
-If the client times out and the server is a Windows PC, Windows Defender Firewall may be blocking incoming connections to Orca. On the server, open **Windows Security → Firewall & network protection → Allow an app through firewall** and check that Orca is allowed for the network type the client connects through.
+クライアントがタイムアウトし、サーバーが Windows の PC の場合、Windows Defender ファイアウォールが、Orca への着信の接続をブロックしているかもしれません。サーバーで、**Windows Security → Firewall & network protection → Allow an app through firewall** を開き、クライアントが接続するネットワークの種類で、Orca が許可されていることを確認します。
 
-Only allow Orca on networks you trust, such as your home network or your tailnet. Don't mark a public network, such as café or airport Wi-Fi, as **Private**, and don't allow Orca on **Public** networks just to make pairing work: every device on that network could then try to connect to Orca. When the two computers don't share a network you trust, connect them with Tailscale instead. Microsoft's [Windows Firewall overview](https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/) explains network profiles and app rules.
+Orca を許可するのは、自宅のネットワークや tailnet のような、信頼できるネットワークだけにしてください。カフェや空港の Wi-Fi のような、公共のネットワークを **Private** にしたり、ペアリングを動かすためだけに **Public** のネットワークで Orca を許可したりしないでください。そのネットワークのすべてのデバイスが、Orca への接続を試みられるようになります。2 台のコンピュータが、信頼できるネットワークを共有していない場合は、代わりに Tailscale で接続してください。ネットワークのプロファイルとアプリのルールについては、Microsoft の [Windows Firewall overview](https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/) で説明されています。
 
-If Orca is already allowed on that network and the client still times out, check for a block rule. A matching block rule overrides an allow rule, and Windows can create one when someone dismisses or cancels the firewall prompt that appears the first time Orca listens for connections. On the server, open **Windows Defender Firewall with Advanced Security → Inbound Rules** and look for an enabled rule whose action is **Block**, whose program is the installed Orca executable, and whose profile includes **Private**. If you find one, ask whoever manages that PC's firewall (you, if you are its administrator) to review that block for the Private profile only. Keep any block that applies to **Public** networks, and leave rules set by your organization unchanged. Don't delete every rule named Orca or turn off the firewall. Microsoft's [Windows Firewall rules](https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/rules) explains how block and allow rules interact.
+そのネットワークで、Orca がすでに許可されているのに、クライアントがまだタイムアウトする場合は、ブロックのルールを確認してください。一致するブロックのルールは、許可のルールより優先され、Orca が初めて接続を待ち受けるときに表示されるファイアウォールのプロンプトを、閉じたりキャンセルしたりしたときに、Windows がそれを作成することがあります。サーバーで、**Windows Defender Firewall with Advanced Security → Inbound Rules** を開き、アクションが **Block**、プログラムがインストールされた Orca の実行ファイル、プロファイルに **Private** を含む、有効なルールを探します。見つかった場合は、その PC のファイアウォールを管理する人（あなたが管理者なら、あなた）に、Private のプロファイルについてだけ、そのブロックを見直してもらってください。**Public** のネットワークに適用されるブロックは残し、組織が設定したルールは変更しないでください。Orca という名前のルールをすべて削除したり、ファイアウォールをオフにしたりしないでください。ブロックと許可のルールの相互作用は、Microsoft の [Windows Firewall rules](https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/rules) で説明されています。
 
-Keep the Orca desktop app open and the PC awake while you use it as a server. `orca serve service` is not available on Windows yet.
+サーバーとして使っている間は、Orca のデスクトップアプリを開いたまま、PC をスリープさせないでください。`orca serve service` は、Windows ではまだ使えません。
 
-### The access link was shared with the wrong person
+### アクセスリンクを間違った相手に共有した [#the-access-link-was-shared-with-the-wrong-person]
 
-Run these commands in a shell on the server as the user running Orca. An SSH shell works. A paired desktop CLI cannot manage server access through `--environment <server>`.
+次のコマンドは、サーバーのシェルで、Orca を実行しているユーザーとして実行します。SSH のシェルでも動きます。ペアリングしたデスクトップの CLI から、`--environment <server>` でサーバーのアクセスを管理することはできません。
 
 ```bash
 orca pair devices --environment local
 orca pair revoke <id> --environment local
 ```
 
-The list shows device names, IDs, access type, and timestamps without revealing pairing credentials. Revoking an ID immediately disconnects its active sessions and removes access through links it created. Run `orca pair` to create a new link for the intended client.
+一覧には、ペアリングの認証情報を明かさずに、デバイス名、ID、アクセスの種類、タイムスタンプが表示されます。ID を取り消すと、そのアクティブなセッションが即座に切断され、それが作成したリンクを通じたアクセスも取り除かれます。`orca pair` を実行して、意図したクライアント用に新しいリンクを作成します。
 
-### The server cannot find an agent CLI
+### サーバーがエージェントの CLI を見つけられない [#the-server-cannot-find-an-agent-cli]
 
-Install and authenticate that CLI on the server computer. Remote sessions use the server's `PATH`, home directory, and credentials—not the client's.
+その CLI を、サーバーのコンピュータにインストールして、認証してください。リモートのセッションは、クライアントではなく、サーバーの `PATH`、ホームディレクトリ、認証情報を使います。
 
-### `orca serve` advertises the wrong address
+### `orca serve` が間違ったアドレスを通知する [#orca-serve-advertises-the-wrong-address]
 
-Stop the command and restart it with an address the client can reach:
+コマンドを止めて、クライアントが届くアドレスで、再起動します。
 
 ```bash
 orca serve --pairing-address <reachable-tailscale-ip-or-hostname>
 ```
 
-Do not use a wildcard address or `127.0.0.1` for a remote client.
+リモートのクライアントには、ワイルドカードのアドレスや `127.0.0.1` を使わないでください。
 
-## Next steps
+## 次のステップ [#next-steps]
 
-- Compare every run mode in [Ways to run Orca](/docs/ways-to-run).
-- Use [SSH worktrees](/docs/ssh) when the laptop should own the Orca runtime.
-- See the [Orca CLI reference](/docs/cli/reference) for `orca serve` flags and automation commands.
+- すべての実行モードを、[Orca の実行方法](/docs/ways-to-run)で比較します。
+- ノート PC が Orca のランタイムを所有するときは、[SSH ワークツリー](/docs/ssh)を使います。
+- `orca serve` のフラグと自動化のコマンドは、[Orca CLI リファレンス](/docs/cli/reference)を参照してください。
