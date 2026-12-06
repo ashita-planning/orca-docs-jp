@@ -1,31 +1,31 @@
 ---
-title: Claude Code in Orca
+title: Orca での Claude Code
 ---
 
-Claude Code is Anthropic's agentic CLI. Orca runs it as a first-class terminal agent, with account-aware session start, usage tracking, and account hot-swapping.
+Claude Code は Anthropic のエージェント型 CLI です。Orca は、これを第一級のターミナルエージェントとして実行し、アカウントを意識したセッションの開始、使用量の追跡、アカウントのホットスワップに対応しています。
 
-## Setup
+## セットアップ [#setup]
 
-1. Install Claude Code (`npm i -g @anthropic-ai/claude-code` or follow Anthropic's docs).
-1. Log in once from any terminal.
-1. Orca picks up `~/.claude` automatically — no extra config needed.
+1. Claude Code をインストールします（`npm i -g @anthropic-ai/claude-code`、または Anthropic のドキュメントに従ってください）。
+1. 任意のターミナルから、一度ログインします。
+1. Orca は `~/.claude` を自動で認識します。追加の設定は不要です。
 
-## Launching
+## 起動 [#launching]
 
-In any worktree, open a terminal and pick **Claude Code** from the agent combobox. Orca launches it with the worktree as the working directory and a status-line hook that emits OSC title events Orca uses for state dots.
+任意のワークツリーでターミナルを開き、エージェントのコンボボックスから **Claude Code** を選びます。Orca は、ワークツリーを作業ディレクトリとして起動し、状態ドットに使う OSC タイトルイベントを出力するステータスラインのフックを付けます。
 
-## Usage & rate limits
+## 使用量とレート制限 [#usage--rate-limits]
 
-Orca fetches your Claude usage from Anthropic with your existing Claude Code login and shows current usage plus rate-limit proximity in the status bar. See [Usage & rate-limit tracking](/docs/agents/usage-tracking).
+Orca は、既存の Claude Code のログインを使って Anthropic から Claude の使用量を取得し、現在の使用量とレート制限への近さをステータスバーに表示します。[使用量とレート制限の追跡](/docs/agents/usage-tracking)を参照してください。
 
-## Account hot-swap
+## アカウントのホットスワップ [#account-hot-swap]
 
-Orca supports multiple Claude accounts and can swap between them in one click, matching the Codex flow. Switching accounts works even with live Claude sessions running — Orca holds the in-progress switch behind a guard so you don't trigger overlapping auth refreshes. See [Hot-swap Codex accounts](/docs/agents/codex-hot-swap) — the Claude flow is identical in shape.
+Orca は複数の Claude アカウントに対応し、Codex の流れと同じように、ワンクリックで切り替えられます。Claude のセッションが動いている最中でも、アカウントの切り替えは機能します。Orca は進行中の切り替えをガードで保護するので、認証の更新が重なって起きることはありません。[Codex アカウントのホットスワップ](/docs/agents/codex-hot-swap)を参照してください。Claude の流れも、同じ形です。
 
-## Subagents and teams
+## サブエージェントとチーム [#subagents-and-teams]
 
-Background subagents and Agent Teams teammates can show as expandable child rows under the lead agent in the worktree agent list and [Agent Dashboard](/docs/model/agents-sessions#agent-dashboard). Selecting a child focuses the lead terminal.
+バックグラウンドのサブエージェントと Agent Teams のチームメイトは、ワークツリーのエージェント一覧と [Agent Dashboard](/docs/model/agents-sessions#agent-dashboard) で、リードのエージェントの下に、展開できる子の行として表示されることがあります。子を選ぶと、リードのターミナルにフォーカスします。
 
-## Hooks & memory
+## フックとメモリ [#hooks--memory]
 
-Claude Code supports per-repo hooks and memory files. Orca surfaces these under [Agent hooks & memory](/docs/agents/hooks-memory).
+Claude Code は、リポジトリごとのフックとメモリファイルに対応しています。Orca はこれらを [エージェントのフックとメモリ](/docs/agents/hooks-memory)で扱います。

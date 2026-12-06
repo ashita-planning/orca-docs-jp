@@ -1,42 +1,42 @@
 ---
-title: Hot-swap Codex accounts
+title: Codex アカウントのホットスワップ
 ---
 
-Running multiple Codex accounts to maximize tokens is common. Orca lets you add each account once and switch the active one in a click, with no config editing.
+トークンを最大限に使うために、複数の Codex アカウントを使い分けることはよくあります。Orca では、各アカウントを一度追加するだけで、設定ファイルを編集せずに、ワンクリックでアクティブなアカウントを切り替えられます。
 
-## Add accounts
+## アカウントを追加する [#add-accounts]
 
-1. Open [Settings → AI Provider Accounts → Codex](/docs/settings#ai-provider-accounts).
-1. Click **Add Account** and finish the Codex sign-in in your browser.
-1. Repeat for each account. Every account Orca adds keeps its own sign-in context, so adding one never signs another out.
+1. [Settings → AI Provider Accounts → Codex](/docs/settings#ai-provider-accounts) を開きます。
+1. **Add Account** をクリックし、ブラウザで Codex のサインインを完了します。
+1. アカウントごとに繰り返します。Orca が追加したアカウントは、それぞれ自分のサインインの文脈を保つので、ひとつ追加しても、別のアカウントがサインアウトされることはありません。
 
-Accounts are optional: without any, Orca uses your normal Codex login (**System default**).
+アカウントは任意です。ひとつもなければ、Orca は通常の Codex のログイン（**System default**）を使います。
 
-## Swap accounts
+## アカウントを切り替える [#swap-accounts]
 
-Click the Codex chip in the status bar to open the account switcher, or pick an account in Settings. Any new Codex session launched after that uses it, and open Codex chats move to it before their next message (a reply already running finishes first). Terminal sessions already running keep their original account until restarted.
+ステータスバーの Codex チップをクリックしてアカウントスイッチャーを開くか、Settings でアカウントを選びます。その後に起動する新しい Codex セッションは、そのアカウントを使い、開いている Codex のチャットは、次のメッセージの前にそのアカウントへ移ります（すでに実行中の返信は、先に完了します）。すでに動いているターミナルセッションは、再起動するまで元のアカウントのままです。
 
-## Running accounts side by side
+## アカウントを並べて動かす [#running-accounts-side-by-side]
 
-Because each added account has its own isolated home, two Codex terminal sessions can run under different accounts at the same time: start one, switch accounts, start the next. Each terminal session keeps the account it launched with; chats always follow the selected account. Usage still counts against each account's own plan; Orca does not pool quota across accounts.
+追加したアカウントにはそれぞれ分離されたホームがあるため、2 つの Codex ターミナルセッションを、別々のアカウントで同時に動かせます。ひとつ起動し、アカウントを切り替えて、次を起動します。各ターミナルセッションは、起動したときのアカウントを保ち、チャットは常に選択中のアカウントに従います。使用量は、それぞれのアカウント自身のプランに引き続きカウントされます。Orca がアカウント間でクォータをまとめることはありません。
 
-## System default
+## System default [#system-default]
 
-The **System default** row is your current host Codex login under `~/.codex`. Accounts added in Orca do not rewrite that login; they run in isolated homes. Select System default when you want launches to match a terminal `codex` outside Orca.
+**System default** の行は、`~/.codex` にあるホストの現在の Codex ログインです。Orca で追加したアカウントがそのログインを書き換えることはなく、分離されたホームで動きます。起動を、Orca の外のターミナルで実行する `codex` と揃えたいときは、System default を選びます。
 
-## When config edits seem ignored
+## 設定の編集が無視されているように見えるとき [#when-config-edits-seem-ignored]
 
-For managed Codex accounts, Orca mirrors settings from your real `~/.codex/config.toml` into the active runtime home. If that source file is missing, empty (e.g. cloud-sync still downloading), or unreadable, Accounts shows a warning: Codex keeps the **last successfully synced** settings until the source is healthy again. Fix the file at the path named in the banner, then relaunch or reselect the account.
+Orca が管理する Codex アカウントでは、実際の `~/.codex/config.toml` の設定を、アクティブなランタイムのホームにミラーします。そのソースのファイルが存在しない、空（たとえばクラウド同期がまだダウンロード中）、または読み取れない場合、Accounts に警告が表示されます。ソースが正常に戻るまで、Codex は **最後に正常に同期された** 設定を保ちます。バナーに示されたパスのファイルを直してから、アカウントを再起動するか選び直してください。
 
-## Rules & gotchas
+## ルールと注意点 [#rules--gotchas]
 
-- Swapping does not re-authenticate; Orca launches new sessions in the selected account's home.
-- Existing Codex terminal processes keep their current account until restart. Chats switch on their next message.
-- Usage readouts in the status bar follow the currently-active account.
-- The restart chip preserves the active account at the time of restart.
-- Accounts belong to the machine that runs the agent. On a [Remote Orca Server](/docs/remote-servers), add them on that server.
+- 切り替えでは再認証されません。Orca は、選択したアカウントのホームで新しいセッションを起動します。
+- 既存の Codex のターミナルプロセスは、再起動するまで現在のアカウントのままです。チャットは次のメッセージで切り替わります。
+- ステータスバーの使用量の表示は、現在アクティブなアカウントに従います。
+- 再起動チップは、再起動の時点でアクティブなアカウントを保ちます。
+- アカウントは、エージェントを実行するマシンに属します。[Remote Orca Server](/docs/remote-servers) では、そのサーバー上で追加してください。
 
-## Other providers
+## 他のプロバイダ [#other-providers]
 
-- **Claude Code** accounts are added the same way under **Settings → AI Provider Accounts → Claude**, and switching applies to the next Claude you start.
-- **Antigravity** works differently: it switches one shared `agy` login rather than running isolated accounts. See [Antigravity accounts](/docs/agents/antigravity-accounts).
+- **Claude Code** のアカウントも、**Settings → AI Provider Accounts → Claude** で同じように追加でき、切り替えは次に起動する Claude に適用されます。
+- **Antigravity** は仕組みが違います。分離されたアカウントを動かすのではなく、共有されたひとつの `agy` ログインを切り替えます。[Antigravity アカウント](/docs/agents/antigravity-accounts)を参照してください。

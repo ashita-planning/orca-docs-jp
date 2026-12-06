@@ -1,19 +1,19 @@
 ---
-title: Cursor CLI in Orca
+title: Orca での Cursor CLI
 ---
 
-Cursor CLI is Cursor's command-line agent. Orca runs it with first-class support — launch from the combobox, full OSC state detection, and restart chip on exit.
+Cursor CLI は、Cursor のコマンドラインエージェントです。Orca は第一級のサポートで実行します。コンボボックスから起動でき、OSC による状態検出に完全に対応し、終了時には再起動チップが表示されます。
 
-## Setup
+## セットアップ [#setup]
 
-1. Install Cursor CLI per [Cursor's docs](https://cursor.com/cli).
-1. Log in once.
-1. Orca auto-detects the CLI on `PATH`.
+1. [Cursor のドキュメント](https://cursor.com/cli)に従って Cursor CLI をインストールします。
+1. 一度ログインします。
+1. Orca は `PATH` 上の CLI を自動で検出します。
 
-## Launching
+## 起動 [#launching]
 
-Pick **Cursor** from the combobox. Orca launches the CLI scoped to the worktree. Cursor's TUI emits the state events Orca needs for agent state dots.
+コンボボックスから **Cursor** を選びます。Orca は、ワークツリーに範囲を絞って CLI を起動します。Cursor の TUI は、エージェントの状態ドットに Orca が必要とする状態イベントを出力します。
 
-## Model selection
+## モデルの選択 [#model-selection]
 
-Model selection is driven by Cursor's own settings. Orca doesn't override it — configure inside the CLI.
+モデルの選択は、Cursor 自身の設定で行います。Orca はこれを上書きしないので、CLI の中で設定してください。

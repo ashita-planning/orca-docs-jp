@@ -1,61 +1,59 @@
 ---
-title: Agent session history
-description: Browse and resume past Claude, Codex, Cursor, Gemini, Antigravity, and other agent sessions from Orca's right sidebar.
+title: エージェントのセッション履歴
+description: Orca の右サイドバーから、過去の Claude、Codex、Cursor、Gemini、Antigravity などのエージェントセッションを閲覧して再開します。
 ---
 
 import { Callout } from '@/components/docs/prose'
 
-Orca scans the on-disk session transcripts that supported agent CLIs leave behind and lists them in a right-sidebar panel called **Agent Session History**. Pick a past session, click **Resume**, and Orca runs the agent's resume command in a fresh terminal — same `cwd`, same session ID, no manual `--resume` flag wrangling.
+Orca は、対応するエージェントの CLI がディスクに残したセッションの会話記録をスキャンし、右サイドバーの **Agent Session History** というパネルに一覧します。過去のセッションを選んで **Resume** をクリックすると、Orca は新しいターミナルでそのエージェントの再開コマンドを実行します。同じ `cwd`、同じセッション ID で、`--resume` フラグを手で扱う必要はありません。
 
-## Open the panel
+## パネルを開く [#open-the-panel]
 
-Open the right sidebar and switch to the **Agents** tab. The panel header reads "Agent Session History".
+右サイドバーを開き、**Agents** タブに切り替えます。パネルのヘッダーには "Agent Session History" と表示されます。
 
-The header shows a count like `12 shown · 47 recent` and a search box. Type to filter by session title, working directory, branch, model, or preview text from the conversation.
+ヘッダーには `12 shown · 47 recent` のような件数と検索ボックスがあります。入力すると、セッションのタイトル、作業ディレクトリ、ブランチ、モデル、会話のプレビューのテキストで絞り込めます。
 
-## Scope
+## 範囲 [#scope]
 
-The scope toggle at the top of the panel decides which sessions appear:
+パネル上部の範囲の切り替えが、どのセッションを表示するかを決めます。
 
-- **Workspace** — sessions from the current workspace or worktree, depending on the active workspace context.
-- **Project** — sessions that resolve to the active Orca project.
-- **All** — every session Orca found across every agent on this machine.
+- **Workspace** — アクティブなワークスペースの文脈に応じて、現在のワークスペースまたはワークツリーのセッション。
+- **Project** — アクティブな Orca のプロジェクトに対応づけられるセッション。
+- **All** — このマシン上のすべてのエージェントについて、Orca が見つけたすべてのセッション。
 
-Remote workspaces can browse local history, but resume actions only run from local workspaces — Orca tells you so in the panel when the active worktree is remote.
+リモートのワークスペースでも、ローカルの履歴は閲覧できますが、再開の操作はローカルのワークスペースからしか実行できません。アクティブなワークツリーがリモートのときは、パネルにその旨が表示されます。
 
-## View options
+## 表示オプション [#view-options]
 
-The view-options menu (next to the search box) controls which agents are scanned, plus sort and grouping:
+表示オプションのメニュー（検索ボックスの隣）では、どのエージェントをスキャンするか、並べ替え、グループ化を制御します。
 
-- **Agents** — toggle individual CLIs on or off (Claude, Codex, Hermes, Pi, OMP, Prime Agent, Cursor, Gemini, Antigravity, Rovo Dev, Copilot, OpenCode, Grok, OpenClaw, Devin, Droid, Kimi, Muse, Kiro). Disabled agents are skipped during the scan. Use **Select all** / **Clear** in the Agents header to flip every agent at once — **Clear** leaves none selected so you can turn on only the CLI you care about without unchecking a long list. An empty selection shows **No agents selected** instead of the usual empty-filter message.
-- **Sort** — `Last updated` or `Created`.
-- **Group** — `Project`, `Folder` (one heading per `cwd`), or `Agent` (one heading per CLI).
-- **Hide empty sessions** — drop sessions with zero recorded messages.
+- **Agents** — 個々の CLI（Claude、Codex、Hermes、Pi、OMP、Prime Agent、Cursor、Gemini、Antigravity、Rovo Dev、Copilot、OpenCode、Grok、OpenClaw、Devin、Droid、Kimi、Muse、Kiro）のオン / オフを切り替えます。無効にしたエージェントは、スキャン時にスキップされます。Agents ヘッダーの **Select all** / **Clear** で、すべてのエージェントを一度に切り替えられます。**Clear** は何も選択しない状態にするので、長い一覧のチェックを外さなくても、気になる CLI だけをオンにできます。選択が空のときは、通常の絞り込み結果が空のときのメッセージではなく、**No agents selected** と表示されます。
+- **Sort** — `Last updated` または `Created`。
+- **Group** — `Project`、`Folder`（`cwd` ごとにひとつの見出し）、`Agent`（CLI ごとにひとつの見出し）。
+- **Hide empty sessions** — 記録されたメッセージがゼロのセッションを除外します。
 
-## Resume a session
+## セッションを再開する [#resume-a-session]
 
-Click a session row to open its details: working directory, branch, model, message count, **First prompt**, and the latest conversation turns. **First prompt** loads the untruncated first user message from the transcript when you expand details (list rows only keep a short preview for search). Use **Copy** on that card to put the full ask on the clipboard — useful for reusing a long prompt without reopening the log. You can also drag an enabled session row into the workspace to resume it. From the row's actions you can:
+セッションの行をクリックすると、詳細が開きます。作業ディレクトリ、ブランチ、モデル、メッセージ数、**First prompt**、最新の会話のターンが表示されます。**First prompt** は、詳細を展開したとき、会話記録から、切り詰められていない最初のユーザーメッセージを読み込みます（一覧の行には、検索用の短いプレビューだけが残されます）。そのカードの **Copy** で、全文の依頼をクリップボードに入れられるので、ログを開き直さずに、長いプロンプトを再利用するのに便利です。有効なセッションの行をワークスペースにドラッグして、再開することもできます。行のアクションから、次の操作ができます。
 
-- **Resume** — opens a new terminal in the session's `cwd` and runs the agent's resume command (e.g. `claude --resume <id>`, `codex resume <id>`, `pi --session <session_file>`, `prime-agent --resume <path>`, `cursor-agent --resume <id>`, `acli rovodev run --restore <id>`). Codex sessions also re-export `CODEX_HOME` when the original session set one.
+- **Resume** — セッションの `cwd` で新しいターミナルを開き、エージェントの再開コマンドを実行します（例: `claude --resume <id>`、`codex resume <id>`、`pi --session <session_file>`、`prime-agent --resume <path>`、`cursor-agent --resume <id>`、`acli rovodev run --restore <id>`）。Codex のセッションは、元のセッションが `CODEX_HOME` を設定していた場合、それも再度 export します。
 
-Pi resumes from the on-disk session file reported by its hooks (`--session <path>`), not from a bare session id. If that file is missing, Resume is unavailable for that row even when a session id exists.
+Pi は、素のセッション ID ではなく、フックが報告したディスク上のセッションファイル（`--session <path>`）から再開します。そのファイルがない場合は、セッション ID があっても、その行では Resume は使えません。
 
-- **Copy resume command** — copies the same shell command to the clipboard for use in an external terminal.
-- **Copy session ID** / **Copy log path** — for scripting or attaching transcripts to bug reports.
-- **Open log** / **Reveal log** — open the raw transcript file in Orca, or jump to it in your OS file manager.
-- **Open cwd** — open the session's working directory as a workspace.
+- **Copy resume command** — 同じシェルコマンドをクリップボードにコピーし、外部のターミナルで使えるようにします。
+- **Copy session ID** / **Copy log path** — スクリプトでの利用や、会話記録をバグ報告に添付するためのものです。
+- **Open log** / **Reveal log** — 生の会話記録のファイルを Orca で開く、または OS のファイルマネージャーでそこへ移動します。
+- **Open cwd** — セッションの作業ディレクトリを、ワークスペースとして開きます。
 
-<Callout title="Resume needs a local workspace">
-  Resume runs the agent CLI on the machine where Orca is rendering. If you're connected to a remote
-  workspace, switch back to a local one (or use **Copy resume command** and run it on the remote
-  yourself) before clicking **Resume**.
+<Callout title="再開にはローカルのワークスペースが必要です">
+  Resume は、Orca が描画されているマシン上で、エージェントの CLI を実行します。リモートのワークスペースに接続している場合は、**Resume** をクリックする前に、ローカルのワークスペースに戻してください（または **Copy resume command** を使い、自分でリモート上で実行します）。
 </Callout>
 
-## Where the transcripts come from
+## 会話記録の取得元 [#where-the-transcripts-come-from]
 
-Orca reads each agent's own on-disk session store — Codex's `~/.codex/sessions`, Claude's `~/.claude` history, Cursor's session log, OpenCode's legacy session files or `~/.local/share/opencode/opencode.db`, and so on. There's nothing extra to enable; if the CLI writes a transcript, it shows up in the panel after the next scan. Use the **Refresh Session History** button in the header to rescan on demand.
+Orca は、各エージェント自身のディスク上のセッションストアを読みます。Codex の `~/.codex/sessions`、Claude の `~/.claude` の履歴、Cursor のセッションログ、OpenCode の旧形式のセッションファイルや `~/.local/share/opencode/opencode.db` などです。有効にする追加の手順はなく、CLI が会話記録を書き込めば、次のスキャンの後にパネルに現れます。その場で再スキャンしたいときは、ヘッダーの **Refresh Session History** ボタンを使います。
 
-## Next steps
+## 次のステップ [#next-steps]
 
-- [Hot-swap Codex accounts](/docs/agents/codex-hot-swap) — switch the Codex login behind an active session without restarting it.
-- [Hooks & memory](/docs/agents/hooks-memory) — control what context an agent picks up on every launch (including resumed sessions).
+- [Codex アカウントのホットスワップ](/docs/agents/codex-hot-swap) — 動作中のセッションを再起動せずに、その裏にある Codex のログインを切り替えます。
+- [フックとメモリ](/docs/agents/hooks-memory) — エージェントが起動のたびに（再開したセッションも含め）どんな文脈を拾うかを制御します。

@@ -1,52 +1,51 @@
 ---
-title: Session restore
-description: Quit Orca, reopen it, and pick up exactly where you left off — worktrees, splits, scrollback, focused tab.
+title: セッションの復元
+description: Orca を終了して開き直しても、ワークツリー、分割、スクロールバック、フォーカスしていたタブまで、そのまま続きから再開できます。
 ---
 
 import { Callout } from '@/components/docs/prose'
 
-When you close Orca, the next launch rehydrates the whole workspace: every open worktree, every terminal split, the scrollback in each pane, and the tab you had focused. You shouldn't have to remember which agents you had running on which branches — that's Orca's job.
+Orca を閉じると、次の起動でワークスペース全体が復元されます。開いていたすべてのワークツリー、すべてのターミナルの分割、各ペインのスクロールバック、フォーカスしていたタブです。どのブランチでどのエージェントを動かしていたかを、自分で覚えておく必要はありません。それは Orca の仕事です。
 
-## What gets restored
+## 復元されるもの [#what-gets-restored]
 
-- **Open worktrees** — every worktree you had open in the sidebar.
-- **Tabs and splits** — pane layout per worktree, including nested splits and which tab was focused.
-- **Running agent processes** — agents you had running keep running across an Orca quit. A background daemon owns the PTYs, so closing the app window doesn't kill Claude Code, Codex, or any other agent CLI mid-task. On next launch, Orca warm-reattaches to the same processes. To end them instead, use **Quit Completely** (see [When restore runs](#when-restore-runs)).
-- **Terminal scrollback** — the buffer in each terminal, including output produced while Orca was closed.
-- **Focused worktree and tab** — Orca opens to the same view you closed.
+- **開いていたワークツリー** — サイドバーで開いていたすべてのワークツリー。
+- **タブと分割** — ワークツリーごとのペインのレイアウト。入れ子の分割と、フォーカスしていたタブを含みます。
+- **実行中のエージェントのプロセス** — 動かしていたエージェントは、Orca を終了しても動き続けます。PTY はバックグラウンドのデーモンが保持するため、アプリのウィンドウを閉じても、Claude Code、Codex、その他のエージェントの CLI が作業の途中で終了することはありません。次回の起動時、Orca は同じプロセスにウォームリアタッチします。代わりに終了させたいときは **Quit Completely** を使います（[復元が実行されるとき](#when-restore-runs)を参照）。
+- **ターミナルのスクロールバック** — 各ターミナルのバッファ。Orca を閉じている間に出力されたものも含みます。
+- **フォーカスしていたワークツリーとタブ** — Orca は、閉じたときと同じ表示で開きます。
 
-## What doesn't get restored
+## 復元されないもの [#what-doesnt-get-restored]
 
-The daemon dies when the host does, so anything that takes the whole machine down — reboot, OS update, kernel panic, hard power-off — ends every running agent. On next launch the worktrees, tabs, splits, and last-known scrollback come back, but the agent processes themselves are gone. Re-run the agent in any tab to keep going.
+デーモンはホストとともに終了するため、マシン全体が止まる場合は、再起動、OS のアップデート、カーネルパニック、強制的な電源オフなど、実行中のすべてのエージェントが終了します。次回の起動では、ワークツリー、タブ、分割、最後に分かっているスクロールバックは戻りますが、エージェントのプロセス自体は失われています。続けるには、どのタブでもエージェントを再実行してください。
 
-A daemon crash while Orca is closed has the same effect for any sessions it was holding, but the layout and scrollback still restore on next launch.
+Orca を閉じている間にデーモンがクラッシュした場合も、そのデーモンが保持していたセッションについては同じ結果になりますが、レイアウトとスクロールバックは次回の起動で復元されます。
 
-## When restore runs
+## 復元が実行されるとき [#when-restore-runs]
 
-Session restore runs on every launch. What comes back depends on what happens to the **daemon** and its sessions when Orca quits and while it is closed:
+セッションの復元は、起動のたびに実行されます。何が戻るかは、Orca の終了時と閉じている間に、**デーモン** とそのセッションがどうなるかによって決まります。
 
-**Daemon survives → agents keep running:**
+**デーモンが生き残る → エージェントは動き続ける:**
 
-- **Cmd-Q** — the normal way to quit. Agents keep working in the background.
-- **Auto-updater relaunch** — Orca restarts to install an update; agents are unaffected.
-- **App crash** — if Orca itself crashes, the daemon keeps your sessions alive for warm reattach on next launch.
+- **Cmd-Q** — 通常の終了方法です。エージェントはバックグラウンドで作業を続けます。
+- **自動アップデータによる再起動** — アップデートをインストールするため Orca が再起動します。エージェントには影響しません。
+- **アプリのクラッシュ** — Orca 自体がクラッシュしても、デーモンがセッションを保持するので、次回の起動時にウォームリアタッチされます。
 
-**Daemon dies → agents are gone, layout still restores:**
+**デーモンが終了する → エージェントは失われるが、レイアウトは復元される:**
 
-- **Host reboot** — laptop restart, OS update, kernel panic, hard power-off. Worktrees, tabs, splits, and the last-persisted scrollback still come back on next launch.
+- **ホストの再起動** — ノート PC の再起動、OS のアップデート、カーネルパニック、強制的な電源オフ。ワークツリー、タブ、分割、最後に保存されたスクロールバックは、次回の起動で戻ります。
 
-**Sessions stopped before quitting → agents and terminal tabs are gone:**
+**終了前にセッションが停止される → エージェントとターミナルのタブは失われる:**
 
-- **Quit Completely** — after you confirm, Orca closes every terminal tab and stops its session, as **Settings → Terminal → Manage Sessions → Kill all sessions** does, then quits. Projects and worktrees stay in the sidebar; the closed terminal tabs don't come back on next launch.
+- **Quit Completely** — 確認すると、Orca はすべてのターミナルのタブを閉じてそのセッションを停止し（**Settings → Terminal → Manage Sessions → Kill all sessions** と同じ）、それから終了します。プロジェクトとワークツリーはサイドバーに残りますが、閉じたターミナルのタブは次回の起動で戻りません。
 
-The item is in the Orca menu on macOS, and under **File** in the application menu (the **···** button in the title bar) on Windows and Linux. It is also in the menu bar icon menu on macOS and the tray icon menu on Windows. Terminal sessions on remote hosts may keep running there, and a tab from a paired Orca server can come back if the server never received the close. If a session on this computer can't be stopped, Orca shows an error and stays open.
+この項目は、macOS では Orca メニューに、Windows と Linux ではアプリケーションメニュー（タイトルバーの **···** ボタン）の **File** の下にあります。macOS のメニューバーのアイコンのメニューと、Windows のトレイアイコンのメニューにもあります。リモートホスト上のターミナルセッションは、そちらで動き続けることがあり、ペアリングした Orca サーバーのタブは、サーバーが閉じる操作を受け取っていなければ戻ることがあります。このコンピュータ上のセッションを停止できない場合、Orca はエラーを表示して開いたままになります。
 
-<Callout title="Starting fresh">
-  If you want a clean slate, close worktrees explicitly before quitting. There is no "open in a new
-  session" mode — Orca always restores. Closed worktrees stay closed.
+<Callout title="まっさらな状態から始める">
+  まっさらな状態にしたいときは、終了する前にワークツリーを明示的に閉じてください。「新しいセッションで開く」モードはなく、Orca は常に復元します。閉じたワークツリーは閉じたままです。
 </Callout>
 
-## Next steps
+## 次のステップ [#next-steps]
 
-- [Agents & sessions](/docs/model/agents-sessions) — state dots and the lifecycle of an agent session.
-- [Tabs, panes & split layouts](/docs/model/tabs-panes-splits) — how the layout you'll be restoring is built in the first place.
+- [エージェントとセッション](/docs/model/agents-sessions) — 状態ドットと、エージェントセッションのライフサイクル。
+- [タブ、ペイン、分割レイアウト](/docs/model/tabs-panes-splits) — 復元されるレイアウトが、そもそもどう作られているか。

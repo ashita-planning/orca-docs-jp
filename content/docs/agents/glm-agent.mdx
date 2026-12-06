@@ -1,34 +1,30 @@
 ---
-title: How to use GLM-5.2 in Orca ADE
-description: Configure Claude Code and other CLI agent harnesses to run GLM-5.2 inside Orca worktrees.
+title: Orca ADE で GLM-5.2 を使う方法
+description: Orca のワークツリーの中で GLM-5.2 を動かすために、Claude Code やその他の CLI エージェントハーネスを設定します。
 ---
 
 import { Callout } from '@/components/docs/prose'
 
-GLM-5.2 works in Orca through the agent harness you already use. Configure GLM-5.2 in Claude Code, OpenCode, Cline, Kilo Code, Roo Code, Droid, OpenClaw, or another CLI agent, then launch that agent from Orca's picker.
+GLM-5.2 は、すでに使っているエージェントハーネスを通して Orca で動きます。Claude Code、OpenCode、Cline、Kilo Code、Roo Code、Droid、OpenClaw、またはほかの CLI エージェントで GLM-5.2 を設定し、そのエージェントを Orca のピッカーから起動してください。
 
-Orca supplies the isolated worktree, terminal panes, browser tab, review flow, and session management. Your [Z.ai CodePlan subscription](https://z.ai/subscribe) and agent config supply the model access.
+分離されたワークツリー、ターミナルのペイン、ブラウザのタブ、レビューの流れ、セッション管理は Orca が提供します。モデルへのアクセスは、[Z.ai CodePlan のサブスクリプション](https://z.ai/subscribe)とエージェントの設定が提供します。
 
-<Callout title="Prerequisite">
-  You need an active [Z.ai CodePlan subscription](https://z.ai/subscribe) with GLM Coding Plan
-  access before configuring GLM-5.2 in an agent harness. OpenAI-compatible harnesses also need a
-  Z.ai API key. Orca does not include or resell GLM access.
+<Callout title="前提条件">
+  エージェントハーネスで GLM-5.2 を設定する前に、GLM Coding Plan へのアクセスを含む、有効な [Z.ai CodePlan のサブスクリプション](https://z.ai/subscribe)が必要です。OpenAI 互換のハーネスには、Z.ai の API キーも必要です。Orca は GLM へのアクセスを含んでおらず、再販もしません。
 </Callout>
 
-<Callout title="Source">
-  This page documents the GLM-5.2 configuration tested with Orca. Z.ai's [model
-  guide](https://docs.z.ai/devpack/latest-model) may list newer models; verify model names, context
-  limits, and harness compatibility there before substituting one.
+<Callout title="出典">
+  このページは、Orca でテストした GLM-5.2 の設定を記載しています。Z.ai の[モデルガイド](https://docs.z.ai/devpack/latest-model)には、より新しいモデルが載っているかもしれません。置き換える前に、そちらでモデル名、コンテキストの上限、ハーネスとの互換性を確認してください。
 </Callout>
 
-## Claude Code
+## Claude Code [#claude-code]
 
-Claude Code reads model overrides from `~/.claude/settings.json`. To use GLM-5.2 in Orca:
+Claude Code は、モデルの上書きを `~/.claude/settings.json` から読み込みます。Orca で GLM-5.2 を使うには、次のようにします。
 
-1. Open `~/.claude/settings.json`.
-1. Add or update the `env` block below.
-1. Restart Claude Code sessions in Orca so the new environment is loaded.
-1. Run `/status` inside Claude Code to confirm the active model.
+1. `~/.claude/settings.json` を開きます。
+1. 下の `env` ブロックを追加または更新します。
+1. 新しい環境が読み込まれるよう、Orca の Claude Code セッションを再起動します。
+1. Claude Code の中で `/status` を実行し、アクティブなモデルを確認します。
 
 ```json
 {
@@ -41,29 +37,29 @@ Claude Code reads model overrides from `~/.claude/settings.json`. To use GLM-5.2
 }
 ```
 
-Use the `[1m]` suffix when you want GLM-5.2's 1M context variant, and keep `CLAUDE_CODE_AUTO_COMPACT_WINDOW` set to `1000000` so Claude Code's compaction window matches that context size. If Claude Code says the `[1m]` model does not exist, update Claude Code and try again.
+GLM-5.2 の 1M コンテキスト版を使いたいときは `[1m]` のサフィックスを付け、Claude Code のコンパクションのウィンドウがそのコンテキストの大きさに合うよう、`CLAUDE_CODE_AUTO_COMPACT_WINDOW` を `1000000` のままにしておきます。`[1m]` のモデルが存在しないと Claude Code に言われたら、Claude Code を更新して、もう一度試してください。
 
-For coding tasks, Z.ai recommends setting Claude Code effort to `max` with `/effort`. Claude Code's lower effort settings map to GLM-5.2 high effort, while `xhigh`, `max`, and `ultracode` map to GLM-5.2 max effort.
+コーディングのタスクでは、Z.ai は `/effort` で Claude Code の effort を `max` にすることを勧めています。Claude Code の低めの effort の設定は GLM-5.2 の high effort に対応し、`xhigh`、`max`、`ultracode` は GLM-5.2 の max effort に対応します。
 
-## OpenCode, Cline, Kilo Code, Roo Code, and Droid
+## OpenCode、Cline、Kilo Code、Roo Code、Droid [#opencode-cline-kilo-code-roo-code-and-droid]
 
-For agent harnesses that expose an OpenAI-compatible provider:
+OpenAI 互換のプロバイダを公開しているエージェントハーネスでは、次のようにします。
 
-1. Open the harness settings outside or inside Orca.
-1. Choose the OpenAI-compatible provider option, or the Z.ai provider option if the harness has one.
-1. Set the base URL to `https://api.z.ai/api/coding/paas/v4`.
-1. Add your Z.ai API key.
-1. Set the custom model name to `glm-5.2`.
-1. Set context window size to `1000000` if the harness exposes that field.
-1. Disable image support unless the harness specifically documents image support for this provider path.
+1. Orca の外でも中でもよいので、ハーネスの設定を開きます。
+1. OpenAI 互換のプロバイダのオプションを選びます。ハーネスに Z.ai のプロバイダのオプションがあれば、そちらを選びます。
+1. ベース URL を `https://api.z.ai/api/coding/paas/v4` に設定します。
+1. Z.ai の API キーを追加します。
+1. カスタムのモデル名を `glm-5.2` に設定します。
+1. ハーネスにそのフィールドがあれば、コンテキストウィンドウのサイズを `1000000` に設定します。
+1. このプロバイダ経由での画像サポートがハーネスに明記されていない限り、画像サポートは無効にします。
 
-After saving, launch the harness from Orca's agent picker. Orca will run the same configured CLI in the selected worktree.
+保存したら、Orca のエージェントピッカーからハーネスを起動します。Orca は、設定済みの同じ CLI を、選択したワークツリーで実行します。
 
-## OpenClaw
+## OpenClaw [#openclaw]
 
-If OpenClaw cannot select GLM-5.2 directly from its provider model list, add the model manually in `~/.openclaw/openclaw.json`.
+OpenClaw のプロバイダのモデル一覧から GLM-5.2 を直接選べない場合は、`~/.openclaw/openclaw.json` にモデルを手動で追加します。
 
-Add `glm-5.2` to `models.providers.zai.models`:
+`models.providers.zai.models` に `glm-5.2` を追加します。
 
 ```json
 {
@@ -82,7 +78,7 @@ Add `glm-5.2` to `models.providers.zai.models`:
 }
 ```
 
-Then set the default primary model:
+次に、デフォルトのプライマリモデルを設定します。
 
 ```json
 {
@@ -93,7 +89,7 @@ Then set the default primary model:
 }
 ```
 
-And add the model under `agents.defaults.models`:
+そして、`agents.defaults.models` の下にモデルを追加します。
 
 ```json
 {
@@ -104,12 +100,12 @@ And add the model under `agents.defaults.models`:
 }
 ```
 
-Restart the OpenClaw gateway:
+OpenClaw のゲートウェイを再起動します。
 
 ```bash
 openclaw gateway restart
 ```
 
-Then launch OpenClaw from Orca or run `openclaw tui` in an Orca terminal to confirm GLM-5.2 is active.
+そのあと、Orca から OpenClaw を起動するか、Orca のターミナルで `openclaw tui` を実行して、GLM-5.2 が有効になっていることを確認します。
 
-The key rule is simple: configure GLM-5.2 wherever the harness stores provider/model settings, then let Orca launch that harness in the right worktree.
+要点は単純です。ハーネスがプロバイダやモデルの設定を保存している場所で GLM-5.2 を設定し、あとは Orca にそのハーネスを正しいワークツリーで起動させます。

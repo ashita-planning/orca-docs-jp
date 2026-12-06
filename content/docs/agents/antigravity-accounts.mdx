@@ -1,33 +1,33 @@
 ---
-title: Antigravity accounts
-description: Save several agy logins and switch between them.
+title: Antigravity アカウント
+description: 複数の agy ログインを保存して切り替えます。
 ---
 
-Orca can remember more than one Antigravity CLI (`agy`) account and switch between them. Unlike [Codex](/docs/agents/codex-hot-swap), this is **switching one shared login**, not running isolated accounts side by side.
+Orca は、複数の Antigravity CLI（`agy`）のアカウントを記憶し、切り替えられます。[Codex](/docs/agents/codex-hot-swap) とは違い、これは分離されたアカウントを並べて動かすのではなく、**共有されたひとつのログインを切り替える** ものです。
 
-## Save accounts
+## アカウントを保存する [#save-accounts]
 
-1. Run `agy` in a terminal on the machine that runs your agents and complete its browser sign-in.
-1. Open **Settings → AI Provider Accounts → Antigravity** and click **Save current account**.
-1. To add another account, run `/logout` inside `agy`, sign in with the next account, click **Refresh accounts**, then **Save current account** again.
-1. Repeat for each account.
+1. エージェントを動かすマシンのターミナルで `agy` を実行し、ブラウザでのサインインを完了します。
+1. **Settings → AI Provider Accounts → Antigravity** を開き、**Save current account** をクリックします。
+1. 別のアカウントを追加するには、`agy` の中で `/logout` を実行し、次のアカウントでサインインしてから、**Refresh accounts**、続けてもう一度 **Save current account** をクリックします。
+1. アカウントごとに繰り返します。
 
-## Switch accounts
+## アカウントを切り替える [#switch-accounts]
 
-Click **Select** on a saved account. Orca writes that login into `agy`'s own credential store on this machine and checks that `agy` now reports it. New `agy` sessions use the selected account. Sessions already running may keep their previous account until restarted.
+保存したアカウントの **Select** をクリックします。Orca は、そのログインをこのマシン上の `agy` 自身の認証情報ストアに書き込み、`agy` がそのアカウントを報告することを確認します。新しい `agy` セッションは、選択したアカウントを使います。すでに動いているセッションは、再起動するまで以前のアカウントのままのことがあります。
 
-## Concurrency limits
+## 同時実行の制限 [#concurrency-limits]
 
-- `agy` keeps a single login per machine, so new Antigravity terminals on that machine all use whichever account is selected. Running sessions may keep their previous account, but you cannot pin two new sessions to two different accounts at once.
-- Saving several accounts does not give you parallel, isolated identities, and Orca does not pool quota across them.
-- The Antigravity usage meter reflects the account currently signed in to `agy` (via `agy -p /usage`). Select another account and refresh usage to see its quota.
+- `agy` はマシンごとにひとつのログインしか持たないため、そのマシン上の新しい Antigravity のターミナルは、どれも選択中のアカウントを使います。動いているセッションは以前のアカウントのままのことがありますが、2 つの新しいセッションを、同時に 2 つの別々のアカウントに固定することはできません。
+- 複数のアカウントを保存しても、並列で分離された ID が手に入るわけではなく、Orca がそれらの間でクォータをまとめることもありません。
+- Antigravity の使用量メーターには、現在 `agy` にサインインしているアカウント（`agy -p /usage` 経由）の値が表示されます。別のアカウントを選んで使用量を更新すると、そちらのクォータが見られます。
 
-## Antigravity chats
+## Antigravity のチャット [#antigravity-chats]
 
-Antigravity in [Chat UI](/docs/agents/native-chat) uses its own sign-in, separate from your `agy` account. Saved `agy` accounts do not choose which account chats use; sign chats in from the **Antigravity** chat row in the same Settings section.
+[Chat UI](/docs/agents/native-chat) の Antigravity は、`agy` のアカウントとは別の、独自のサインインを使います。保存した `agy` のアカウントが、チャットで使うアカウントを決めることはありません。チャットのサインインは、同じ Settings のセクションにある **Antigravity** のチャットの行から行ってください。
 
-## Where accounts live
+## アカウントの保管場所 [#where-accounts-live]
 
-- Accounts belong to the machine that runs `agy`. On a [Remote Orca Server](/docs/remote-servers), save and select them on that server.
-- On Windows, Orca manages the Windows `agy` login, or the `agy` login inside the WSL distro selected as the account location. Each distro keeps its own saved accounts. Start the distro before managing its accounts; Orca does not start it for you.
-- On Linux desktops, `agy` keeps its login in the system keyring (Secret Service). Orca needs `secret-tool` (from `libsecret-tools` or your distribution's equivalent) and an unlocked keyring to switch it. Hosts where the keyring can't be reached or has no default collection (for example a headless server), containers, and SSH sessions use `agy`'s credential file instead, as `agy` does.
+- アカウントは、`agy` を実行するマシンに属します。[Remote Orca Server](/docs/remote-servers) では、そのサーバー上で保存・選択してください。
+- Windows では、Orca は Windows の `agy` のログイン、またはアカウントの場所として選ばれた WSL ディストリビューション内の `agy` のログインを管理します。各ディストリビューションは、保存したアカウントをそれぞれ保持します。アカウントを管理する前にディストリビューションを起動しておいてください。Orca が起動することはありません。
+- Linux のデスクトップでは、`agy` はログインをシステムのキーリング（Secret Service）に保持します。切り替えるには、Orca に `secret-tool`（`libsecret-tools` またはお使いのディストリビューションで同等のもの）と、ロック解除されたキーリングが必要です。キーリングに届かない、またはデフォルトのコレクションがないホスト（たとえばヘッドレスのサーバー）、コンテナ、SSH セッションでは、`agy` と同じように、`agy` の認証情報ファイルが使われます。

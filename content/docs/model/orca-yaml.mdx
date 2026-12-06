@@ -1,15 +1,15 @@
 ---
-title: orca.yaml & .worktreeinclude
-description: Local worktree setup, terminal defaults, shared directories, and copied files.
+title: orca.yaml と .worktreeinclude
+description: ローカルのワークツリーのセットアップ、ターミナルのデフォルト、共有ディレクトリ、コピーするファイル。
 ---
 
-Put `orca.yaml` and `.worktreeinclude` at the repository root. `orca.yaml` supplies project defaults; `.worktreeinclude` lists ignored files to carry into new worktrees. Commit these configuration files so other users can use the same rules. Keep secrets in the ignored files they refer to.
+`orca.yaml` と `.worktreeinclude` は、リポジトリのルートに置きます。`orca.yaml` はプロジェクトのデフォルトを定め、`.worktreeinclude` は新しいワークツリーに持ち込む、gitignore 対象のファイルを列挙します。これらの設定ファイルはコミットして、他のユーザーも同じルールを使えるようにしてください。機密情報は、ファイルが参照する gitignore 対象のファイルの中に置きます。
 
-This reference covers **local Git worktrees**. [Folder workspaces](/docs/model/worktrees#multi-repo-project-groups--folder-workspaces) do not create a Git checkout or run these copy/share steps. For other execution targets, see [Ways to run Orca](/docs/ways-to-run).
+このリファレンスが扱うのは **ローカルの Git ワークツリー** です。[フォルダワークスペース](/docs/model/worktrees#multi-repo-project-groups--folder-workspaces)は Git のチェックアウトを作らず、ここにあるコピーや共有の手順も実行しません。他の実行先については、[Orca の実行方法](/docs/ways-to-run)を参照してください。
 
-## Example
+## 例 [#example]
 
-For a project that uses pnpm, this installs dependencies during setup and opens an agent tab and a Git status tab:
+pnpm を使うプロジェクトで、セットアップ時に依存関係をインストールし、エージェントのタブと Git status のタブを開く例です。
 
 ```yaml
 scripts:
@@ -27,106 +27,106 @@ worktree:
     - .cache
 ```
 
-The `.cache` directory must already exist and be gitignored in the primary checkout. The first tab deliberately has no command: when the desktop create composer launches an agent, its startup takes precedence over the first tab's configured command.
+`.cache` ディレクトリは、プライマリのチェックアウトにすでに存在し、gitignore されている必要があります。最初のタブにあえてコマンドを指定していないのは、デスクトップの作成コンポーザーがエージェントを起動するとき、その起動が、最初のタブに設定されたコマンドより優先されるためです。
 
-## Accepted keys and defaults
+## 使えるキーとデフォルト [#accepted-keys-and-defaults]
 
-All keys are optional. Script, title, command, and path values must be strings; Orca trims them and drops empty or oversized values. Invalid fields are skipped while valid siblings still apply. Unknown keys do not configure additional behavior.
+キーはすべて省略できます。スクリプト、タイトル、コマンド、パスの値は文字列でなければならず、Orca は前後の空白を取り除き、空の値や大きすぎる値を捨てます。無効なフィールドはスキップされ、有効な兄弟フィールドは引き続き適用されます。未知のキーが追加の動作を設定することはありません。
 
-| Key                          | Accepted value                                                                                                                                                                                        | When omitted                                                                  |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `scripts.setup`              | Nonempty script string, including a YAML block scalar (`\|`). Runs in the new worktree when setup is enabled.                                                                                         | No project setup script.                                                      |
-| `scripts.archive`            | Nonempty script string. Runs in the worktree before archive/removal when hooks are enabled.                                                                                                           | No project archive script.                                                    |
-| `setupAgentStartupPolicy`    | Exactly `start-immediately` or `wait-for-setup`.                                                                                                                                                      | `start-immediately`; a local **wait** setting still takes precedence.         |
-| `issueCommand`               | Nonempty command template for linked GitHub/GitLab items in the create composer.                                                                                                                      | No project template; the composer can still supply its built-in agent prompt. |
-| `defaultTabs`                | List of mappings with optional `title`, `command`, and `color`. At least one valid field is required per entry. `color` accepts `#RGB` or `#RRGGBB`.                                                  | Normal initial terminal behavior.                                             |
-| `worktree.sharedDirectories` | List of repository-relative directory paths. Only existing, gitignored directories are shared.                                                                                                        | Only the user's Settings shared paths apply.                                  |
-| `environmentRecipes`         | List of per-workspace environment recipes. See [Cloud VMs](/docs/ways-to-run#4-cloud-vms-per-workspace-environments) and the `orca-per-workspace-env` skill for recipe fields and lifecycle commands. | No project recipes.                                                           |
+| キー                         | 使える値                                                                                                                                                                                                         | 省略した場合                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `scripts.setup`              | 空でないスクリプト文字列（YAML のブロックスカラー（`\|`）を含む）。セットアップが有効なとき、新しいワークツリーの中で実行されます。                                                                              | プロジェクトのセットアップスクリプトなし。                                    |
+| `scripts.archive`            | 空でないスクリプト文字列。フックが有効なとき、アーカイブや削除の前にワークツリーの中で実行されます。                                                                                                              | プロジェクトのアーカイブスクリプトなし。                                      |
+| `setupAgentStartupPolicy`    | `start-immediately` または `wait-for-setup` のどちらか。                                                                                                                                                         | `start-immediately`。ローカルの **wait** 設定がある場合は、そちらが優先されます。 |
+| `issueCommand`               | 作成コンポーザーで、リンクした GitHub / GitLab の項目に使う、空でないコマンドテンプレート。                                                                                                                      | プロジェクトのテンプレートなし。コンポーザーは内蔵のエージェント用プロンプトを提供できます。 |
+| `defaultTabs`                | 任意の `title`、`command`、`color` を持つマッピングのリスト。各エントリには、有効なフィールドが少なくとも 1 つ必要です。`color` は `#RGB` または `#RRGGBB`。                                                    | 通常の初期ターミナルの動作。                                                  |
+| `worktree.sharedDirectories` | リポジトリからの相対ディレクトリパスのリスト。存在し、かつ gitignore されているディレクトリだけが共有されます。                                                                                                  | ユーザーの Settings の共有パスだけが適用されます。                            |
+| `environmentRecipes`         | ワークスペースごとの環境レシピのリスト。レシピのフィールドとライフサイクルコマンドについては、[クラウド VM](/docs/ways-to-run#4-cloud-vms-per-workspace-environments)と `orca-per-workspace-env` スキルを参照してください。 | プロジェクトのレシピなし。                                                    |
 
-`scripts` and `worktree` must be mappings; `defaultTabs`, `environmentRecipes`, and `sharedDirectories` must be lists. `setupRunPolicy` and `commandSourcePolicy` are **Settings values**, not accepted `orca.yaml` keys.
+`scripts` と `worktree` はマッピング、`defaultTabs`、`environmentRecipes`、`sharedDirectories` はリストでなければなりません。`setupRunPolicy` と `commandSourcePolicy` は **Settings の値** であり、`orca.yaml` で使えるキーではありません。
 
-### Parse failures and limits
+### パースの失敗と上限 [#parse-failures-and-limits]
 
-**Invalid YAML or a duplicate mapping key anywhere rejects the whole file.** Orca does not keep the last duplicate value. A non-mapping root, excessive alias expansion, or an oversized file also produces no configuration. A YAML checker that accepts duplicate keys does not establish that Orca will accept the file.
+**無効な YAML や、どこかで重複したマッピングキーがあると、ファイル全体が拒否されます。** Orca は最後の重複した値を採用しません。ルートがマッピングでない場合、エイリアスの展開が多すぎる場合、ファイルが大きすぎる場合も、設定は読み込まれません。重複キーを許す YAML チェッカーを通ったからといって、Orca がそのファイルを受け付けるとは限りません。
 
-| Limit                                                                                                     | Result when exceeded                                                                                          |
-| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Whole file: 256 KiB (262,144 UTF-8 bytes) **and** 262,144 UTF-16 code units                               | Whole file rejected.                                                                                          |
-| Each string field: 64 KiB (65,536 UTF-8 bytes) **and** 65,536 UTF-16 code units, measured before trimming | Field dropped.                                                                                                |
-| `defaultTabs`: 256 input entries                                                                          | Entire tab list dropped.                                                                                      |
-| `environmentRecipes`: 256 input entries                                                                   | Entire recipe list dropped, with a recipe diagnostic.                                                         |
-| `worktree.sharedDirectories`: first 100 input entries                                                     | Later entries ignored, even if earlier entries were invalid or duplicates.                                    |
-| YAML alias expansion: parser `maxAliasCount` of 100                                                       | Whole file rejected if the parser's expansion budget is exceeded; this is not a simple count of alias tokens. |
+| 上限                                                                                                        | 超えた場合                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| ファイル全体: 256 KiB（UTF-8 で 262,144 バイト）**かつ** UTF-16 コードユニットで 262,144                      | ファイル全体が拒否されます。                                                                                    |
+| 各文字列フィールド: 64 KiB（UTF-8 で 65,536 バイト）**かつ** UTF-16 コードユニットで 65,536（トリム前に計測） | そのフィールドが捨てられます。                                                                                  |
+| `defaultTabs`: 入力エントリ 256 件                                                                          | タブのリスト全体が捨てられます。                                                                                |
+| `environmentRecipes`: 入力エントリ 256 件                                                                   | レシピのリスト全体が捨てられ、レシピの診断メッセージが出ます。                                                  |
+| `worktree.sharedDirectories`: 先頭 100 件までの入力エントリ                                                 | それより後のエントリは、前のエントリが無効や重複であっても無視されます。                                        |
+| YAML のエイリアス展開: パーサーの `maxAliasCount` は 100                                                    | パーサーの展開予算を超えるとファイル全体が拒否されます。これはエイリアストークンの単純な個数ではありません。 |
 
-## Which checkout supplies the configuration?
+## どのチェックアウトが設定を提供するか [#which-checkout-supplies-the-configuration]
 
-The **primary checkout** is the repository folder registered in Orca. It may be on a different branch from the new worktree.
+**プライマリのチェックアウト** とは、Orca に登録されたリポジトリのフォルダです。新しいワークツリーとは別のブランチにいることもあります。
 
-| Configuration                                         | Read from                                                                                    |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Setup script, setup startup policy, and `defaultTabs` | The **new worktree's** `orca.yaml`.                                                          |
-| Shared directory rules and their source directories   | The **primary checkout's** `orca.yaml` and filesystem.                                       |
-| Copy rules and their source files                     | The **primary checkout's** `.worktreeinclude` and filesystem.                                |
-| Archive script                                        | The **primary checkout's** `orca.yaml`, executed with the worktree as its working directory. |
-| Issue command                                         | The **primary checkout's** `.orca/issue-command`, then its `orca.yaml`.                      |
+| 設定                                                     | 読み込み元                                                                                   |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| セットアップスクリプト、セットアップ時の起動ポリシー、`defaultTabs` | **新しいワークツリー** の `orca.yaml`。                                              |
+| 共有ディレクトリのルールと、そのソースのディレクトリ     | **プライマリのチェックアウト** の `orca.yaml` とファイルシステム。                           |
+| コピーのルールと、そのソースのファイル                   | **プライマリのチェックアウト** の `.worktreeinclude` とファイルシステム。                    |
+| アーカイブスクリプト                                     | **プライマリのチェックアウト** の `orca.yaml`。ワークツリーを作業ディレクトリとして実行されます。 |
+| issue コマンド                                           | **プライマリのチェックアウト** の `.orca/issue-command`、次にその `orca.yaml`。              |
 
-Changing a feature branch's `.worktreeinclude` or shared-directory list does not update the primary checkout. Before creating another worktree, make sure the primary checkout has the intended rules and the ignored source paths. Setup and tab defaults instead follow the revision checked out in the new worktree. These defaults are applied during creation; they do not synchronize existing tabs or files.
+フィーチャーブランチの `.worktreeinclude` や共有ディレクトリのリストを変更しても、プライマリのチェックアウトは更新されません。別のワークツリーを作る前に、意図したルールと、gitignore 対象のソースのパスが、プライマリのチェックアウトにあることを確認してください。一方、セットアップとタブのデフォルトは、新しいワークツリーにチェックアウトされているリビジョンに従います。これらのデフォルトは作成時に適用されるもので、既存のタブやファイルとは同期されません。
 
-## Setup, archive, and command selection
+## セットアップ、アーカイブ、コマンドの選択 [#setup-archive-and-command-selection]
 
-In **Settings → Repository**, setup can run automatically, ask each time, or be skipped by default. A new repository defaults to running setup. The [CLI](/docs/cli/reference#worktrees) accepts `--setup run|skip|inherit`; `inherit` follows that Settings policy. A valid file does not bypass Orca's command approval.
+**Settings → Repository** では、セットアップを自動で実行する、毎回確認する、デフォルトでスキップする、のいずれかにできます。新しいリポジトリは、セットアップを実行するのがデフォルトです。[CLI](/docs/cli/reference#worktrees) は `--setup run|skip|inherit` を受け付け、`inherit` はその Settings のポリシーに従います。有効なファイルがあっても、Orca のコマンドの承認は回避されません。
 
-**Command source & orca.yaml** controls setup and archive scripts:
+**Command source & orca.yaml** は、セットアップとアーカイブのスクリプトを制御します。
 
-| Settings choice                    | Scripts used                                    |
-| ---------------------------------- | ----------------------------------------------- |
-| **orca.yaml only** (`shared-only`) | Only the YAML hook; a local hook is ignored.    |
-| **Local only** (`local-only`)      | Only the local hook; the YAML hook is ignored.  |
-| **Run both** (`run-both`)          | YAML first, then local, joined into one script. |
+| Settings での選択                  | 使われるスクリプト                                         |
+| ---------------------------------- | ---------------------------------------------------------- |
+| **orca.yaml only**（`shared-only`） | YAML のフックだけ。ローカルのフックは無視されます。        |
+| **Local only**（`local-only`）      | ローカルのフックだけ。YAML のフックは無視されます。        |
+| **Run both**（`run-both`）          | YAML が先、次にローカル。ひとつのスクリプトに連結されます。 |
 
-When no source choice is saved, a nonempty local hook selects **Local only** for that hook; otherwise Orca uses **orca.yaml only**. Shared directories are independent of this command-source choice.
+ソースの選択が保存されていない場合、空でないローカルのフックがあれば、そのフックについては **Local only** が選ばれます。なければ Orca は **orca.yaml only** を使います。共有ディレクトリは、このコマンドソースの選択とは独立しています。
 
-Setup runs in a **Setup** terminal. On macOS/Linux, Orca writes a Bash runner with `set -e`; supported shell options on a leading `#!` line are replayed. On native Windows, the runner uses `.cmd` syntax and calls each nonempty line, stopping on failure. A leading POSIX-shell `#!` line opts into Bash only when Git Bash is configured and available; otherwise the `.cmd` runner refuses the script before running any commands. Choosing PowerShell as the terminal does not turn a setup script into PowerShell code.
+セットアップは **Setup** ターミナルで実行されます。macOS / Linux では、Orca は `set -e` つきの Bash ランナーを書き出し、先頭の `#!` 行にあるサポート対象のシェルオプションは再現されます。ネイティブの Windows では、ランナーは `.cmd` の構文を使い、空でない各行を呼び出して、失敗した時点で止まります。先頭が POSIX シェルの `#!` 行の場合は、Git Bash が設定されていて使えるときに限って Bash が選ばれます。そうでなければ、`.cmd` ランナーはコマンドを実行する前にそのスクリプトを拒否します。ターミナルに PowerShell を選んでも、セットアップスクリプトが PowerShell のコードになるわけではありません。
 
-The setup runner receives:
+セットアップのランナーには、次の変数が渡されます。
 
-| Variable                                  | Value                                                             |
-| ----------------------------------------- | ----------------------------------------------------------------- |
-| `ORCA_ROOT_PATH`                          | Primary checkout path.                                            |
-| `ORCA_WORKTREE_PATH`                      | New worktree path.                                                |
-| `ORCA_WORKSPACE_NAME`                     | Worktree directory basename, rather than a renamed display title. |
-| `CONDUCTOR_ROOT_PATH`, `GHOSTX_ROOT_PATH` | Compatibility aliases for `ORCA_ROOT_PATH`.                       |
+| 変数                                      | 値                                                                  |
+| ----------------------------------------- | ------------------------------------------------------------------- |
+| `ORCA_ROOT_PATH`                          | プライマリのチェックアウトのパス。                                  |
+| `ORCA_WORKTREE_PATH`                      | 新しいワークツリーのパス。                                          |
+| `ORCA_WORKSPACE_NAME`                     | ワークツリーのディレクトリのベース名。変更後の表示名ではありません。 |
+| `CONDUCTOR_ROOT_PATH`, `GHOSTX_ROOT_PATH` | `ORCA_ROOT_PATH` の互換用のエイリアス。                             |
 
-Paths and shell syntax differ by platform. Use `$ORCA_WORKTREE_PATH` in Bash and `%ORCA_WORKTREE_PATH%` in `.cmd` scripts. `wait-for-setup` waits for successful setup before agent startup; either the YAML or local wait setting enables it. This controls startup order, not whether setup runs.
+パスとシェルの構文はプラットフォームによって違います。Bash では `$ORCA_WORKTREE_PATH`、`.cmd` のスクリプトでは `%ORCA_WORKTREE_PATH%` を使ってください。`wait-for-setup` は、エージェントの起動前にセットアップの成功を待ちます。YAML とローカルのどちらの wait 設定でも有効になります。これが制御するのは起動の順序であり、セットアップを実行するかどうかではありません。
 
-Archive hooks run before local removal; the CLI requires `--run-hooks` to enable them. A failed archive hook blocks removal unless the caller explicitly accepts that failure.
+アーカイブのフックは、ローカルでの削除の前に実行されます。CLI では、有効にするために `--run-hooks` が必要です。アーカイブのフックが失敗すると、呼び出し側がその失敗を明示的に受け入れない限り、削除はブロックされます。
 
-### Terminal defaults and issue commands
+### ターミナルのデフォルトと issue コマンド [#terminal-defaults-and-issue-commands]
 
-`defaultTabs` creates terminal tabs once for the new worktree. Titles and colors still apply when commands are skipped. Tab commands follow the setup run decision and are suppressed by **Local only** (using the setup command-source policy).
+`defaultTabs` は、新しいワークツリーに対して一度だけターミナルのタブを作ります。コマンドがスキップされる場合でも、タイトルと色は適用されます。タブのコマンドはセットアップの実行判断に従い、**Local only**（セットアップのコマンドソースのポリシーを使用）では抑制されます。
 
-In the **desktop create composer**, an agent/startup command takes the first template tab, so the **first tab's template command is not run**. Reserve that tab for the agent and put other commands in later tabs. Local CLI creation with `--agent` instead creates a separate startup terminal alongside the configured tabs; every allowed template command can run. Tab commands do not wait for setup to finish, so a command that needs installed dependencies should be run after setup completes. The example's Git status command does not depend on the install.
+**デスクトップの作成コンポーザー** では、エージェントや起動コマンドが最初のテンプレートのタブを使うため、**最初のタブのテンプレートのコマンドは実行されません**。そのタブはエージェント用に空けておき、他のコマンドは後ろのタブに置いてください。一方、`--agent` を付けたローカルの CLI での作成では、設定されたタブとは別に、起動用のターミナルが作られます。許可されたテンプレートのコマンドはすべて実行できます。タブのコマンドはセットアップの完了を待たないので、インストール済みの依存関係が必要なコマンドは、セットアップの完了後に実行してください。例の Git status のコマンドは、インストールに依存しません。
 
-`issueCommand` has its own override: nonempty `.orca/issue-command` content wins over YAML. Clearing that local file restores the shared template. This is separate from the setup/archive command-source choice. Templates support `{{artifact_url}}` for the linked item's URL and legacy `{{issue}}` for its number; the composer decides whether to use the template. Shared YAML commands use Orca's approval flow, which can reuse saved trust; local overrides are treated as user-authored and do not trigger that shared-command prompt.
+`issueCommand` には独自の上書きがあり、空でない `.orca/issue-command` の内容は YAML より優先されます。そのローカルファイルを空にすると、共有のテンプレートが復活します。これは、セットアップとアーカイブのコマンドソースの選択とは別です。テンプレートでは、リンクした項目の URL を表す `{{artifact_url}}`、およびその番号を表す従来の `{{issue}}` が使えます。テンプレートを使うかどうかはコンポーザーが決めます。共有の YAML のコマンドは Orca の承認フローを通り、保存された信頼を再利用できます。ローカルの上書きはユーザーが書いたものとして扱われ、共有コマンドの確認は出ません。
 
 ```yaml
 issueCommand: |
   echo "Linked item: {{artifact_url}}"
 ```
 
-## Sharing versus copying ignored paths
+## gitignore 対象のパスを共有するかコピーするか [#sharing-versus-copying-ignored-paths]
 
-All three mechanisms take paths relative to the primary checkout and preserve an existing destination. Settings paths are applied first, then YAML shared directories, then include copies. A path already present through sharing is not copied again.
+3 つの仕組みはいずれも、プライマリのチェックアウトからの相対パスを受け取り、すでにある宛先を保持します。適用順は、Settings のパス、YAML の共有ディレクトリ、include のコピーです。共有によってすでに存在するパスは、再度コピーされません。
 
-| Mechanism                                         | Source entries                                                                                  | Result in a new local worktree                                                                                                                  |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Settings → Repository → Worktree Shared Paths** | Personal repository setting; existing files or directories.                                     | APFS clone-copy on macOS when available; otherwise a link. A clone has independent contents, while a link shares edits.                         |
-| `worktree.sharedDirectories`                      | Existing, **gitignored directories** listed in the primary `orca.yaml`. Adds to Settings paths. | Always a link to the primary directory, including on APFS. Windows tries a directory junction before a symlink. Edits affect the shared source. |
-| `.worktreeinclude`                                | Existing, **gitignored files or directories** listed in the primary checkout.                   | Private copy, using APFS clone-copy when available and ordinary copying otherwise. It never falls back to a shared link.                        |
+| 仕組み                                            | ソースのエントリ                                                                                      | 新しいローカルのワークツリーでの結果                                                                                                                                          |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Settings → Repository → Worktree Shared Paths** | 個人のリポジトリ設定。存在するファイルまたはディレクトリ。                                            | macOS では可能なら APFS のクローンコピー、そうでなければリンク。クローンは内容が独立し、リンクは編集を共有します。                                                           |
+| `worktree.sharedDirectories`                      | プライマリの `orca.yaml` に列挙された、存在し **gitignore された ディレクトリ**。Settings のパスに追加されます。 | 常にプライマリのディレクトリへのリンク（APFS でも同じ）。Windows ではシンボリックリンクの前にディレクトリジャンクションを試します。編集は共有されたソースに影響します。 |
+| `.worktreeinclude`                                | プライマリのチェックアウトに列挙された、存在し **gitignore された ファイルまたはディレクトリ**。     | 非公開のコピー。可能なら APFS のクローンコピー、そうでなければ通常のコピー。共有リンクにフォールバックすることはありません。                                                |
 
-YAML shared paths normalize backslashes to `/`, remove a leading `./` and trailing `/`, and deduplicate. Absolute paths, drive-prefixed paths, empty path segments, `.`/`..` segments, and any `.git` segment are rejected. A file, missing directory, or non-ignored directory is skipped.
+YAML の共有パスは、バックスラッシュを `/` に正規化し、先頭の `./` と末尾の `/` を取り除き、重複を除きます。絶対パス、ドライブ名つきのパス、空のパスセグメント、`.` / `..` のセグメント、`.git` のセグメントは拒否されます。ファイル、存在しないディレクトリ、gitignore されていないディレクトリはスキップされます。
 
-### .worktreeinclude format and copy budget
+### .worktreeinclude の形式とコピーの予算 [#worktreeinclude-format-and-copy-budget]
 
 ```text
 # .worktreeinclude
@@ -135,17 +135,17 @@ YAML shared paths normalize backslashes to `/`, remove a leading `./` and traili
 .vscode/settings.json
 ```
 
-Use **one literal path per line**, anchored to the repository root. Blank lines and lines starting with `#` are ignored; inline comments are not stripped. Backslashes, a leading `./`, and trailing `/` are normalized and duplicates are removed. Glob patterns containing `*` or `?` and negation starting with `!` are skipped. Use relative paths without traversal or `.git`; only existing, gitignored entries are copied. The include file must be a regular file no larger than 256 KiB; Orca considers at most 1,000 valid literal path candidates.
+**1 行に 1 つのリテラルなパス** を、リポジトリのルートを起点に書きます。空行と `#` で始まる行は無視され、行末のコメントは取り除かれません。バックスラッシュ、先頭の `./`、末尾の `/` は正規化され、重複は除かれます。`*` や `?` を含むグロブパターンと、`!` で始まる否定はスキップされます。トラバーサルや `.git` を含まない相対パスを使ってください。コピーされるのは、存在し、gitignore されているエントリだけです。include ファイルは 256 KiB 以下の通常のファイルである必要があり、Orca が対象とする有効なリテラルパスの候補は最大 1,000 件です。
 
-Ordinary include copying is limited to **2 GiB total file bytes and 50,000 filesystem entries** per new worktree, measured before copying. APFS clones do not consume the byte budget, but still consume the entry budget; a fallback to ordinary copying must fit the byte budget. An entry that exceeds the remaining budget is skipped and creation reports a warning. Earlier refused entries can also exhaust the bounded sizing walk, leaving later entries unmeasured. These are admission limits, not quotas against files growing during copying.
+通常の include のコピーは、新しいワークツリーあたり、コピー前に計測した **ファイルの合計 2 GiB、ファイルシステムのエントリ 50,000 件** までに制限されます。APFS のクローンはバイト数の予算を消費しませんが、エントリ数の予算は消費します。通常のコピーへフォールバックした場合は、バイト数の予算に収まる必要があります。残りの予算を超えるエントリはスキップされ、作成時に警告が出ます。先に拒否されたエントリのせいで、サイズ計測の走査が上限に達し、後ろのエントリが計測されないこともあります。これらは受け入れの上限であり、コピー中にファイルが大きくなることに対する割り当てではありません。
 
-Copying a top-level source symlink uses its target's contents. Nested symlinks remain links, so editing through one can still affect its referent. Large dependency trees usually belong in setup or deliberate sharing rather than `.worktreeinclude`.
+最上位のソースがシンボリックリンクの場合は、リンク先の内容がコピーされます。入れ子のシンボリックリンクはリンクのまま残るため、それを通して編集すると、参照先に影響することがあります。大きな依存関係のツリーは、通常は `.worktreeinclude` ではなく、セットアップや意図的な共有で扱います。
 
-## When configuration appears to do nothing
+## 設定が何も効いていないように見えるとき [#when-configuration-appears-to-do-nothing]
 
-1. Check the correct checkout from the table above, the exact key spelling, value type, duplicate keys, and limits. A parser failure can disable setup, tabs, and shared directories together.
-1. Check setup's run policy, command-source choice, approval, and first-tab startup behavior. `--setup run` changes the run decision; it does not override **Local only**.
-1. Check that source paths exist in the primary checkout and are directories for `sharedDirectories`. Verify ignored status there with `git check-ignore -- path/to/entry`; tracked or unignored paths do not qualify for YAML sharing or include copying.
-1. Check for an existing destination or a copy-budget warning. Missing shared directories are skipped without a warning; not every skipped field/path has a visible error. Absence of a warning does not prove acceptance.
+1. 上の表で正しいチェックアウトを見ているか、キーの綴り、値の型、重複キー、上限を確認します。パースの失敗は、セットアップ、タブ、共有ディレクトリをまとめて無効にすることがあります。
+1. セットアップの実行ポリシー、コマンドソースの選択、承認、最初のタブの起動動作を確認します。`--setup run` が変えるのは実行の判断であり、**Local only** は上書きしません。
+1. ソースのパスがプライマリのチェックアウトに存在し、`sharedDirectories` ではそれがディレクトリであることを確認します。gitignore の状態は、そこで `git check-ignore -- path/to/entry` を使って確かめます。追跡されているパスや gitignore されていないパスは、YAML の共有や include のコピーの対象になりません。
+1. すでにある宛先や、コピーの予算の警告がないか確認します。存在しない共有ディレクトリは警告なしにスキップされ、スキップされたすべてのフィールドやパスに目に見えるエラーが出るわけではありません。警告がないことは、受け入れられた証拠にはなりません。
 
-See [Worktrees](/docs/model/worktrees#shared-directories--gitignored-files) for the creation flow and [Settings](/docs/settings#repository) for repository preferences.
+作成の流れについては[ワークツリー](/docs/model/worktrees#shared-directories--gitignored-files)、リポジトリの設定については[設定](/docs/settings#repository)を参照してください。

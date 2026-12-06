@@ -1,53 +1,53 @@
 ---
-title: Tabs, panes & split layouts
-description: Drag-to-split panes, tab groups, and pinned boundaries.
+title: タブ、ペイン、分割レイアウト
+description: ドラッグで分割するペイン、タブグループ、固定された境界。
 ---
 
 import { ImagePlaceholder } from '@/components/docs/prose'
 
-Orca's pane system is designed for watching multiple agents work without losing context. Tabs group into panes; panes split into layouts.
+Orca のペインの仕組みは、文脈を見失わずに複数のエージェントの作業を見守れるように作られています。タブはペインにまとまり、ペインは分割してレイアウトになります。
 
 <ImagePlaceholder
   src="/docs/tab-split.gif"
-  caption="Drag a tab to a pane edge to split — terminals, diffs, and browser tabs side by side"
+  caption="タブをペインの端にドラッグして分割します。ターミナル、差分、ブラウザのタブを並べて表示できます"
 />
 
-## Tabs
+## タブ [#tabs]
 
-Each tab holds one thing: a terminal, an editor buffer, a browser, a diff, a PR. Tabs live inside a **tab group**.
+ひとつのタブには、ターミナル、エディタのバッファ、ブラウザ、差分、PR のいずれか 1 つが入ります。タブは **タブグループ** の中にあります。
 
-- Drag a tab up-down within a group to reorder.
-- Drag a tab onto another group to move it.
-- Close every editor file tab in the active worktree with `Cmd+Option+W` on macOS or `Ctrl+Alt+W` on Windows / Linux.
-- An active-tab color bar marks which pane is focused.
+- グループ内でタブを上下にドラッグすると、順番を入れ替えられます。
+- 別のグループにタブをドラッグすると、移動できます。
+- アクティブなワークツリーのエディタのファイルタブをすべて閉じるには、macOS では `Cmd+Option+W`、Windows / Linux では `Ctrl+Alt+W` を押します。
+- アクティブなタブの色のバーが、フォーカスのあるペインを示します。
 
-### Switching tabs
+### タブの切り替え [#switching-tabs]
 
-Default chords on **new installs**:
+**新規インストール** でのデフォルトのキーの組み合わせです。
 
-| Action                          | macOS                           | Linux / Windows                 |
-| ------------------------------- | ------------------------------- | ------------------------------- |
-| Next / previous tab (all types) | `Cmd+Shift+]` / `Cmd+Shift+[`   | `Ctrl+Shift+]` / `Ctrl+Shift+[` |
-| Next / previous tab (same type) | `Cmd+Option+]` / `Cmd+Option+[` | `Ctrl+Alt+]` / `Ctrl+Alt+[`     |
-| Previous recent tab             | `Ctrl+Tab`                      | `Ctrl+Tab`                      |
+| 操作                         | macOS                           | Linux / Windows                 |
+| ---------------------------- | ------------------------------- | ------------------------------- |
+| 次 / 前のタブ（すべての種類） | `Cmd+Shift+]` / `Cmd+Shift+[`   | `Ctrl+Shift+]` / `Ctrl+Shift+[` |
+| 次 / 前のタブ（同じ種類）    | `Cmd+Option+]` / `Cmd+Option+[` | `Ctrl+Alt+]` / `Ctrl+Alt+[`     |
+| 直前に使ったタブ             | `Ctrl+Tab`                      | `Ctrl+Tab`                      |
 
-Remap under [Settings → Shortcuts](/docs/settings). Existing installs keep customized overrides in `~/.orca/keybindings.json`.
+[Settings → Shortcuts](/docs/settings) で割り当てを変更できます。既存のインストールでは、カスタマイズした上書きが `~/.orca/keybindings.json` に残ります。
 
-## Split panes
+## ペインの分割 [#split-panes]
 
-Drag a tab to the edge of a pane to create a split:
+タブをペインの端へドラッグすると、分割されます。
 
-- **Right edge** — splits left/right (horizontal split).
-- **Bottom edge** — splits top/bottom (vertical split).
+- **右端** — 左右に分割します（水平分割）。
+- **下端** — 上下に分割します（垂直分割）。
 
-Splits nest. You can have an agent terminal on the left, a diff view on the top-right, and a browser tab on the bottom-right — all at once.
+分割は入れ子にできます。左にエージェントのターミナル、右上に差分表示、右下にブラウザのタブを、同時に置くこともできます。
 
-Terminal tabs can also split inside the tab. Use the terminal tab menu for **Split terminal right** or **Split terminal down**, or use the split button in the active terminal pane header for a right split.
+ターミナルのタブは、タブの中でも分割できます。ターミナルのタブメニューの **Split terminal right** または **Split terminal down** を使うか、アクティブなターミナルペインのヘッダーにある分割ボタンで、右に分割します。
 
-## Pinned boundaries
+## 固定された境界 [#pinned-boundaries]
 
-Pane boundaries stay where you put them. Resizing the window doesn't shuffle your layout; boundary positions are saved per worktree.
+ペインの境界は、置いた場所に留まります。ウィンドウのサイズを変えてもレイアウトは崩れず、境界の位置はワークツリーごとに保存されます。
 
-## Tab groups across worktrees
+## ワークツリーをまたぐタブグループ [#tab-groups-across-worktrees]
 
-Each worktree owns its own tab layout. Switching worktrees swaps the entire pane tree — your browser tab, terminal, and diff reappear exactly as you left them.
+ワークツリーはそれぞれ、自分のタブのレイアウトを持ちます。ワークツリーを切り替えると、ペインのツリー全体が入れ替わり、ブラウザのタブ、ターミナル、差分が、離れたときのままの状態で戻ってきます。

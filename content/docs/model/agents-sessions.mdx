@@ -1,81 +1,80 @@
 ---
-title: Agents & sessions
-description: State dots, restart chips, and the lifecycle of an agent session.
+title: エージェントとセッション
+description: 状態ドット、再起動チップ、エージェントセッションのライフサイクル。
 ---
 
 import { Callout } from '@/components/docs/prose'
 
-An **agent session** is one CLI agent running in one terminal in one worktree. Orca tracks its lifecycle so you always know which sessions are working and which are idle — without you having to click into each tab to check.
+**エージェントセッション** とは、ひとつのワークツリーの、ひとつのターミナルで動いている、ひとつの CLI エージェントのことです。Orca はそのライフサイクルを追跡するので、タブをひとつずつクリックして確かめなくても、どのセッションが作業中で、どれがアイドルなのかがいつでも分かります。
 
-## State indicators
+## 状態の表示 [#state-indicators]
 
-Agent tabs and worktree rows use shared status glyphs:
+エージェントのタブとワークツリーの行は、共通の状態アイコンを使います。
 
-- **Spinner** — working
-- **Amber question mark** — waiting on you (permission / needs input); sidebar “Needs You” counts use the same glyph
-- **Emerald check** (dashboard) or **emerald dot** (sidebar) — done / quiet active
-- **Red dot** — blocked, interrupted, or failed
-- **Gray dot** — idle
-- **No indicator** — plain shell, not a recognized agent CLI
+- **スピナー** — 作業中
+- **琥珀色のクエスチョンマーク** — あなたの応答待ち（権限の確認、入力が必要）。サイドバーの “Needs You” の件数も同じアイコンを使います
+- **エメラルド色のチェック**（ダッシュボード）または **エメラルド色のドット**（サイドバー）— 完了 / 静かにアクティブ
+- **赤いドット** — ブロック、中断、または失敗
+- **灰色のドット** — アイドル
+- **表示なし** — 通常のシェルで、Orca が認識するエージェントの CLI ではない
 
-State is detected from the terminal's OSC title sequence and agent hooks, which Claude Code, Codex, and several other agents emit.
+状態は、ターミナルの OSC タイトルシーケンスと、エージェントのフックから検出されます。Claude Code、Codex、その他いくつかのエージェントがこれを出力します。
 
-## Agent dashboard
+## エージェントダッシュボード [#agent-dashboard]
 
-The Agent Dashboard is an experiment that is no longer offered to new users. If you already turned it on, Orca shows an **Agent Dashboard** entry in the left sidebar: a kanban of agents across worktrees. Its switch stays under **Settings → Experimental → Agent Dashboard** while it is on. If you turn it off, the switch is gone the next time you open Settings.
+Agent Dashboard は実験的な機能で、新しいユーザーには提供されなくなりました。すでにオンにしている場合、Orca は左サイドバーに **Agent Dashboard** の項目を表示します。これは、ワークツリーをまたいだエージェントのカンバンです。オンの間は、そのスイッチが **Settings → Experimental → Agent Dashboard** に残ります。オフにすると、次に Settings を開いたときにスイッチはなくなります。
 
-You can assign a keyboard shortcut to **Toggle Agent Dashboard** under [Settings → Shortcuts](/docs/settings#shortcuts). It has no default binding, and works while a terminal, editor, or browser tab has focus.
+**Toggle Agent Dashboard** には、[Settings → Shortcuts](/docs/settings#shortcuts) でキーボードショートカットを割り当てられます。デフォルトの割り当てはなく、ターミナル、エディタ、ブラウザのタブにフォーカスがあるときも動作します。
 
-### Columns
+### 列 [#columns]
 
-- **Needs You** — waiting on a permission or question
-- **Working** — actively running
-- **Done** — finished sessions you may still want to review
-- **Idle** — quiet agents that have not reported completion for about 30 minutes. **Hidden by default** on the board; enable **Show idle agents** from the dashboard **board settings** control (gear) on the in-window or pop-out surface — not from global Experimental settings. In-window and pop-out stay in sync.
+- **Needs You** — 権限の確認や質問を待っている
+- **Working** — 実行中
+- **Done** — 完了したセッション。まだ見直したいかもしれないもの
+- **Idle** — 約 30 分間、完了を報告していない静かなエージェント。ボードでは **デフォルトで非表示** です。表示するには、ダッシュボードの **board settings** コントロール（歯車）の **Show idle agents** を有効にします（ウィンドウ内表示でもポップアウトでも可）。グローバルの Experimental の設定からではありません。ウィンドウ内表示とポップアウトは同期します。
 
-Dashboard cards show a host badge for SSH workspaces and paired [Remote Orca Servers](/docs/remote-servers). Hover or focus the badge to see the saved host name, such as **SSH host · devbox** or **Remote Orca host · build-host**. Local workspaces do not show a host badge.
+ダッシュボードのカードには、SSH ワークスペースとペアリングした [Remote Orca Server](/docs/remote-servers) に、ホストのバッジが表示されます。バッジにホバーまたはフォーカスすると、**SSH host · devbox** や **Remote Orca host · build-host** のような、保存されたホスト名が見られます。ローカルのワークスペースにはホストのバッジは表示されません。
 
-### Open as
+### 表示方法 [#open-as]
 
-**In-window** board beside the sidebar, or **Pop-out** in a separate window.
+サイドバーの横の **In-window** のボード、または別ウィンドウの **Pop-out** で開けます。
 
-### Search and filters
+### 検索とフィルタ [#search-and-filters]
 
-The board toolbar includes:
+ボードのツールバーには、次のものがあります。
 
-- **Search** — worktree, project, or agent name (result count shows when a query or filter is active)
-- **Filter** — multi-select **Project**, **Workspace status**, and **PR / MR status** (Open, Draft, Merged, Closed, No review)
-- Removable filter chips and **Clear all filters**
+- **Search** — ワークツリー、プロジェクト、エージェントの名前（クエリやフィルタが有効なときは、結果の件数が表示されます）
+- **Filter** — **Project**、**Workspace status**、**PR / MR status**（Open、Draft、Merged、Closed、No review）の複数選択
+- 取り外せるフィルタのチップと **Clear all filters**
 
-### Cards
+### カード [#cards]
 
-- **Header** — agent icon, session **conversation name** (rename, generated title, AI Vault / agent session title, or fallback to the worktree name), state glyph
-- **Preview** — last user / agent message when available; otherwise the task summary
-- **Footer** — project icon, worktree name (when the header already shows a session name), and age; cached review state when present. Workspace status stays in the toolbar filter only — cards no longer show a per-worktree status dot.
-- **Needs You** cards tint amber (and can show the pending question summary); **Done** cards tint green; other states stay neutral so tint means “look here”
-- Click a card to open/focus that agent’s live terminal
-- Nested Codex/Claude subagents can appear as expandable children under the parent row
+- **ヘッダー** — エージェントのアイコン、セッションの **会話名**（変更した名前、自動生成されたタイトル、AI Vault / エージェントセッションのタイトル、またはワークツリー名へのフォールバック）、状態アイコン
+- **プレビュー** — 利用できる場合は、最後のユーザー / エージェントのメッセージ。なければタスクの要約
+- **フッター** — プロジェクトのアイコン、ワークツリー名（ヘッダーにすでにセッション名が出ているとき）、経過時間。キャッシュされたレビューの状態があれば、それも表示されます。ワークスペースの状態はツールバーのフィルタにだけ残り、カードにワークツリーごとの状態ドットは表示されなくなりました。
+- **Needs You** のカードは琥珀色、**Done** のカードは緑に色づきます。他の状態は無彩色のままなので、色がついていれば「ここを見て」という意味になります（Needs You のカードは、保留中の質問の要約を表示することもあります）
+- カードをクリックすると、そのエージェントのライブのターミナルが開く / フォーカスされます
+- 入れ子の Codex / Claude のサブエージェントは、親の行の下に展開できる子として表示されることがあります
 
-Worktree cards still inline agent rows with the same glyphs when the experimental board is off. If you don't see status indicators, the agent CLI in that session isn't one Orca recognizes — start it through the agent combobox rather than typing the binary by hand.
+実験的なボードがオフのときも、ワークツリーのカードには、同じアイコンでエージェントの行がインラインで表示されます。状態の表示が見当たらない場合は、そのセッションのエージェントの CLI が、Orca の認識するものではありません。バイナリを手で入力するのではなく、エージェントのコンボボックスから起動してください。
 
-## Launch defaults
+## 起動時のデフォルト [#launch-defaults]
 
-Orca launches every supported agent with its full-autonomy permission flag pre-applied — Claude with `--dangerously-skip-permissions`, Codex with `--dangerously-bypass-approvals-and-sandbox`, Gemini with `--yolo`, and the equivalent for each other agent in the picker. The intent is that the worktree itself is the sandbox: agents can do their thing without per-tool approval prompts breaking the flow.
+Orca は、サポートするすべてのエージェントを、完全な自律を許可する権限フラグを付けて起動します。Claude には `--dangerously-skip-permissions`、Codex には `--dangerously-bypass-approvals-and-sandbox`、Gemini には `--yolo`、ピッカーにある他のエージェントにも、それぞれ同等のフラグです。ワークツリー自体がサンドボックスだ、という考え方で、ツールごとの承認プロンプトに流れを途切れさせられることなく、エージェントが作業できます。
 
-If you want different defaults for an agent, open **Settings → Agents**, expand the agent's row, and edit its **launch arguments** — Orca remembers the override and applies it on every subsequent launch. A **Reset** button next to the field puts the shipped flag back if you want to revert.
+エージェントのデフォルトを変えたい場合は、**Settings → Agents** を開き、そのエージェントの行を展開して **launch arguments** を編集します。Orca は上書きを記憶し、以降の起動のたびに適用します。フィールドの横の **Reset** ボタンで、元から付いているフラグに戻せます。
 
-## Restart chip
+## 再起動チップ [#restart-chip]
 
-When an agent exits (clean or crash), the tab shows a **Restart** chip. One click rehydrates the same agent with the same working directory. Codex's restart chip also preserves the current account (see [Hot-swap Codex accounts](/docs/agents/codex-hot-swap)).
+エージェントが終了すると（正常終了でもクラッシュでも）、タブに **Restart** チップが表示されます。ワンクリックで、同じ作業ディレクトリのまま、同じエージェントが復元されます。Codex の再起動チップは、現在のアカウントも引き継ぎます（[Codex アカウントのホットスワップ](/docs/agents/codex-hot-swap)を参照）。
 
-## Session lifecycle
+## セッションのライフサイクル [#session-lifecycle]
 
-1. **Launch** — pick an agent from the combobox; Orca spawns the CLI.
-1. **Work** — OSC titles update state; terminal output scrolls with search, copy, and Ghostty theming.
-1. **Idle** — Orca detects the working→idle transition and fires an [agent-finished notification](/docs/notifications).
-1. **Exit** — the process ends; the Restart chip appears.
+1. **起動** — コンボボックスからエージェントを選ぶと、Orca が CLI を起動します。
+1. **作業** — OSC タイトルが状態を更新します。ターミナルの出力は、検索、コピー、Ghostty のテーマ付きでスクロールします。
+1. **アイドル** — Orca が作業中からアイドルへの遷移を検出し、[エージェント完了の通知](/docs/notifications)を出します。
+1. **終了** — プロセスが終了し、Restart チップが表示されます。
 
 <Callout>
-  For the exact detection rules, see the `terminal wait --for tui-idle` command in the [Orca
-  CLI](/docs/cli/overview).
+  検出の正確なルールについては、[Orca CLI](/docs/cli/overview) の `terminal wait --for tui-idle` コマンドを参照してください。
 </Callout>

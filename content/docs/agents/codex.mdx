@@ -1,55 +1,55 @@
 ---
-title: Codex in Orca
+title: Orca での Codex
 ---
 
-Codex is OpenAI's agentic CLI. Orca's Codex integration is one of the deepest in the app — usage, hot-swap, and restart all preserve account identity.
+Codex は OpenAI のエージェント型 CLI です。Orca の Codex 統合は、アプリの中でも特に深いもののひとつで、使用量、ホットスワップ、再起動のすべてでアカウントの同一性が保たれます。
 
-## Setup
+## セットアップ [#setup]
 
-1. Install Codex per OpenAI's docs.
-1. Log in from any terminal.
-1. Orca reads `~/.codex` for accounts and credentials.
+1. OpenAI のドキュメントに従って Codex をインストールします。
+1. 任意のターミナルからログインします。
+1. Orca はアカウントと認証情報を `~/.codex` から読み取ります。
 
-## Launching
+## 起動 [#launching]
 
-Pick **Codex** from the agent combobox. Orca launches `codex` with the worktree as `cwd` and routes auth through the currently selected account.
+エージェントのコンボボックスから **Codex** を選びます。Orca は、ワークツリーを `cwd` にして `codex` を起動し、現在選択中のアカウントを通して認証します。
 
-## Account hot-swap
+## アカウントのホットスワップ [#account-hot-swap]
 
-Many Codex users run multiple accounts to stretch rate limits. Orca's account switcher swaps the active account without re-login or config edits. See [Hot-swap Codex accounts](/docs/agents/codex-hot-swap).
+レート制限を引き延ばすために、複数のアカウントで Codex を使う人は少なくありません。Orca のアカウントスイッチャーは、再ログインや設定の編集をせずに、アクティブなアカウントを切り替えます。[Codex アカウントのホットスワップ](/docs/agents/codex-hot-swap)を参照してください。
 
-## System default vs extra accounts
+## システムデフォルトと追加アカウント [#system-default-vs-extra-accounts]
 
-**System default** uses your real `~/.codex` login (the same home a bare `codex` outside Orca would use). Extra accounts Orca manages get their own home under Orca's account data so credentials and rollouts stay isolated. New Codex launches follow the active account. Open Codex chats move to it before their next message; already-running terminal sessions keep the home they started with until you restart them.
+**System default** は、実際の `~/.codex` のログインを使います（Orca の外で素の `codex` を実行したときと同じホームです）。Orca が管理する追加のアカウントは、Orca のアカウントデータの下に専用のホームを持つので、認証情報とロールアウトは分離されます。新しい Codex の起動は、アクティブなアカウントに従います。開いている Codex のチャットは、次のメッセージの前にそのアカウントへ移ります。すでに動いているターミナルセッションは、再起動するまで、起動したときのホームを保ちます。
 
-## Wrapper scripts that set `CODEX_HOME`
+## `CODEX_HOME` を設定するラッパースクリプト [#wrapper-scripts-that-set-codex_home]
 
-Orca installs its status hooks in the home each launch uses: `~/.codex` for **System default**, or the account's own home for extra accounts (passed as `CODEX_HOME`). If a `codex` wrapper earlier on your `PATH` always exports a different `CODEX_HOME`, Codex reads a home Orca didn't set up: status hooks never fire and account switching has no effect. To keep a custom home:
+Orca は、起動ごとに使われるホームにステータスのフックをインストールします。**System default** なら `~/.codex`、追加のアカウントならそのアカウント専用のホーム（`CODEX_HOME` として渡されます）です。`PATH` の手前にある `codex` のラッパーが、常に別の `CODEX_HOME` を export していると、Codex は Orca が準備していないホームを読み、ステータスのフックは決して発火せず、アカウントの切り替えも効きません。カスタムのホームを使い続けるには、次のいずれかにします。
 
-- Make the wrapper respect a home that is already set, so extra accounts keep working:
+- ラッパーが、すでに設定されているホームを尊重するようにします。そうすれば、追加のアカウントも動き続けます。
 
   ```bash
   export CODEX_HOME="${CODEX_HOME:-$HOME/.codex-openai}"
   ```
 
-- Make `~/.codex` point at your custom home (`ln -s ~/.codex-openai ~/.codex`, after moving any existing `~/.codex` aside), so System default and the wrapper read the same folder.
+- `~/.codex` がカスタムのホームを指すようにします（既存の `~/.codex` をどかしたうえで `ln -s ~/.codex-openai ~/.codex`）。これで、System default とラッパーが同じフォルダを読みます。
 
-## Nested Task subagents
+## 入れ子の Task サブエージェント [#nested-task-subagents]
 
-When Codex spawns Task subagents, Orca can show them as child rows under the parent agent on the worktree agent list and [Agent Dashboard](/docs/model/agents-sessions#agent-dashboard). Expand the chevron to see each child; click a child to focus the parent terminal (subagents do not own a separate pane).
+Codex が Task サブエージェントを起動すると、Orca は、ワークツリーのエージェント一覧と [Agent Dashboard](/docs/model/agents-sessions#agent-dashboard) で、親エージェントの下に子の行として表示できます。シェブロンを展開すると各子が見え、子をクリックすると親のターミナルにフォーカスします（サブエージェントは別のペインを持ちません）。
 
-## Hand off to another agent
+## 別のエージェントに引き継ぐ [#hand-off-to-another-agent]
 
-From an agent terminal's header or context menu, choose **Hand off to agent**. Orca starts a fresh agent session (same or different CLI) and injects a bounded handoff prompt from the prior transcript or captured context. The original session is left alone — this is not `codex resume`.
+エージェントのターミナルのヘッダーやコンテキストメニューから、**Hand off to agent** を選びます。Orca は新しいエージェントセッション（同じ CLI でも別の CLI でも）を開始し、それまでの会話記録や取得したコンテキストから、上限つきの引き継ぎプロンプトを注入します。元のセッションには手を付けません。これは `codex resume` ではありません。
 
-## Restart chip
+## 再起動チップ [#restart-chip]
 
-When Codex exits, the restart chip relaunches the agent with the same account. If you swapped accounts mid-session and want to restart with the new one, use the account switcher first, then restart.
+Codex が終了したとき、再起動チップは、同じアカウントでエージェントを再起動します。セッションの途中でアカウントを切り替えて、新しいアカウントで再起動したいときは、先にアカウントスイッチャーを使ってから再起動してください。
 
-## Usage & rate limits
+## 使用量とレート制限 [#usage--rate-limits]
 
-Orca fetches Codex usage for the active account with your existing Codex login and surfaces it in the status bar. See [Usage & rate-limit tracking](/docs/agents/usage-tracking).
+Orca は、既存の Codex のログインを使って、アクティブなアカウントの Codex の使用量を取得し、ステータスバーに表示します。[使用量とレート制限の追跡](/docs/agents/usage-tracking)を参照してください。
 
-## Codex on Windows (WSL)
+## Windows 上の Codex (WSL) [#codex-on-windows-wsl]
 
-On Windows, Orca can run Codex either from your host install or from a WSL distro. Add a WSL-hosted Codex account from the account switcher — Orca creates an isolated account home inside the distro (under `~/.local/share/orca/codex-accounts/<id>/home`), maps it back to the host as a `\\wsl.localhost\<distro>\...` path for auth reads, and routes launches, hot-swap, and rate-limit fetches through the selected distro. If Codex isn't installed in the target distro, the **Add account** dialog fails with an actionable message telling you which distro is missing the binary.
+Windows では、Orca はホストにインストールした Codex、または WSL ディストリビューション上の Codex のどちらでも実行できます。アカウントスイッチャーから、WSL 上の Codex アカウントを追加してください。Orca はディストリビューションの中（`~/.local/share/orca/codex-accounts/<id>/home` の下）に、分離されたアカウントのホームを作り、認証の読み取りのためにそれをホストから `\\wsl.localhost\<distro>\...` のパスとして対応づけ、起動、ホットスワップ、レート制限の取得を、選択したディストリビューション経由にします。対象のディストリビューションに Codex がインストールされていない場合、**Add account** ダイアログは、どのディストリビューションにバイナリがないかを伝える、対処できるメッセージとともに失敗します。

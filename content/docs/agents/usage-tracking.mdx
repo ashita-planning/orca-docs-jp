@@ -1,57 +1,57 @@
 ---
-title: Usage & rate-limit tracking
+title: 使用量とレート制限の追跡
 ---
 
-Orca fetches usage for Claude Code, Codex, Gemini, Antigravity, OpenCode Go, Kimi Code, MiniMax, Grok, Cursor, and GLM Coding Plan and surfaces it in the status bar, so you know how close you are to a rate limit before an agent stalls.
+Orca は、Claude Code、Codex、Gemini、Antigravity、OpenCode Go、Kimi Code、MiniMax、Grok、Cursor、GLM Coding Plan の使用量を取得してステータスバーに表示するので、エージェントが止まる前に、レート制限にどれだけ近づいているかが分かります。
 
-Antigravity usage is read via `agy -p /usage` (requires `agy` 1.1.11 or newer) and is shown by default whenever `agy` is installed. Hide or disable it anytime from the status bar menu or **Settings → Appearance → Status bar**.
+Antigravity の使用量は `agy -p /usage`（`agy` 1.1.11 以降が必要）で読み取られ、`agy` がインストールされていれば、デフォルトで表示されます。ステータスバーのメニューか **Settings → Appearance → Status bar** で、いつでも非表示にしたり無効にしたりできます。
 
-## What's shown
+## 表示される内容 [#whats-shown]
 
-- Current usage against the active account's plan.
-- Time to reset for 5-hour, daily, weekly, and Claude Fable weekly windows (where applicable).
-- A warning chip when you cross 80% of a limit.
+- アクティブなアカウントのプランに対する現在の使用量。
+- 5 時間、日次、週次、Claude Fable の週次のウィンドウ（該当する場合）のリセットまでの時間。
+- 制限の 80% を超えたときの警告チップ。
 
-## How it works
+## 仕組み [#how-it-works]
 
-Orca asks each provider for your usage over the network, using the login that agent already has or a key or session cookie you add in Orca Settings.
+Orca は、各プロバイダに、そのエージェントがすでに持っているログイン、または Orca の Settings に追加したキーやセッションクッキーを使って、ネットワーク経由で使用量を問い合わせます。
 
-### Claude usage polling
+### Claude の使用量のポーリング [#claude-usage-polling]
 
-**Settings → Accounts → Claude → Claude usage polling** is on by default. Turn it off to stop Orca's requests to `https://api.anthropic.com/api/oauth/usage`, including manual refreshes, account switching, inactive-account previews, and refreshes from mobile or web clients. Turning it off cancels pending usage requests and removes their cached figures while retaining live terminal readings. A request already sent cannot be recalled.
+**Settings → Accounts → Claude → Claude usage polling** は、デフォルトでオンです。オフにすると、手動の更新、アカウントの切り替え、非アクティブなアカウントのプレビュー、モバイルや Web クライアントからの更新を含め、`https://api.anthropic.com/api/oauth/usage` への Orca のリクエストが止まります。オフにすると、保留中の使用量のリクエストがキャンセルされ、そのキャッシュされた値が消えますが、ライブのターミナルの読み取り値は保持されます。すでに送信されたリクエストは取り消せません。
 
-With polling off, the meter uses Claude Code's [status-line data](https://code.claude.com/docs/en/statusline#rate-limit-usage): five-hour and weekly percentages and reset times. This requires a supported Claude Code version and Orca's status-line feed. Orca preserves a user-owned status line, so those sessions do not supply this feed. Without a reading, usage is unavailable until a terminal session reports it. Model-specific weekly windows, credits, and inactive-account readings require polling.
+ポーリングがオフのとき、メーターは Claude Code の[ステータスラインのデータ](https://code.claude.com/docs/en/statusline#rate-limit-usage)、つまり 5 時間と週次のパーセンテージとリセット時刻を使います。これには、対応する Claude Code のバージョンと、Orca のステータスラインのフィードが必要です。Orca は、ユーザー自身のステータスラインを維持するので、そうしたセッションはこのフィードを提供しません。読み取り値がなければ、ターミナルセッションが報告するまで、使用量は利用できません。モデルごとの週次ウィンドウ、クレジット、非アクティブなアカウントの読み取り値には、ポーリングが必要です。
 
-The persisted setting is `claudeOAuthUsageEnabled: false` to disable polling. It applies on the host running the agents, including a headless Orca server; configure each host separately. Hiding the Claude status-bar item controls visibility independently.
+ポーリングを無効にする、保存される設定は `claudeOAuthUsageEnabled: false` です。これは、ヘッドレスの Orca サーバーを含む、エージェントを実行するホストに適用されるので、ホストごとに設定してください。Claude のステータスバーの項目を非表示にすることは、これとは独立に、表示の有無を制御します。
 
-When polling is enabled, Orca uses the token from your existing Claude Code login. Triggers include:
+ポーリングが有効なとき、Orca は、既存の Claude Code のログインのトークンを使います。実行のきっかけは次のとおりです。
 
-- Once the Orca window is active after startup, then about every 15 minutes while it stays visible and focused.
-- Bringing the window back to the front when the last check is more than 5 minutes old (sooner after a failed check).
-- Switching the active Claude account or the runtime it runs in.
-- Refreshing usage from the **Usage** popover or a Settings control that refreshes all usage, or changing OpenCode Go, MiniMax, or GLM Coding Plan usage credentials or settings. These refresh every provider, Claude included.
-- Expanding the account list in the status bar's Claude account switcher, which fetches your other saved Claude accounts. The list opens expanded when an account needs sign-in.
-- Orca Mobile or the web client connecting to this host or refreshing usage, which also fetches your other saved Claude accounts.
+- 起動後に Orca のウィンドウがアクティブになったとき。その後、表示されてフォーカスされている間は、約 15 分ごと。
+- 最後のチェックから 5 分以上経っているときに、ウィンドウを前面に戻したとき（チェックに失敗した後は、もっと早く）。
+- アクティブな Claude アカウント、または実行しているランタイムを切り替えたとき。
+- **Usage** のポップオーバーや、すべての使用量を更新する Settings のコントロールから使用量を更新したとき、または OpenCode Go、MiniMax、GLM Coding Plan の使用量の認証情報や設定を変更したとき。これらは、Claude を含むすべてのプロバイダを更新します。
+- ステータスバーの Claude アカウントスイッチャーでアカウントの一覧を展開したとき。保存した他の Claude アカウントを取得します。アカウントにサインインが必要なときは、一覧は展開された状態で開きます。
+- Orca Mobile や Web クライアントがこのホストに接続したとき、または使用量を更新したとき。これも、保存した他の Claude アカウントを取得します。
 
-## Multi-account accounting
+## 複数アカウントの集計 [#multi-account-accounting]
 
-The status bar always reflects the _active_ account. Other configured accounts are visible in the account switcher with their own usage.
+ステータスバーは、常に _アクティブな_ アカウントを反映します。設定済みの他のアカウントは、アカウントスイッチャーで、それぞれの使用量とともに確認できます。
 
-## Usage roster
+## 使用量の一覧 [#usage-roster]
 
-Click the usage segment in the status bar to open the **Usage** popover. It lists every tracked provider (icon · name · plan · soonest reset · per-window bars), sorted so the tightest limit is first. Use the header refresh control to fetch usage again.
+ステータスバーの使用量の部分をクリックすると、**Usage** のポップオーバーが開きます。追跡しているすべてのプロバイダ（アイコン · 名前 · プラン · 最も早いリセット · ウィンドウごとのバー）が、最も厳しい制限を先頭にして並びます。ヘッダーの更新コントロールで、使用量をもう一度取得できます。
 
-- **Detailed** — full bars, labels, and percentages for every window
-- **Compact** — only the tightest window per provider
+- **Detailed** — すべてのウィンドウの、完全なバー、ラベル、パーセンテージ
+- **Compact** — プロバイダごとに、最も厳しいウィンドウだけ
 
-Under [Settings → Appearance](/docs/settings), choose **% used** vs **% remaining** for how those numbers read.
+その数字の読ませ方は、[Settings → Appearance](/docs/settings) で、**% used** と **% remaining** から選べます。
 
-Rows without live numbers show a short status instead: **Loading usage…**, **not signed in**, **Usage unavailable**, **No usage data**, or a provider-specific error. Claude and Codex rows can drill into account switching; **Manage accounts** opens Settings.
+ライブの数値がない行には、代わりに短い状態が表示されます。**Loading usage…**、**not signed in**、**Usage unavailable**、**No usage data**、またはプロバイダ固有のエラーです。Claude と Codex の行からは、アカウントの切り替えに進めます。**Manage accounts** は Settings を開きます。
 
-### Mobile
+### モバイル [#mobile]
 
-On the companion app, open the host **Accounts** screen for the same switcher/usage readout. When Codex has earned **rate-limit reset** credits, spend one from that screen (see [Mobile companion](/docs/mobile)).
+コンパニオンアプリでは、ホストの **Accounts** 画面を開くと、同じ切り替えと使用量の表示が見られます。Codex に獲得済みの **rate-limit reset** クレジットがあるときは、その画面から 1 つ使えます（[モバイルコンパニオン](/docs/mobile)を参照）。
 
-## Estimated cost (Stats)
+## 推定コスト（Stats） [#estimated-cost-stats]
 
-The Stats breakdown may show **estimated cost** for known model families (including Claude 5-class and Codex GPT-5.6 rows). Rows marked **• inferred pricing** use Orca’s local price table, not a live bill from the provider. Prefer the provider console for authoritative spend.
+Stats の内訳には、既知のモデルファミリー（Claude 5 クラスや Codex GPT-5.6 の行を含む）について、**推定コスト** が表示されることがあります。**• inferred pricing** と記された行は、プロバイダのライブの請求額ではなく、Orca のローカルの価格表を使っています。正確な支出は、プロバイダのコンソールで確認してください。

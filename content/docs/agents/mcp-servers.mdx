@@ -1,70 +1,65 @@
 ---
-title: MCP servers
-description: Add an MCP server once in Orca, sign in once, and every agent on that computer or server can use it.
+title: MCP サーバー
+description: MCP サーバーを Orca に一度追加し、一度サインインすれば、そのコンピュータやサーバー上のすべてのエージェントが使えます。
 ---
 
 import { Callout } from '@/components/docs/prose'
 
-MCP (Model Context Protocol) servers give agents extra tools: an issue tracker, a database, current library docs. In Orca you add a server once, in **Settings → MCP servers**, and new agent sessions on that host get it. You don't set it up again in each agent.
+MCP（Model Context Protocol）サーバーは、エージェントに追加のツールを与えます。課題管理、データベース、最新のライブラリのドキュメントなどです。Orca では、**Settings → MCP servers** でサーバーを一度追加すれば、そのホストの新しいエージェントセッションがそれを使えます。エージェントごとに設定し直す必要はありません。
 
 <Callout>
-  Changes apply to new sessions. A chat picks them up on its next turn. A terminal agent that's
-  already running keeps the servers it started with, and Orca offers to restart idle terminals in
-  place while leaving busy ones running until they finish.
+  変更は、新しいセッションに適用されます。チャットは、次のターンで反映します。すでに動いているターミナルエージェントは、起動時のサーバーのままで、Orca はアイドル状態のターミナルをその場で再起動することを提案し、ビジー状態のものは、終わるまでそのまま動かし続けます。
 </Callout>
 
-## One list per host
+## ホストごとにひとつのリスト [#one-list-per-host]
 
-Each computer or [Remote Orca Server](/docs/remote-servers) that runs agents keeps its own list. Pick the host with the host picker at the top of the page. A host with no servers offers **Copy from** this computer: Orca adds the same addresses and commands there. Saved values and sign-ins aren't copied, so sign in again on that host.
+エージェントを実行する各コンピュータや [Remote Orca Server](/docs/remote-servers) は、それぞれ自分のリストを持ちます。ページ上部のホストピッカーでホストを選びます。サーバーのないホストには、このコンピュータからの **Copy from** が表示され、Orca はそこに同じアドレスとコマンドを追加します。保存した値とサインインはコピーされないので、そのホストでもう一度サインインしてください。
 
-For a machine-readable inventory, run `orca mcp list --json` on the host, or use
-`--environment <name>` to select a paired host. Each entry includes the server name, ID, transport,
-source plugin key when applicable, agent exclusions, and counts of explicit workspace assignments.
-The command reads Orca's host configuration. Applications can also maintain their own MCP settings.
+機械で読める一覧が必要なときは、ホストで `orca mcp list --json` を実行するか、`--environment <name>` で、ペアリングしたホストを選びます。各エントリには、サーバー名、ID、トランスポート、該当する場合はソースのプラグインキー、エージェントの除外設定、ワークスペースへの明示的な割り当ての数が含まれます。このコマンドは、Orca のホスト設定を読みます。アプリケーションが、自前の MCP 設定を持つこともあります。
 
-## Add a server
+## サーバーを追加する [#add-a-server]
 
-**Add a server** opens a catalog of popular servers (GitHub, Linear, Sentry, Vercel, Notion and more). Choose **Add**; a server that needs a sign-in opens your browser right away.
+**Add a server** は、人気のサーバー（GitHub、Linear、Sentry、Vercel、Notion など）のカタログを開きます。**Add** を選ぶと、サインインが必要なサーバーは、すぐにブラウザが開きます。
 
-**Custom server** takes anything that isn't in the catalog. Paste one of:
+**Custom server** は、カタログにないものを受け付けます。次のいずれかを貼り付けます。
 
-- a server URL, such as `https://mcp.example.com/mcp`;
-- the command that starts it, such as `npx -y @modelcontextprotocol/server-postgres`;
-- an `mcpServers` block from another tool's config;
-- `claude mcp add …` or `codex mcp add …` lines.
+- サーバーの URL（`https://mcp.example.com/mcp` など）
+- 起動するコマンド（`npx -y @modelcontextprotocol/server-postgres` など）
+- ほかのツールの設定にある `mcpServers` ブロック
+- `claude mcp add …` や `codex mcp add …` の行
 
-When the paste names several servers, Orca lists them; uncheck any you don't want and choose **Add**. **Edit details** sets headers, arguments and environment variables by hand. Values you enter there stay private: Orca stores them and never writes them into an agent's settings file.
+貼り付けた内容に複数のサーバーが含まれる場合、Orca はそれらを一覧表示します。不要なもののチェックを外して **Add** を選びます。**Edit details** では、ヘッダー、引数、環境変数を手で設定します。そこに入力した値は非公開のままで、Orca がそれを保存し、エージェントの設定ファイルに書き込むことはありません。
 
-## Sign in once
+## 一度サインインする [#sign-in-once]
 
-For a server that needs a sign-in, Orca signs in itself and every agent uses that sign-in. Its row says **Needs sign-in** until you do. On a server's page, the **⋯** menu next to **Signed in** has **Sign in again** and **Sign out**.
+サインインが必要なサーバーには、Orca 自身がサインインし、すべてのエージェントがそのサインインを使います。サインインするまで、その行には **Needs sign-in** と表示されます。サーバーのページで、**Signed in** の横の **⋯** メニューに、**Sign in again** と **Sign out** があります。
 
-## Choose agents and workspaces
+## エージェントとワークスペースを選ぶ [#choose-agents-and-workspaces]
 
-Click a server to open its page.
+サーバーをクリックすると、そのページが開きます。
 
-- **Agents**: a switch per installed agent. Every agent gets a new server.
-- **Workspaces**: a checklist of the host's repositories and folders, plus **Workspaces added later**. Unchecking one workspace gives "All but …"; unchecking **Workspaces added later** gives "Only …".
-- **Launch** (a command server) and **Connection** (a URL server Orca doesn't sign in to): rename the server or edit its details in place. A change saves when you leave the field.
-- **Advanced → Share one process across agents** (command servers): Orca runs one copy and every agent connects to it. It uses less memory, but the server doesn't run inside the workspace folder.
+- **Agents**: インストール済みのエージェントごとのスイッチ。新しいサーバーは、すべてのエージェントに適用されます。
+- **Workspaces**: ホストのリポジトリとフォルダのチェックリスト、および **Workspaces added later**。ワークスペースをひとつチェック解除すると "All but …" になり、**Workspaces added later** をチェック解除すると "Only …" になります。
+- **Launch**（コマンドのサーバー）と **Connection**（Orca がサインインしない URL のサーバー）: サーバーの名前の変更や、詳細のその場での編集ができます。変更は、フィールドを離れると保存されます。
+- **Advanced → Share one process across agents**（コマンドのサーバー）: Orca がコピーをひとつだけ実行し、すべてのエージェントがそれに接続します。メモリの使用は少なくなりますが、サーバーはワークスペースのフォルダの中では動きません。
 
-Grok, Cursor, Droid and the Antigravity terminal (`agy`) only read their own MCP file; Antigravity chats get your servers when they start. The first time you turn a server on for one of them, Orca asks before it keeps your servers in that file. Your own entries there stay as they are.
+Grok、Cursor、Droid、Antigravity のターミナル（`agy`）は、それぞれ自分の MCP ファイルしか読みません。Antigravity のチャットは、起動時にサーバーを受け取ります。これらのいずれかに対して、サーバーを初めてオンにするとき、Orca は、そのファイルにサーバーを置いてよいか確認します。そこにあるご自身のエントリは、そのまま残ります。
 
-## Servers already in your agents
+## すでにエージェントにあるサーバー [#servers-already-in-your-agents]
 
-**In your agents** lists servers you set up inside an agent's own settings, such as Claude Code's `~/.claude.json` or Codex's `config.toml`, merged across agents. **Move to Orca** adds the server to Orca's list and removes it from those agents' settings, keeping a backup of each file it edits. The **⋯** menu has **Copy to Orca**, which leaves the agents' copies in place, and opens each settings file.
+**In your agents** には、エージェント自身の設定（Claude Code の `~/.claude.json` や Codex の `config.toml` など）の中で設定したサーバーが、エージェントをまたいでマージされて一覧されます。**Move to Orca** は、そのサーバーを Orca のリストに追加し、それらのエージェントの設定から削除します。編集する各ファイルのバックアップは残します。**⋯** メニューには、エージェント側のコピーをそのままにする **Copy to Orca** と、各設定ファイルを開く項目があります。
 
-## In a repository and for bots
+## リポジトリと bots では [#in-a-repository-and-for-bots]
 
-**Settings → Repository → MCP servers** lists the host's servers with a switch each, for that repository or folder project. The switch is the same choice as the server's Workspaces checklist. Under **From this repo's files**, the servers defined in the repository's own `.mcp.json` (or `.cursor/mcp.json`) are listed read-only, with a button to open the file.
+**Settings → Repository → MCP servers** は、そのリポジトリやフォルダのプロジェクトについて、ホストのサーバーをスイッチつきで一覧します。このスイッチは、サーバーの Workspaces のチェックリストと同じ選択です。**From this repo's files** には、リポジトリ自身の `.mcp.json`（または `.cursor/mcp.json`）に定義されたサーバーが、読み取り専用で一覧され、そのファイルを開くボタンがあります。
 
-A bot gets the host's servers (following **Workspaces added later**) when you turn on **Your MCP servers** in its **Tools**. It's off by default, turning it off revokes host server access immediately, and the tools only that bot has stay as they are.
+ボットが、ホストのサーバー（**Workspaces added later** に従います）を受け取るのは、ボットの **Tools** で **Your MCP servers** をオンにしたときです。これはデフォルトでオフで、オフにするとホストのサーバーへのアクセスはすぐに取り消され、そのボットだけが持つツールは、そのまま残ります。
 
-## Problems
+## 問題が起きたとき [#problems]
 
-A server that can't work says why on its row (for example **Needs sign-in**, **Command not found**, **Can't reach**, or a startup error) and can be re-checked from its detail page or **Refresh**. A whole agent can be blocked too, for example by an organization's Claude settings; its row on a server's page says so.
+動作できないサーバーは、その行に理由（たとえば **Needs sign-in**、**Command not found**、**Can't reach**、起動エラー）が表示され、サーバーの詳細ページか **Refresh** から再確認できます。エージェント全体がブロックされることもあります。たとえば、組織の Claude の設定によるものです。サーバーのページにある、そのエージェントの行に、その旨が表示されます。
 
-## Related
+## 関連 [#related]
 
-- [Chat UI](/docs/agents/native-chat): the `/mcp` tray in a chat shows Orca's servers next to the agent's own.
-- [Settings](/docs/settings)
+- [Chat UI](/docs/agents/native-chat): チャットの `/mcp` トレイには、エージェント自身のサーバーの隣に、Orca のサーバーが表示されます。
+- [設定](/docs/settings)

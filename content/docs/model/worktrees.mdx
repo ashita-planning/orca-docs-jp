@@ -1,53 +1,53 @@
 ---
-title: Worktrees
-description: How Orca turns every feature or bug into its own git worktree.
+title: ワークツリー
+description: Orca が機能追加やバグ修正ごとに、専用の git ワークツリーを用意する仕組み。
 ---
 
 import { Callout } from '@/components/docs/prose'
 
-Orca is worktree-native. Instead of branching and stashing on one checkout, every task gets its own on-disk copy of the repo via `git worktree`. This is what makes parallel agents safe — they never step on each other's files.
+Orca はワークツリーを前提に作られています。ひとつのチェックアウトでブランチを切り替えたり stash したりする代わりに、タスクごとに `git worktree` でディスク上に専用のコピーを持ちます。これが複数のエージェントを並列に動かしても安全な理由です。互いのファイルを踏み荒らすことがありません。
 
-## The model
+## モデル [#the-model]
 
-- Each repo has a **base ref** (usually `origin/main`).
-- Each worktree has a **start-from ref** — what it branches off.
-- Each worktree has its own branch, its own files on disk, and its own agent terminals.
-- Deleting a worktree removes both the directory and the branch (with confirmation). If git keeps a local branch because it may still have unmerged commits, Orca can offer a review step — see [Preserved branches](#preserved-branches).
+- リポジトリごとに **ベース ref**（分岐元の参照。通常は `origin/main`）があります。
+- ワークツリーごとに **start-from ref** があり、ここから分岐します。
+- ワークツリーはそれぞれ専用のブランチ、ディスク上のファイル、エージェント用ターミナルを持ちます。
+- ワークツリーを削除すると、ディレクトリとブランチの両方が（確認のうえ）削除されます。未マージのコミットが残っている可能性があるため git がローカルブランチを残した場合、Orca は確認用のステップを案内できます。[残されたブランチ](#preserved-branches)を参照してください。
 
-## Per-feature lifecycle
+## 機能ごとのライフサイクル [#per-feature-lifecycle]
 
-1. **Create** — task name, start-from picker, optional GitHub / Linear / Jira / GitLab link.
-1. **Work** — agent terminals, editor tabs, browser tabs, terminal panes all scoped to this worktree.
-1. **Review** — diff view against the start-from ref, Annotate AI Diff, Attribution.
-1. **Ship** — commit, push, open PR, wait on checks — all inline.
-1. **Archive or delete** — one click removes the worktree and branch.
+1. **作成** — タスク名、start-from の選択、必要に応じて GitHub / Linear / Jira / GitLab のリンク。
+1. **作業** — エージェントのターミナル、エディタのタブ、ブラウザのタブ、ターミナルのペインが、すべてこのワークツリーに紐づきます。
+1. **レビュー** — start-from ref に対する差分表示、Annotate AI Diff、Attribution。
+1. **出荷** — コミット、プッシュ、PR の作成、チェックの待機まで、すべてその場で行えます。
+1. **アーカイブまたは削除** — ワンクリックでワークツリーとブランチを削除します。
 
-## Creation runs in the background
+## 作成はバックグラウンドで実行される [#creation-runs-in-the-background]
 
-Submitting the Create Worktree dialog closes it immediately — the `git fetch` and `git worktree add` work continues in the background while you keep using Orca. The new worktree appears in the sidebar with a progress row, and the worktree's tab shows live setup status until the checkout finishes and swaps to the terminal. You can switch to other worktrees while a create is in flight, watch the progress, or cancel it from the in-tab panel. If creation fails, the panel surfaces the error with a Retry.
+Create Worktree ダイアログで送信すると、ダイアログはすぐに閉じます。`git fetch` と `git worktree add` はバックグラウンドで進み、その間も Orca を使い続けられます。新しいワークツリーはサイドバーに進行状況の行つきで表示され、チェックアウトが終わってターミナルに切り替わるまで、ワークツリーのタブにセットアップの状況がリアルタイムで表示されます。作成中でも他のワークツリーに切り替えたり、進行状況を見たり、タブ内のパネルからキャンセルしたりできます。作成に失敗した場合、パネルにエラーが表示され、Retry で再試行できます。
 
-## Start-from picker
+## start-from の選択 [#start-from-picker]
 
-When creating a worktree you pick what to branch from. This can be:
+ワークツリーを作るときは、何から分岐するかを選びます。選べるのは次のとおりです。
 
-- The repo's base ref (the fast path).
-- Another local branch — useful for stacking work on top of a PR in review.
-- A specific commit SHA.
-- An existing remote branch — Orca will fetch and check it out.
+- リポジトリのベース ref（最速の方法）。
+- 別のローカルブランチ。レビュー中の PR の上に作業を積み重ねたいときに便利です。
+- 特定のコミット SHA。
+- 既存のリモートブランチ。Orca が fetch してチェックアウトします。
 
-## Shared directories & gitignored files
+## 共有ディレクトリと gitignore 対象のファイル [#shared-directories--gitignored-files]
 
-A brand-new worktree is a clean checkout. Dependencies, caches, and local secrets that live in gitignored paths are missing until you recreate them.
+作りたてのワークツリーはまっさらなチェックアウトです。gitignore されたパスにある依存関係、キャッシュ、ローカルの機密情報は、作り直すまでありません。
 
-Orca fills that gap in three complementary ways:
+Orca はこの差を、互いに補い合う 3 つの方法で埋めます。
 
-1. **Worktree Shared Paths** (per repo, in Settings → Repository) — paths materialize from the primary checkout into each new worktree (APFS clone-copy on macOS when possible, otherwise a symlink).
-1. **`worktree.sharedDirectories` in `orca.yaml`** — repo-checked-in list of **gitignored directories** to share by link (including on APFS). Use this for large rebuildable trees like `node_modules` or `.cache`. Entries must exist as directories in the primary checkout **and** be gitignored; tracked or missing paths are skipped.
-1. **`.worktreeinclude` at the repo root** — list of **gitignored files or directories to copy** (not symlink) into each new worktree, so each worktree owns its copy. Typical entries: `.env`, local config under `.vscode/`. Blank lines and `#` comments are allowed. Only **literal** paths are supported today — globs and negation are skipped with a warning. Paths that are tracked, missing, or not gitignored are not copied.
+1. **Worktree Shared Paths**（リポジトリごと、Settings → Repository）— プライマリのチェックアウトから、新しいワークツリーへパスを実体化します（macOS の APFS では可能ならクローンコピー、それ以外ではシンボリックリンク）。
+1. **`orca.yaml` の `worktree.sharedDirectories`** — リポジトリにコミットしておく、リンクで共有する **gitignore 対象のディレクトリ** の一覧です（APFS でもリンクになります）。`node_modules` や `.cache` のように、大きくて再構築できるツリーに使います。エントリはプライマリのチェックアウトにディレクトリとして存在し、**かつ** gitignore されている必要があります。追跡されているパスや存在しないパスはスキップされます。
+1. **リポジトリルートの `.worktreeinclude`** — 新しいワークツリーに **コピーする**（シンボリックリンクではない）、gitignore 対象のファイルやディレクトリの一覧です。各ワークツリーが自分のコピーを持ちます。典型的なのは `.env` や `.vscode/` 配下のローカル設定です。空行と `#` のコメントが使えます。現在サポートされているのは **リテラルな** パスのみで、グロブと否定は警告つきでスキップされます。追跡されているパス、存在しないパス、gitignore されていないパスはコピーされません。
 
-`orca.yaml` shared directories **add to** the per-user Worktree Shared Paths list; they never replace it. Paths already shared/linked are not re-copied from `.worktreeinclude`.
+`orca.yaml` の共有ディレクトリは、ユーザーごとの Worktree Shared Paths の一覧に **追加** されるもので、置き換えることはありません。すでに共有・リンクされているパスは、`.worktreeinclude` から再度コピーされません。
 
-See the [orca.yaml & .worktreeinclude reference](/docs/model/orca-yaml) for setup scripts, default tabs, command selection, path rules, limits, and which checkout supplies each setting.
+セットアップスクリプト、デフォルトのタブ、コマンドの選択、パスのルール、上限、各設定をどのチェックアウトから読むかについては、[orca.yaml と .worktreeinclude のリファレンス](/docs/model/orca-yaml)を参照してください。
 
 ```yaml
 # orca.yaml (repo root)
@@ -64,85 +64,84 @@ worktree:
 .vscode/settings.json
 ```
 
-## Create dialog: Project, Run on, agent, and task links
+## 作成ダイアログ: Project、Run on、エージェント、タスクのリンク [#create-dialog-project-run-on-agent-and-task-links]
 
-The Create Workspace dialog uses type-ahead comboboxes for **Project** and **Run on**:
+Create Workspace ダイアログでは、**Project** と **Run on** に入力補完つきのコンボボックスを使います。
 
-- Type to filter; Enter commits the armed row.
-- **Project** always keeps **Add a new project** pinned at the bottom — create never dead-ends when the install has no projects yet.
-- **Run on** lists ready hosts and recipes, plus hosts that still need project setup on that machine. On a setup-needed host, choose **Set project location** without leaving the create form, then browse to an existing checkout/folder or clone the Git repository onto that host. Orca selects the newly ready location so you can continue creating the worktree. Disconnected SSH / remote hosts can offer **Connect** without selecting them as the run target. **Add host** stays pinned for SSH or Remote Orca Server targets.
-- The **Agent** selector (collapsed or expanded) can **Set as default** for the agent you pick on create, including Blank Terminal.
-- Link a GitHub PR, Linear issue, GitLab MR, or **Jira** issue from the name field (paste a Jira URL or search in **Jira** mode). Linked issues appear on the worktree card. See [Jira items drawer](/docs/review/jira).
+- 入力して絞り込み、Enter で選択中の行を確定します。
+- **Project** の一番下には常に **Add a new project** が固定されています。まだプロジェクトがない状態でも、作成の途中で行き詰まることはありません。
+- **Run on** には、準備のできたホストとレシピに加え、そのマシンでプロジェクトのセットアップがまだ必要なホストが並びます。セットアップが必要なホストでは、作成フォームを離れずに **Set project location** を選び、既存のチェックアウトやフォルダを参照するか、そのホストに Git リポジトリをクローンできます。準備ができた場所は Orca が自動で選択するので、そのままワークツリーの作成を続けられます。切断中の SSH やリモートのホストには、実行先として選ばなくても **Connect** が表示されます。SSH や Remote Orca Server をターゲットにするための **Add host** は常に固定されています。
+- **Agent** セレクタ（折りたたみ時も展開時も）では、作成時に選んだエージェントを **Set as default** にできます。Blank Terminal も対象です。
+- 名前欄から GitHub の PR、Linear の issue、GitLab の MR、**Jira** の issue をリンクできます（Jira の URL を貼り付けるか、**Jira** モードで検索します）。リンクした issue はワークツリーのカードに表示されます。[Jira items drawer](/docs/review/jira) を参照してください。
 
-See [Ways to run Orca](/docs/ways-to-run).
+[Orca の実行方法](/docs/ways-to-run)も参照してください。
 
-## Emoji workspace names
+## 絵文字つきのワークスペース名 [#emoji-workspace-names]
 
-In the workspace name field you can type Slack-style shortcodes (`:rocket:`) and pick from a shortcode suggestion popover. The same picker works when you double-click to rename a worktree, edit it in **Edit Worktree Details**, or type a shortcode in [Worktree Jump Palette](/docs/model/quick-open) (`Cmd-J`). The display name keeps the emoji; when Orca derives a git branch name it rewrites known emoji to readable shortcodes (e.g. 🚀 → `rocket`). Jump Palette search matches emoji-named workspaces by that shortcode-derived fragment.
+ワークスペース名の欄では、Slack 風のショートコード（`:rocket:`）を入力でき、候補のポップオーバーから選べます。同じ選択UIは、ワークツリーをダブルクリックして名前を変えるとき、**Edit Worktree Details** で編集するとき、[Worktree Jump Palette](/docs/model/quick-open)（`Cmd-J`）にショートコードを入力するときにも使えます。表示名には絵文字がそのまま残り、Orca が git のブランチ名を作るときは、既知の絵文字を読みやすいショートコードに書き換えます（例: 🚀 → `rocket`）。Jump Palette の検索は、絵文字つきの名前のワークスペースを、ショートコードから作られた部分でマッチさせます。
 
-## Naming the branch
+## ブランチの名前を決める [#naming-the-branch]
 
-By default Orca derives the new worktree's branch name from the workspace name you type, or from the linked GitHub PR, Linear/Jira issue, or GitLab MR when the workspace is created from one of those. To set an explicit branch name instead, expand the **Advanced** drawer in the Create Worktree dialog and type into the **Branch name** field (placeholder `feature/my-branch`).
+デフォルトでは、Orca は入力したワークスペース名から、新しいワークツリーのブランチ名を作ります。GitHub の PR、Linear / Jira の issue、GitLab の MR からワークスペースを作る場合は、そのリンク先から作ります。ブランチ名を明示したいときは、Create Worktree ダイアログの **Advanced** ドロワーを開き、**Branch name** 欄（プレースホルダは `feature/my-branch`）に入力します。
 
-The same drawer lets you choose an active worktree from the same repository as the new workspace's **Parent workspace**. This only nests the workspaces in Orca's sidebar; it does not change Git history or branches. Orca excludes archived workspaces and choices that would create a cycle.
+同じドロワーで、同じリポジトリのアクティブなワークツリーを、新しいワークスペースの **Parent workspace** として選べます。これは Orca のサイドバー上で入れ子にするだけで、Git の履歴やブランチは変わりません。アーカイブ済みのワークスペースや、循環が生じる選択肢は除外されます。
 
-When you create from a **Linear issue**, Orca uses Linear's own branch name for that issue (when Linear provides one) as the branch override — the same name Linear would suggest in its UI — instead of only slugifying the issue title.
+**Linear の issue** から作成する場合は、issue のタイトルをスラッグ化するだけでなく、Linear 自身が提示するブランチ名（Linear が提供している場合）を、ブランチ名の上書きとして使います。Linear の UI が提案するのと同じ名前です。
 
-The Branch name field is only offered when you're creating from a typed workspace name or a base branch. When the workspace is tied to a tracked work item, the branch is derived from that item — a linked GitHub PR even re-resolves the branch at submit — so Orca hides the field to avoid a silently-ignored override.
+Branch name 欄が表示されるのは、入力したワークスペース名またはベースブランチから作成するときだけです。ワークスペースが追跡対象の作業項目に紐づいている場合、ブランチはその項目から決まります（リンクした GitHub の PR は、送信時にブランチを再解決することもあります）。そのため、上書きが黙って無視されることのないよう、Orca はこの欄を隠します。
 
-## Sidebar layout
+## サイドバーのレイアウト [#sidebar-layout]
 
-The sidebar groups worktrees by **project** by default — top-level rows are projects (one project = one git repo or a related cluster), expanded into the worktrees you're actively working on. The header has its own filter input (separate from the global search) so you can narrow the list without leaving the sidebar.
+サイドバーはデフォルトで、ワークツリーを **プロジェクト** ごとにまとめます。最上位の行がプロジェクト（1 プロジェクト = 1 つの git リポジトリ、または関連するリポジトリの集まり）で、展開すると、今作業中のワークツリーが並びます。ヘッダーには専用のフィルタ入力（グローバル検索とは別）があり、サイドバーを離れずに一覧を絞り込めます。
 
-The sidebar header filter menu groups host and project scope under a shared **Show** section (submenu rows for **Hosts** and projects), then the hide toggles:
+サイドバーのヘッダーにあるフィルタメニューでは、ホストとプロジェクトの範囲が共通の **Show** セクション（**Hosts** とプロジェクトのサブメニュー行）にまとまり、その下に非表示の切り替えが並びます。
 
-- **Sleeping** workspaces — each project's **entry-point / main** workspace stays visible under this filter so the project row does not disappear when that checkout is idle
-- **Except default branch** (only while **Hide sleeping** is on) — keeps default-branch workspaces visible during the sleeping sweep; the sub-option is hidden when sleeping workspaces are already shown
-- **Default branch** workspaces (the main checkout row)
-- **Automation-created** workspaces
-- **CLI-created** workspaces — created via `orca worktree create` (hover the card for an **Orca CLI** provenance detail)
-- **Other-client** workspaces — **Hide other-client workspaces** appears when a shared [Remote Orca Server](/docs/remote-servers) has workspaces created from another paired client; turn it on to keep this device's list to workspaces you created here. Empty `Cmd-J` recents and numeric shortcuts follow the same filter; typing a query still finds hidden rows.
-- **Detached HEAD** workspaces — checkouts sitting on a commit rather than a branch
+- **Sleeping** のワークスペース — このフィルタの下でも、各プロジェクトの **エントリポイント / main** のワークスペースは表示されたままになります。チェックアウトがアイドル状態でも、プロジェクトの行が消えないようにするためです。
+- **Except default branch**（**Hide sleeping** がオンのときだけ）— sleeping の絞り込み中も、デフォルトブランチのワークスペースを表示したままにします。sleeping のワークスペースがすでに表示されている場合、このサブオプションは隠れます。
+- **Default branch** のワークスペース（main のチェックアウトの行）
+- **Automation-created**（自動化で作成された）ワークスペース
+- **CLI-created** のワークスペース — `orca worktree create` で作成されたもの（カードにホバーすると **Orca CLI** の由来が表示されます）
+- **Other-client** のワークスペース — 共有の [Remote Orca Server](/docs/remote-servers) に、ペアリングした別のクライアントから作成されたワークスペースがあると、**Hide other-client workspaces** が表示されます。オンにすると、この端末の一覧が、ここで作成したワークスペースだけになります。空の `Cmd-J` の履歴と数字キーのショートカットも同じフィルタに従います。クエリを入力すれば、隠れた行も引き続き見つかります。
+- **Detached HEAD** のワークスペース — ブランチではなくコミットの上にあるチェックアウト
 
-Active filter count shows on the filter control; **Clear** resets only the filters that are on. Text search and [Worktree Jump Palette](/docs/model/quick-open) (`Cmd-J`) still reach workspaces hidden only by the hide toggles once you type a query. Cmd-J keeps the sidebar's host and project scope when it opens; press **Tab** to adjust its temporary host and individual-repository filters.
+有効なフィルタの数はフィルタのコントロールに表示されます。**Clear** は、オンになっているフィルタだけをリセットします。テキスト検索と [Worktree Jump Palette](/docs/model/quick-open)（`Cmd-J`）は、クエリを入力すれば、非表示の切り替えだけで隠れているワークスペースにも届きます。Cmd-J は開くときにサイドバーのホストとプロジェクトの範囲を引き継ぎます。**Tab** を押すと、一時的なホストと個別リポジトリのフィルタを調整できます。
 
-When you add a parent folder that contains multiple Git repos, Orca can import the selected repos separately or group them under one project group.
+複数の Git リポジトリを含む親フォルダを追加すると、Orca は選んだリポジトリを個別にインポートすることも、ひとつのプロジェクトグループにまとめることもできます。
 
-A **Search** button at the top of the sidebar opens [Worktree Jump Palette](/docs/model/quick-open) (`Cmd-J`) — same surface, click-driven for users who don't lean on the keyboard for navigation. The status bar shows agent activity inline; unread worktrees are bolded rather than badged.
+サイドバーの上部にある **Search** ボタンは [Worktree Jump Palette](/docs/model/quick-open)（`Cmd-J`）を開きます。同じ画面を、キーボードでの移動に頼らない人向けにクリックで開けるようにしたものです。ステータスバーにはエージェントの動きがインラインで表示され、未読のワークツリーはバッジではなく太字で示されます。
 
-You can pin a worktree to the top of its project to keep long-running work in view, and right-clicking a worktree exposes archive / sleep / delete actions. To start deletion from the keyboard, hover a worktree or folder workspace and press `Cmd-Shift-Backspace` on macOS or `Ctrl-Shift-Backspace` on Windows / Linux; the normal confirmation dialog still appears. Hold `Cmd` (`Ctrl` on Linux/Windows) while clicking to add worktrees to a multi-selection, or hold `Shift` to select a contiguous range — right-clicking any selected worktree applies the action to every worktree in the selection. Repo rows themselves can be reordered by drag.
+ワークツリーをプロジェクトの先頭にピン留めすると、長時間動かす作業を目に入る位置に置けます。ワークツリーを右クリックすると、アーカイブ / sleep / 削除の操作が出ます。キーボードから削除を始めるには、ワークツリーまたはフォルダワークスペースにホバーして、macOS では `Cmd-Shift-Backspace`、Windows / Linux では `Ctrl-Shift-Backspace` を押します。通常の確認ダイアログは引き続き表示されます。`Cmd`（Linux / Windows では `Ctrl`）を押しながらクリックすると、ワークツリーを複数選択に追加でき、`Shift` を押しながらクリックすると連続した範囲を選択できます。選択中のどのワークツリーでも右クリックすれば、その操作は選択中のすべてのワークツリーに適用されます。リポジトリの行自体は、ドラッグで並べ替えられます。
 
-When a worktree has nested child worktrees (for example from orchestration or `worktree create` with a parent), **Sleep** in the context menu becomes a submenu with **This Workspace** and **With Descendants (N)**, and **Delete with Descendants…** makes the deletion scope explicit before listing the descendants in its confirmation dialog. Sleeping with descendants closes active panels on the selected workspace and every validated nested child in the same project, repo, and host — only workspaces with live terminals or browser tabs are targeted for sleep. Deleting a parent makes the existing cascading delete explicit. Stale lineage links, cycles, and children across host or repo boundaries are excluded.
+ワークツリーに入れ子の子ワークツリーがある場合（たとえばオーケストレーションや、親を指定した `worktree create` から作られたもの）、コンテキストメニューの **Sleep** はサブメニューになり、**This Workspace** と **With Descendants (N)** が選べます。また **Delete with Descendants…** は、確認ダイアログで子孫を一覧する前に、削除の範囲を明示します。子孫ごとスリープすると、選択したワークスペースと、同じプロジェクト・リポジトリ・ホストで検証済みのすべての子ワークスペースのアクティブなパネルが閉じます。スリープの対象になるのは、ターミナルやブラウザのタブが生きているワークスペースだけです。親を削除したときは、従来のカスケード削除が明示的になります。古い系譜リンク、循環、ホストやリポジトリの境界をまたぐ子は除外されます。
 
-A parent worktree shows its nested children under an **N children** chip; click the chip to show or hide them. To do the same from the keyboard, assign **Toggle Child Workspaces** under [Settings → Shortcuts](/docs/settings). It acts on the worktree under the pointer, or on the active worktree when nothing is hovered, and does exactly what that card's chip does. On a card with no chip of its own (it has no children, or a sidebar filter hides all of them), it uses the chip on the card's parent instead, and does nothing if there is none.
+親ワークツリーには、入れ子の子が **N children** のチップとして表示されます。チップをクリックすると、子の表示と非表示が切り替わります。キーボードで同じ操作をするには、[Settings → Shortcuts](/docs/settings) で **Toggle Child Workspaces** を割り当てます。ポインタの下にあるワークツリー、何もホバーしていなければアクティブなワークツリーが対象となり、そのカードのチップと同じ動作をします。自分のチップを持たないカード（子がない、またはサイドバーのフィルタが子をすべて隠している）では、その親のカードのチップが使われ、親がなければ何も起きません。
 
-Double-click a worktree title in the sidebar to rename it inline. Double-clicking elsewhere on the card still opens the full edit dialog. In **Edit Worktree Details**, the issue field accepts **GitHub** or **Linear** (chip on the field; paste a URL to auto-detect). One linked issue per workspace — changing provider or clearing the field unlinks the previous one. For SSH workspaces whose host is disconnected, the card title row can show an inline reconnect control (see [SSH worktrees](/docs/ssh)).
+サイドバーでワークツリーのタイトルをダブルクリックすると、その場で名前を変更できます。カードの他の場所をダブルクリックすると、従来どおり編集ダイアログが開きます。**Edit Worktree Details** の issue 欄は **GitHub** または **Linear** を受け付けます（欄のチップで選び、URL を貼り付けると自動で判別されます）。ワークスペースにリンクできる issue は 1 つで、プロバイダを変えたり欄を空にしたりすると、以前のリンクは外れます。ホストが切断された SSH のワークスペースでは、カードのタイトル行に再接続のコントロールが表示されることがあります（[SSH ワークツリー](/docs/ssh)を参照）。
 
-## Resource Manager cleanup
+## Resource Manager でのクリーンアップ [#resource-manager-cleanup]
 
-Use **Resource Manager → Clean up workspaces** when you need to review workspaces across your setup before removing them. The list includes local worktrees, main worktrees, folder workspaces, and workspaces on disconnected SSH hosts. Search, filter, or sort the list to inspect each workspace's status, recent activity, size, Git state, and linked review before you select anything for removal.
+削除する前に、環境全体のワークスペースを見直したいときは、**Resource Manager → Clean up workspaces** を使います。一覧には、ローカルのワークツリー、main のワークツリー、フォルダワークスペース、切断された SSH ホスト上のワークスペースが含まれます。一覧を検索、絞り込み、並べ替えして、削除対象を選ぶ前に、各ワークスペースの状態、最近の動き、サイズ、Git の状態、リンクされたレビューを確認できます。
 
-## Preserved branches
+## 残されたブランチ [#preserved-branches]
 
-Bulk-deleting workspaces (sidebar multi-select or Resource Manager cleanup) still removes the on-disk folders. If git refuses to drop a local branch because it may contain unmerged commits, Orca keeps those branches and shows a toast such as **Review N Branches**. Opening it lists the kept branches so you can force-delete some and leave others. Unselected branches stay in the repository; workspace folders are not restored.
+ワークスペースの一括削除（サイドバーの複数選択、または Resource Manager のクリーンアップ）でも、ディスク上のフォルダは削除されます。未マージのコミットがある可能性があるために git がローカルブランチの削除を拒んだ場合、Orca はそのブランチを残し、**Review N Branches** のようなトーストを表示します。開くと残されたブランチの一覧が出るので、一部を強制削除し、他は残せます。選択しなかったブランチはリポジトリに残ります。ワークスペースのフォルダは復元されません。
 
-## Multi-repo project groups & folder workspaces
+## 複数リポジトリのプロジェクトグループとフォルダワークスペース [#multi-repo-project-groups--folder-workspaces]
 
-When you import a parent folder that contains several Git repos, Orca can group those repos under a single **project group** in the sidebar. Each project group exposes a **folder workspace** flow — a worktree-like entry that lives at the parent-folder level and binds its task source to one of the repos underneath, so one feature's GitHub/GitLab/Linear/Jira task surface stays attached to the right repo even though the workspace itself is grouped with its siblings in the sidebar.
+複数の Git リポジトリを含む親フォルダをインポートすると、Orca はそれらのリポジトリを、サイドバー上のひとつの **プロジェクトグループ** にまとめられます。各プロジェクトグループには **フォルダワークスペース** の流れが用意されています。これは、親フォルダの階層に置かれるワークツリーのようなエントリで、タスクソースを配下のリポジトリのひとつに紐づけます。そのため、ワークスペース自体はサイドバーで兄弟とまとめられていても、ひとつの機能に対する GitHub / GitLab / Linear / Jira のタスク画面は、正しいリポジトリにつながったままです。
 
-To create one, hover the project group's header row in the sidebar and click the **+** action (tooltip: "Create workspace for _group_"). The composer dialog ("Create Folder Workspace") asks you to pick the source project for the workspace's task source, name the workspace, and optionally attach a linked issue or PR. Submit, and the folder workspace appears under the project group alongside the regular repo-scoped worktrees.
+作成するには、サイドバーでプロジェクトグループのヘッダー行にホバーし、**+** アクション（ツールチップ: "Create workspace for _group_"）をクリックします。作成ダイアログ（"Create Folder Workspace"）で、ワークスペースのタスクソースにするプロジェクトを選び、ワークスペースに名前を付け、必要に応じて issue や PR のリンクを付けます。送信すると、フォルダワークスペースは、通常のリポジトリ単位のワークツリーと並んで、プロジェクトグループの下に表示されます。
 
-When deleting a project group, Orca also offers a checkbox to remove the group's contained projects (the underlying repo registrations) in the same action — so cleanup of a no-longer-used cluster is one confirmation, not several.
+プロジェクトグループを削除するときは、同じ操作で、グループに含まれるプロジェクト（実体はリポジトリの登録）も削除するチェックボックスが表示されます。使わなくなったまとまりの後片付けが、何度も確認せずに 1 回の確認で済みます。
 
-## Using plain git
+## 素の git を使う [#using-plain-git]
 
-Every Orca worktree is a real git worktree. You can open a terminal in it and use `git status`, `git rebase`, `git cherry-pick`, and anything else — Orca picks up the changes next render.
+Orca のワークツリーはすべて本物の git ワークツリーです。その中でターミナルを開き、`git status`、`git rebase`、`git cherry-pick` など何でも使えます。変更は、次の描画で Orca が拾います。
 
-Worktrees you create yourself with `git worktree add` stay external until you show them in Orca. If a repo hides them, the sidebar shows a **hidden worktrees** card. Click it to open **Non-Orca worktrees**, then choose **Show** for the worktrees you want in the sidebar.
+`git worktree add` で自分で作ったワークツリーは、Orca で表示するまで外部のままです。リポジトリがそれらを隠している場合、サイドバーに **hidden worktrees** のカードが出ます。クリックして **Non-Orca worktrees** を開き、サイドバーに出したいワークツリーの **Show** を選びます。
 
-In **Settings → General → Workspace**, set global defaults for external-worktree sources: Claude Code worktrees, GSD worktrees, other locations, and any custom absolute-path locations you add. Those defaults apply to current and future worktrees on that host; new global custom roots start hidden. In a project's **Non-Orca worktrees** dialog, you can override a source for that project or return it to the global setting, then search and recover individual hidden worktrees.
+**Settings → General → Workspace** では、外部ワークツリーのソース（Claude Code のワークツリー、GSD のワークツリー、その他の場所、追加した任意の絶対パス）について、グローバルのデフォルトを設定できます。このデフォルトは、そのホスト上の現在および今後のワークツリーに適用されます。新しいグローバルのカスタムルートは、隠れた状態で始まります。プロジェクトの **Non-Orca worktrees** ダイアログでは、そのプロジェクトについてソースを上書きしたり、グローバルの設定に戻したりでき、隠れた個々のワークツリーを検索して復元できます。
 
 <Callout>
-  If you `git worktree remove` from the CLI, Orca will notice and clean up its own state the next
-  time it refreshes that repo.
+  CLI から `git worktree remove` した場合も、Orca は次にそのリポジトリを更新したときに気づき、自分の状態を片付けます。
 </Callout>

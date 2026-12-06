@@ -1,61 +1,60 @@
 ---
-title: Agent hibernation
-description: Let Orca pause idle background agent terminals and auto-resume them when you return to them.
+title: エージェントのハイバネーション
+description: アイドル状態のバックグラウンドのエージェントのターミナルを Orca が一時停止し、戻ったときに自動で再開します。
 ---
 
 import { Callout } from '@/components/docs/prose'
 
-When you keep dozens of worktrees open, idle agents add up — each one is a live PTY holding a model session in memory. Agent hibernation lets Orca quietly stop those terminals once they've been done and untouched long enough, then resume the same session when you return to that agent's tab.
+何十ものワークツリーを開いたままにしていると、アイドル状態のエージェントが積み重なります。それぞれがモデルのセッションをメモリに保持する、生きた PTY だからです。エージェントのハイバネーションを使うと、Orca は、完了してから十分な時間が経ち、触られていないターミナルを静かに停止し、そのエージェントのタブに戻ったときに同じセッションを再開します。
 
-<Callout title="Experimental">
-  Agent hibernation is off by default. Turn it on under **Settings → Experimental → Agent
-  hibernation** while we keep tuning the safety model.
+<Callout title="実験的機能">
+  エージェントのハイバネーションはデフォルトでオフです。安全性のモデルを調整している間は、**Settings → Experimental → Agent hibernation** でオンにしてください。
 </Callout>
 
-## What gets hibernated
+## ハイバネーションされるもの [#what-gets-hibernated]
 
-Orca only hibernates an agent terminal when **all** of the following are true:
+Orca がエージェントのターミナルをハイバネーションするのは、次の **すべて** が当てはまるときだけです。
 
-- The agent is in a **done** state — it has finished its last turn and isn't waiting on input.
-- Its terminal tab isn't visible on screen (the active tab, a tab shown in another split group, or a terminal shown on the Activity page). Other tabs in the active worktree can still hibernate.
-- It hasn't received keystrokes since the agent finished.
-- The agent is one with a [resumable session](/docs/agents/session-history): Claude, Codex, Gemini, Antigravity, OpenCode, Pi, MiMo Code, Droid, Grok, Devin, or OMP.
-- It's been idle for at least the configured idle window (default 30 minutes).
-- No mobile session is currently driving the terminal.
-- No [orchestration](/docs/cli/orchestration) Dispatch is still unsettled (`pending`, `dispatched`, or unknown). Sleep is allowed again after runtime-confirmed `completed`, `failed`, or `circuit_broken`.
-- No live subagent / teammate roster remains on the pane (provider "done" alone is not enough while children are still attached).
+- エージェントが **done** の状態にある。最後のターンを終え、入力を待っていない。
+- ターミナルのタブが画面に表示されていない（アクティブなタブ、別の分割グループに表示されているタブ、Activity ページに表示されているターミナルは対象外）。アクティブなワークツリーの他のタブは、ハイバネーションされることがあります。
+- エージェントが完了してから、キー入力を受けていない。
+- エージェントが、[再開できるセッション](/docs/agents/session-history)を持つもの。Claude、Codex、Gemini、Antigravity、OpenCode、Pi、MiMo Code、Droid、Grok、Devin、OMP。
+- 設定されたアイドルのウィンドウ（デフォルトは 30 分）以上、アイドルだった。
+- どのモバイルセッションも、そのターミナルを操作していない。
+- [オーケストレーション](/docs/cli/orchestration)の Dispatch で、未確定のもの（`pending`、`dispatched`、または不明）がない。ランタイムが確認した `completed`、`failed`、`circuit_broken` の後は、再びスリープが許可されます。
+- ペインに、生きているサブエージェントやチームメイトの名簿が残っていない（子がまだ接続されている間は、プロバイダの "done" だけでは不十分です）。
 
-A terminal that fails any check stays running. Each agent pane is checked and hibernated on its own, so a finished pane can sleep while a sibling pane or tab in the same worktree keeps running.
+どれかの条件を満たさないターミナルは、動き続けます。各エージェントのペインは個別に確認されてハイバネーションされるので、完了したペインがスリープする一方で、同じワークツリーの兄弟のペインやタブが動き続けることがあります。
 
-Manual sleep is different: it stops the whole worktree at once. Sleep a worktree from the sidebar (use **Sleep → With Descendants** when nested children exist). See [Worktrees](/docs/model/worktrees). Manual sleep keeps **finished** and **interrupted** resumable sessions so reopening the worktree can still relaunch with the same resume flags — it does not wipe those session records just because the pane was no longer "live."
+手動のスリープは別物で、ワークツリー全体を一度に停止します。サイドバーからワークツリーをスリープさせます（入れ子の子がある場合は **Sleep → With Descendants** を使います）。[ワークツリー](/docs/model/worktrees)を参照してください。手動のスリープは、**完了した** セッションと **中断された** 再開可能なセッションを保持するので、ワークツリーを開き直したときに、同じ再開フラグで再び起動できます。ペインが「生きて」いなかったというだけで、それらのセッションの記録を消すことはありません。
 
-## Tuning the idle window
+## アイドルのウィンドウを調整する [#tuning-the-idle-window]
 
-Under the **Agent hibernation** toggle, **Hibernate after** sets how many idle minutes a finished background agent has to wait before Orca pauses it.
+**Agent hibernation** のトグルの下にある **Hibernate after** は、完了したバックグラウンドのエージェントを Orca が一時停止するまでに、何分のアイドルを待つかを設定します。
 
-- Default: **30 minutes**.
-- Range: **1 minute** to **24 hours**.
-- The clock starts from the agent's last `done` update; any keystroke, new output, or returning to the agent's terminal tab resets it.
+- デフォルト: **30 分**。
+- 範囲: **1 分** から **24 時間**。
+- 時計は、エージェントの最後の `done` の更新から始まり、キー入力、新しい出力、エージェントのターミナルのタブへの復帰のいずれでも、リセットされます。
 
-Longer windows trade memory savings for fewer pauses; shorter windows pause more aggressively but cost a resume next time you switch back.
+ウィンドウを長くすると、一時停止が減る代わりに、メモリの節約が減ります。短くすると、より積極的に一時停止しますが、次に切り替え直したときに再開のコストがかかります。
 
-## Finding sleeping worktrees
+## スリープ中のワークツリーを見つける [#finding-sleeping-worktrees]
 
-The sidebar filter menu controls whether sleeping worktrees are shown. If you hide them often, assign **Toggle Sleeping Workspaces** under [Settings → Shortcuts](/docs/settings) to show or hide them without opening the filter menu.
+サイドバーのフィルタメニューで、スリープ中のワークツリーを表示するかどうかを制御します。よく隠す場合は、[Settings → Shortcuts](/docs/settings) で **Toggle Sleeping Workspaces** を割り当てると、フィルタメニューを開かずに、表示 / 非表示を切り替えられます。
 
-## Resuming
+## 再開 [#resuming]
 
-When you switch back to a hibernated agent's tab, Orca relaunches the agent CLI with the same resume flags it would use from [Agent Session History](/docs/agents/session-history) — `claude --resume <id>`, `codex resume <id>`, and so on — so the conversation, working directory, and provider session pick up where they left off. There's nothing to click; the resume happens as part of bringing the terminal back into the foreground.
+ハイバネーションされたエージェントのタブに切り替え直すと、Orca は、[エージェントのセッション履歴](/docs/agents/session-history)から使うのと同じ再開フラグ（`claude --resume <id>`、`codex resume <id>` など）で、エージェントの CLI を再び起動します。会話、作業ディレクトリ、プロバイダのセッションは、中断したところから続きます。クリックする操作はなく、ターミナルを前面に戻す流れの中で、再開が行われます。
 
-Resume also reuses the launch command, arguments, and private environment captured when Orca first opened the agent.
+再開では、Orca が最初にそのエージェントを開いたときに記録された、起動コマンド、引数、非公開の環境も再利用されます。
 
-If the agent CLI can't resume the session for any reason (the transcript was deleted, the provider rotated the session ID), the terminal opens to a fresh prompt and the previous transcript stays available under the agent's session history.
+何らかの理由（会話記録が削除された、プロバイダがセッション ID を更新した）で、エージェントの CLI がセッションを再開できない場合、ターミナルは新しいプロンプトで開き、以前の会話記録は、そのエージェントのセッション履歴から引き続き見られます。
 
-## Limitations
+## 制限 [#limitations]
 
-Only the listed resumable agents hibernate. Cursor CLI, Hermes, Copilot, Trae, and other non-resumable terminals are left running.
+ハイバネーションされるのは、挙げた再開可能なエージェントだけです。Cursor CLI、Hermes、Copilot、Trae、その他の再開できないターミナルは、動いたままになります。
 
-## Next steps
+## 次のステップ [#next-steps]
 
-- [Agent session history](/docs/agents/session-history) — manually resume any past session, including ones Orca didn't hibernate.
-- [Hot-swap Codex accounts](/docs/agents/codex-hot-swap) — swap the active Codex login without restarting the session, which works alongside hibernation.
+- [エージェントのセッション履歴](/docs/agents/session-history) — Orca がハイバネーションしなかったものを含め、過去のセッションを手動で再開します。
+- [Codex アカウントのホットスワップ](/docs/agents/codex-hot-swap) — セッションを再起動せずに、アクティブな Codex のログインを切り替えます。ハイバネーションと併用できます。
