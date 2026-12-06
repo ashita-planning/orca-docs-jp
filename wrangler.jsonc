@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "orca-docs-jp",
+  "compatibility_date": "2026-12-06",
+  // 静的書き出し（pnpm build → out/）をそのまま配信する。Worker のコードは不要
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  },
+  // カスタムドメイン。Cloudflare に zone（orca-docs-jp.dev）があれば、デプロイ時に DNS と証明書が自動で設定される
+  "routes": [
+    { "pattern": "orca-docs-jp.dev", "custom_domain": true }
+  ]
+}
