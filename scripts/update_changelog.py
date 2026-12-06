@@ -90,7 +90,11 @@ JSON だけを出力してください。形式: {{"title": "...", "bullets": ["
         "x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01",
         "content-type": "application/json"})
     with urllib.request.urlopen(req, timeout=120) as r:
-        text = json.load(r)["content"][0]["text"]
+        resp = json.load(r)
+    # thinking ブロックなどが先頭に来ることがあるので、text ブロックだけを集める
+    text = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
+    if not text:
+        raise ValueError(f"no text in API response (stop_reason={resp.get('stop_reason')})")
     out = json.loads(text[text.index("{"): text.rindex("}") + 1])
     validate(item, out)
     return out
