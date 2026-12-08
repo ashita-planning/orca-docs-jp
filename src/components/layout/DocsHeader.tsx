@@ -30,6 +30,9 @@ export function DocsHeader() {
             >
               ドキュメント
             </Link>
+            <Link href="/docs/changelog" className={linkClass}>
+              更新履歴
+            </Link>
             <a href="https://orca.dev/docs" className={linkClass}>
               原文（orca.dev）
             </a>
